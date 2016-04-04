@@ -36,7 +36,7 @@ buildscript {
         jcenter()
     }
     dependencies {
-        classpath "org.nrg.xnat.build:gradle-xnat-plugin:1.7.0-SNAPSHOT"
+        classpath "org.nrg.xnat.build:gradle-core-plugin:1.7.0-SNAPSHOT"
     }
     configurations {
         all*.exclude group: 'avalon-framework'
@@ -48,6 +48,7 @@ buildscript {
         all*.exclude group: 'excalibur-logger'
         all*.exclude group: 'excalibur-pool'
         all*.exclude group: 'fop'
+        all*.exclude group: 'fulcrum'
         all*.exclude group: 'geronimo-spec'
         all*.exclude group: 'hsqldb'
         all*.exclude group: 'imagej'
