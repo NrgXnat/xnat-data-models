@@ -1,30 +1,15 @@
-def pluginVersion = '1.7.0-SNAPSHOT'
-
-group 'org.nrg.xnat'
-version pluginVersion
-
 def vXnat = '1.7.0-SNAPSHOT'
 def vJunit = '4.12'
-def vSpring = '4.2.4.RELEASE'
+def vSpring = '4.2.5.RELEASE'
 def vSlf4j = '1.7.15'
 def vLog4j = '1.2.17'
-def vSpringSecurity = '4.0.3.RELEASE'
+def vSpringSecurity = '4.0.4.RELEASE'
 def vSwagger = '2.3.1'
-
-apply plugin: 'groovy'
-apply plugin: 'maven'
-apply plugin: 'maven-publish'
-apply plugin: 'ivy-publish'
-apply plugin: 'idea'
-apply plugin: 'eclipse'
-apply plugin: 'xnat'
-
-sourceCompatibility = 1.7
-targetCompatibility = 1.7
 
 buildscript {
     repositories {
         mavenLocal()
+        jcenter()
         maven {
             url 'https://nrgxnat.artifactoryonline.com/nrgxnat/libs-release'
             name 'XNAT Release Repository'
@@ -33,11 +18,12 @@ buildscript {
             url 'https://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot'
             name 'XNAT Snapshot Repository'
         }
-        jcenter()
+        mavenCentral()
     }
     dependencies {
-        classpath "org.nrg.xnat.build:gradle-core-plugin:1.7.0-SNAPSHOT"
+        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.0-SNAPSHOT"
     }
+
     configurations {
         all*.exclude group: 'avalon-framework'
         all*.exclude group: 'avalon-logkit'
@@ -79,8 +65,24 @@ buildscript {
     }
 }
 
+group 'org.nrg.xnat'
+version vXnat
+
+apply plugin: 'groovy'
+apply plugin: 'maven'
+apply plugin: 'maven-publish'
+apply plugin: 'idea'
+apply plugin: 'eclipse'
+apply plugin: 'xdat-data-builder'
+
+sourceCompatibility = 1.7
+targetCompatibility = 1.7
+
+
 repositories {
     mavenLocal()
+    jcenter()
+    mavenCentral()
     maven {
         url 'https://nrgxnat.artifactoryonline.com/nrgxnat/libs-release'
         name 'XNAT Release Repository'
@@ -93,10 +95,7 @@ repositories {
         url 'https://nrgxnat.artifactoryonline.com/nrgxnat/ext-release'
         name 'XNAT External Release Repository'
     }
-    mavenCentral()
-    jcenter()
 }
-
 
 configurations {
     all*.exclude group: 'avalon-framework'
@@ -138,6 +137,7 @@ configurations {
 }
 
 dependencies {
+    compile "org.nrg.xnat:web:${vXnat}"
     compile "org.nrg.xdat:tasks:${vXnat}"
     compile("org.nrg.xdat:core:${vXnat}") {
         exclude group: '*'
@@ -157,9 +157,6 @@ dependencies {
     }
     compile(group: 'org.apache.velocity', name: 'velocity', version: '1.7') {
         exclude group: '*'
-    }
-
-    compile(group: 'org.nrg.xnat', name: 'web', version: '1.7.0-SNAPSHOT') {
     }
 
     compile "org.slf4j:slf4j-api:${vSlf4j}"
@@ -197,14 +194,30 @@ dependencies {
     testCompile "org.springframework:spring-test:${vSpring}"
 }
 
+task sourceJar(type: Jar, dependsOn: classes) {
+    from sourceSets.main.allSource
+}
+
+task javadocJar(type: Jar, dependsOn: javadoc) {
+    from javadoc.destinationDir
+}
+
 publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
 
+            artifact sourceJar {
+                classifier "sources"
+            }
+
+            artifact javadocJar {
+                classifier "javadoc"
+            }
+
             pom.withXml {
                 def root = asNode()
-                root.appendNode('name', 'XNAT data plugin')
+                root.appendNode('name', 'XNAT Data Models')
                 root.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
                 root.appendNode('inceptionYear', '2016')
 
@@ -219,16 +232,15 @@ publishing {
                 license.appendNode('distribution', 'repo')
 
                 def developers = root.appendNode('developers')
-				
-		def tolsen = developers.appendNode('developer')
-		tolsen.appendNode('id', 'timolsen23')
-		tolsen.appendNode('name', 'Tim Olsen')
-		tolsen.appendNode('email', 'tim@deck5consulting.com')
+
+                def tolsen = developers.appendNode('developer')
+                tolsen.appendNode('id', 'timolsen23')
+                tolsen.appendNode('name', 'Tim Olsen')
+                tolsen.appendNode('email', 'tim@deck5consulting.com')
             }
         }
     }
 }
-
 
 sourceSets {
     main {
