@@ -19,6 +19,7 @@ import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.XftEventService;
+import org.nrg.xft.event.entities.WorkflowStatusEvent;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils.CATEGORY;
 import org.nrg.xft.event.EventUtils.TYPE;
@@ -398,7 +399,6 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 	public void postSave(boolean triggerEvent) throws Exception {
 		super.postSave();
 		
-		/*
 		if(getStatus()!=null){			
 			//status changed
 			if(this.getWorkflowId()!=null && triggerEvent){
@@ -406,6 +406,5 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 						new WorkflowStatusEvent(this));
 			}
 		}
-		*/
 	}
 }
