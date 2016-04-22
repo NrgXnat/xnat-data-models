@@ -22,7 +22,6 @@ import org.nrg.xft.event.XftEventService;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils.CATEGORY;
 import org.nrg.xft.event.EventUtils.TYPE;
-import org.nrg.xft.event.WorkflowStatusEvent;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.XFTInitException;
@@ -30,6 +29,7 @@ import org.nrg.xft.schema.Wrappers.GenericWrapper.GenericWrapperElement;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
+import org.nrg.xnat.event.entities.WorkflowStatusEvent;
 
 import java.io.File;
 import java.io.Serializable;
@@ -87,7 +87,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 
     public static ArrayList getWrkWorkflowdatasByField(org.nrg.xft.search.CriteriaCollection criteria, org.nrg.xft.security.UserI user,boolean preLoad, String sortField, String sortOrder)
     {
-        ArrayList al = new ArrayList();
+        final ArrayList al = new ArrayList();
         try {
             org.nrg.xft.collections.ItemCollection items = org.nrg.xft.search.ItemSearch.GetItems(criteria,user,preLoad);
             Iterator iter = null;
@@ -98,7 +98,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
             }
             while (iter.hasNext())
             {
-                WrkWorkflowdata vrc = new WrkWorkflowdata((XFTItem)iter.next());
+                final WrkWorkflowdata vrc = new WrkWorkflowdata((XFTItem)iter.next());
                 al.add(vrc);
             }
         } catch (Exception e) {
@@ -111,6 +111,10 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 
     public String getOnlyPipelineName() {
         String rtn = getPipelineName();
+        // prevent NPE
+        if (rtn == null) {
+        	return null;
+        }
         if (rtn.endsWith(File.separator)) rtn = rtn.substring(0,rtn.length());
         int lastIndexOfSlash = rtn.lastIndexOf(File.separator);
         if (lastIndexOfSlash != -1) {
@@ -143,10 +147,10 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
        XnatPipelineLauncher rtn = null;
        //Look for the latest workflow entry for this pipeline
        //If its status is matches then construct the workflow
-       String _status = getStatus();
-       WrkAbstractexecutionenvironmentI absExecutionEnv = getExecutionenvironment();
+       final String _status = getStatus();
+       final WrkAbstractexecutionenvironmentI absExecutionEnv = getExecutionenvironment();
        try {
-           WrkXnatexecutionenvironment xnatExecutionEnv = (WrkXnatexecutionenvironment)absExecutionEnv;
+           final WrkXnatexecutionenvironment xnatExecutionEnv = (WrkXnatexecutionenvironment)absExecutionEnv;
            rtn = xnatExecutionEnv.getLauncher(user);
            if (_status.equalsIgnoreCase(AWAITING_ACTION)) {
                rtn.setStartAt(getNextStepId());
@@ -196,7 +200,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
      */
 
     public static String GetLatestWorkFlowStatus(String id, String data_type, String external_id,org.nrg.xft.security.UserI user) {
-        ArrayList wrkFlows = GetWorkFlowsOrderByLaunchTimeDesc(id,data_type,external_id,null, user);
+        final ArrayList wrkFlows = GetWorkFlowsOrderByLaunchTimeDesc(id,data_type,external_id,null, user);
         String rtn = "";
         if (wrkFlows != null && wrkFlows.size() > 0) {
             rtn = ((WrkWorkflowdata)wrkFlows.get(0)).getStatus();
@@ -214,7 +218,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
      */
 
     public static String GetLatestWorkFlowStatus(String id, String data_type, String external_id,String pipelineName,org.nrg.xft.security.UserI user) {
-        ArrayList wrkFlows = GetWorkFlowsOrderByLaunchTimeDesc(id,data_type,external_id,pipelineName,user);
+        final ArrayList wrkFlows = GetWorkFlowsOrderByLaunchTimeDesc(id,data_type,external_id,pipelineName,user);
         String rtn = "";
         if (wrkFlows != null && wrkFlows.size() > 0) {
             rtn = ((WrkWorkflowdata)wrkFlows.get(0)).getStatus();
@@ -232,7 +236,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
      */
 
     public static String GetLatestWorkFlowStatusByPipeline(String id, String data_type, String pipelineName, String external_id,org.nrg.xft.security.UserI user) {
-        ArrayList wrkFlows = GetWorkFlowsOrderByLaunchTimeDesc(id,data_type,external_id, pipelineName,user);
+        final ArrayList wrkFlows = GetWorkFlowsOrderByLaunchTimeDesc(id,data_type,external_id, pipelineName,user);
         String rtn = "";
         if (wrkFlows != null && wrkFlows.size() > 0) {
             rtn = ((WrkWorkflowdata)wrkFlows.get(0)).getStatus();
@@ -241,7 +245,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
     }
 
     public static ArrayList GetWorkFlowsOrderByLaunchTimeDesc(String id, String dataType, String externalId, String pipelineName, org.nrg.xft.security.UserI user) {
-        ArrayList workflows = new ArrayList();
+        final ArrayList workflows = new ArrayList();
         org.nrg.xft.search.CriteriaCollection cc = new CriteriaCollection("AND");
         cc.addClause("wrk:workflowData.ID",id);
         cc.addClause("wrk:workflowData.data_type",dataType);
@@ -250,11 +254,11 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
         //Sort by Launch Time
         try {
             org.nrg.xft.collections.ItemCollection items = org.nrg.xft.search.ItemSearch.GetItems(cc,user,false);
-            ArrayList workitems = items.getItems("wrk:workflowData.launch_time","DESC");
+            final ArrayList workitems = items.getItems("wrk:workflowData.launch_time","DESC");
             Iterator iter = workitems.iterator();
             while (iter.hasNext())
             {
-                WrkWorkflowdata vrc = new WrkWorkflowdata((XFTItem)iter.next());
+                final WrkWorkflowdata vrc = new WrkWorkflowdata((XFTItem)iter.next());
                 workflows.add(vrc);
             }
         }catch(Exception e) {
@@ -265,7 +269,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
     }
     
     public synchronized EventMetaI buildEvent(){
-    	Date d=Calendar.getInstance().getTime();
+    	final Date d=Calendar.getInstance().getTime();
     	return new WorkflowEvent((String)null,d,this.getUser(),this.getEventId(),FileUtils.getTimestamp(d));
     }
     
@@ -398,8 +402,8 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 		if(getStatus()!=null){			
 			//status changed
 			if(this.getWorkflowId()!=null && triggerEvent){
-				XftEventService.getService().triggerEvent(WorkflowStatusEvent.class.getName() + 
-						((this.getStatus()!=null) ? "." + this.getStatus() : ""),new WorkflowStatusEvent(this));
+				XftEventService.getService().triggerEvent(WorkflowStatusEvent.class.getName() + this.getStatus(),
+						new WorkflowStatusEvent(this));
 			}
 		}
 	}
