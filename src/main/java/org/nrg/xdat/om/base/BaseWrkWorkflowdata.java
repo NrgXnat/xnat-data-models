@@ -29,7 +29,6 @@ import org.nrg.xft.schema.Wrappers.GenericWrapper.GenericWrapperElement;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
-import org.nrg.xnat.event.entities.WorkflowStatusEvent;
 
 import java.io.File;
 import java.io.Serializable;
@@ -388,7 +387,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 	
 
 	/*
-	 * This method is called anytime a workflow entry is saved to the database.  It will trigger an event entry.
+	 * This method is called anytime a workflow entry is saved to the database.  
 	 */
 	@Override
 	public void postSave() throws Exception {
@@ -399,6 +398,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 	public void postSave(boolean triggerEvent) throws Exception {
 		super.postSave();
 		
+		/*
 		if(getStatus()!=null){			
 			//status changed
 			if(this.getWorkflowId()!=null && triggerEvent){
@@ -406,5 +406,6 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 						new WorkflowStatusEvent(this));
 			}
 		}
+		*/
 	}
 }

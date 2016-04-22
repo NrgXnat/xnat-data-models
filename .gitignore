@@ -3,4 +3,7 @@ src/generated/
 src/beans/
 .gradle
 /build
+/.settings
+.classpath
+.project
 

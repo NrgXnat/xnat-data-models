@@ -137,6 +137,7 @@ configurations {
 }
 
 dependencies {
+    compile "org.nrg:automation:${vXnat}"
     compile "org.nrg.xnat:web:${vXnat}"
     compile "org.nrg.xdat:tasks:${vXnat}"
     compile("org.nrg.xdat:core:${vXnat}") {
