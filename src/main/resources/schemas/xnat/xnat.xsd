@@ -1028,6 +1028,7 @@
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
+					<xs:element name="fileNameUUID" minOccurs="0" type="xs:string"/>
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -1046,6 +1047,7 @@
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
+								<xs:element name="subjectPosition" minOccurs="0" type="xs:string"/>
 								<xs:element name="fov" minOccurs="0">
 									<xs:complexType>
 										<xs:attribute name="x" type="xs:integer"/>
@@ -1061,6 +1063,7 @@
 								<xs:element name="partitions" type="xs:integer" minOccurs="0"/>
 								<xs:element name="tr" type="xs:float" minOccurs="0"/>
 								<xs:element name="te" type="xs:float" minOccurs="0"/>
+								<xs:element name="deltaTE" type="xs:float" minOccurs="0"/>
 								<xs:element name="ti" type="xs:float" minOccurs="0"/>
 								<xs:element name="flip" type="xs:integer" minOccurs="0"/>
 								<xs:element name="sequence" minOccurs="0">
@@ -1082,6 +1085,7 @@
 								<xs:element name="seqVariant" type="xs:string" minOccurs="0"/>
 								<xs:element name="scanOptions" type="xs:string" minOccurs="0"/>
 								<xs:element name="acqType" type="xs:string" minOccurs="0"/>
+								<xs:element name="readoutSampleSpacing" type="xs:string" minOccurs="0"/>
 								<xs:element name="coil" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>Free form text to indicate the coil used in this scan</xs:documentation>
@@ -1092,19 +1096,33 @@
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
+								<xs:element name="coilElements" minOccurs="0" type="xs:string"/>
 								<xs:element name="dtiAcqCount" type="xs:integer" minOccurs="0"/>
 								<xs:element name="pixelBandwidth" type="xs:double" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>Reciprocal of the total sampling period, in Hz/pixel</xs:documentation>
 									</xs:annotation>
 								</xs:element>
+								<xs:element name="echoSpacing" type="xs:double" maxOccurs="1" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>in seconds; computed from Siemens private tags (0019,1028) Bandwidth Per Pixel Phase Encode and (0051,100b) AcquisitionMatrixText</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="phaseEncodingDirection" type="xs:string" maxOccurs="1" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>from Siemens image shadow data (0029,1010), subfield 20. 1 for A>>P, 0 for P>>A</xs:documentation>
+									</xs:annotation>
+								</xs:element>
+								<xs:element name="acqTime" type="xs:string" maxOccurs="1" minOccurs="0"/>
 								<xs:element name="diffusion" minOccurs="0">
 									<xs:complexType>
 										<xs:sequence>
 											<xs:element name="bValues" minOccurs="0" type="xs:string"/>
+											<xs:element name="bMax" minOccurs="0" type="xs:string"/>
 											<xs:element name="directionality" minOccurs="0" type="xs:string"/>
 											<xs:element name="orientations" minOccurs="0" type="xs:string"/>
 											<xs:element name="anisotropyType" minOccurs="0" type="xs:string"/>
+											<xs:element name="refocusFlipAngle" minOccurs="0" type="xs:string"/>
 										</xs:sequence>
 									</xs:complexType>
 								</xs:element>
@@ -1117,6 +1135,21 @@
 										</xs:appinfo>
 									</xs:annotation>
 								</xs:element>
+								<xs:element name="inPlanePhaseEncoding" minOccurs="0">
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="direction" minOccurs="0" type="xs:string"/>
+											<xs:element name="rotation" minOccurs="0" type="xs:string"/>
+											<xs:element name="polaritySwap" minOccurs="0" type="xs:string"/>
+											<xs:element name="directionPositive" minOccurs="0" type="xs:string">
+												<xs:annotation>
+													<xs:documentation>from Siemens image shadow data (0029,1010) PhaseEncodingDirectionPositive</xs:documentation>
+												</xs:annotation>
+											</xs:element>
+										</xs:sequence>
+									</xs:complexType>
+									</xs:element>
+								<xs:element name="pmc" minOccurs="0" type="xs:string"/>
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
@@ -3128,6 +3161,7 @@ rebinning, 6=FORE)</xs:documentation>
 						<xs:extension base="xs:string">
 							<xs:attribute name="manufacturer" type="xs:string" use="optional"/>
 							<xs:attribute name="model" type="xs:string" use="optional"/>
+							<xs:attribute name="softwareVersion" type="xs:string"/>
 						</xs:extension>
 					</xs:simpleContent>
 				</xs:complexType>
@@ -3200,6 +3234,7 @@ rebinning, 6=FORE)</xs:documentation>
 									</xs:complexType>
 								</xs:element>
 								<xs:element name="orientation" type="xs:string" minOccurs="0"/>
+								<xs:element name="subjectPosition" minOccurs="0" type="xs:string"/>
 								<xs:element name="fov" minOccurs="0">
 									<xs:complexType>
 										<xs:attribute name="x" type="xs:integer"/>
