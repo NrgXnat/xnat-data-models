@@ -10,6 +10,7 @@
  */
 package org.nrg.xdat.om.base;
 
+import com.google.common.base.Function;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
@@ -45,7 +46,6 @@ import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.EventDetails;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils;
-
 import org.nrg.xft.exception.*;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.search.TableSearch;
@@ -695,6 +695,26 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         });
 
         return _return;
+    }
+
+    /**
+     * @param typeCsv   Comma-separated string of scan types (literal or regex) to retrieve from the session
+     * @return ArrayList of org.nrg.xdat.om.XnatImagescandata
+     */
+    public ArrayList<XnatImagescandata> getScansByTypeCsv(String typeCsv) {
+        if (org.apache.commons.lang.StringUtils.isNotBlank(typeCsv)) {
+            List<String> scanTypeList = Lists.transform(Lists.newArrayList(typeCsv.split(",")), new Function<String, String>() {
+                @Override
+                public String apply(String input) {
+                    return input.trim();
+                }
+            });
+
+            return getScansByTypeList(scanTypeList);
+        } else {
+            return Lists.newArrayList();
+        }
+
     }
 
     /**
