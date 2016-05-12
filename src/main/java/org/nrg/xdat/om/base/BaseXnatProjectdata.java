@@ -1612,6 +1612,12 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             throw new SecurityException("Found invalid value in submitted strings: " + values);
         }
 
+        if (PoolDBUtils.HackCheck(aliases)) {
+            final String values = Joiner.on(", ").join(aliases);
+            logger.error("Found possible SQL injection attempt in values: " + values);
+            throw new SecurityException("Found invalid value in submitted alias strings: " + values);
+        }
+
         // Get a list of the aliases the user wishes to add and validate them.
         Collection<String> conflicts = validateAliases(aliases);
 
@@ -1715,10 +1721,10 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public boolean getUseScanTypeMapping() {
-        ConfigService configService = XDAT.getConfigService();
+        final ConfigService configService = XDAT.getConfigService();
 
         // check project config
-        Configuration config = configService.getConfig("project", "scanTypeMapping", new Long((Integer) this.getProps().get("projectdata_info")));
+        final Configuration config = configService.getConfig("project", "scanTypeMapping", Scope.Project, getId());
         if (config != null && config.getStatus().equals("enabled")) {
             return Boolean.valueOf(config.getContents());
         }
@@ -1730,7 +1736,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public void setUseScanTypeMapping(boolean newValue) {
         ConfigService configService = XDAT.getConfigService();
         try {
-            configService.replaceConfig(getUser().getUsername(), "", "project", "scanTypeMapping", String.valueOf(newValue), new Long((Integer) this.getProps().get("projectdata_info")));
+            configService.replaceConfig(getUser().getUsername(), "", "project", "scanTypeMapping", String.valueOf(newValue), Scope.Project, getId());
         } catch (ConfigServiceException exception) {
             logger.error("Configuration service error replacing config for user " + getUser().getUsername() + " and project " + getId());
         }
