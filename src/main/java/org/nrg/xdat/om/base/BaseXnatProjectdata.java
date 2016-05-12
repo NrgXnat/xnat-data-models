@@ -57,14 +57,15 @@ import org.nrg.xft.search.ItemSearch;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
-import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xft.utils.ValidationUtils.ValidationResults;
+import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.helpers.prearchive.PrearcUtils;
 import org.nrg.xnat.restlet.resources.SecureResource;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
+import org.python.google.common.base.Joiner;
 import org.restlet.data.Status;
 
 import java.io.File;
@@ -1605,6 +1606,11 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * @throws Exception
      */
     private Collection<String> validateElements(Map<String, String> elements, Collection<String> aliases) throws Exception {
+        if (PoolDBUtils.HackCheck(elements.values())) {
+            final String values = Joiner.on(", ").join(elements.values());
+            logger.error("Found possible SQL injection attempt in values: " + values);
+            throw new SecurityException("Found invalid value in submitted strings: " + values);
+        }
 
         // Get a list of the aliases the user wishes to add and validate them.
         Collection<String> conflicts = validateAliases(aliases);
