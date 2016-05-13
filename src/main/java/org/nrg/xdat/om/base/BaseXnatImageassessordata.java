@@ -11,6 +11,7 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.*;
 import org.nrg.xdat.om.base.auto.AutoXnatImageassessordata;
@@ -176,7 +177,7 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
 			throw new IllegalArgumentException("Please specify an ID for your experiment.");
 		}	
 		
-		if(XFT.getBooleanProperty("security.require_image_assessor_labels", false) && StringUtils.isBlank(this.getLabel())){
+		if(XDAT.getSiteConfigPreferences().getRequireImageAssessorLabels() && StringUtils.isBlank(this.getLabel())){
 			throw new IllegalArgumentException("Please specify a label for your experiment.");
 		}
 		

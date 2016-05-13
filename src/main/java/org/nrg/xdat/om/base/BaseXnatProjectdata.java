@@ -69,6 +69,7 @@ import org.python.google.common.base.Joiner;
 import org.restlet.data.Status;
 
 import java.io.File;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.util.*;
@@ -372,7 +373,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         if (path == null) {
-            path = ArcSpecManager.GetInstance().getGlobalArchivePath() + "/" + this.getId();
+            path = Paths.get(ArcSpecManager.GetInstance().getGlobalArchivePath(), getId()).toString();
         }
 
         path = path.replace('\\', '/');

@@ -10,15 +10,15 @@
  */
 package org.nrg.xdat.om.base;
 
-import java.util.Hashtable;
-import java.util.List;
-
 import org.nrg.pipeline.XnatPipelineLauncher;
+import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.WrkXnatexecutionenvironmentParameterI;
 import org.nrg.xdat.om.base.auto.AutoWrkXnatexecutionenvironment;
-import org.nrg.xdat.turbine.utils.AdminUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.security.UserI;
+
+import java.util.Hashtable;
+import java.util.List;
 
 /**
  * @author XDAT
@@ -49,7 +49,7 @@ public abstract class BaseWrkXnatexecutionenvironment extends AutoWrkXnatexecuti
 	}
 
     public XnatPipelineLauncher getLauncher(UserI user) {
-        XnatPipelineLauncher xnatLauncher = new XnatPipelineLauncher((UserI)user);
+        XnatPipelineLauncher xnatLauncher = new XnatPipelineLauncher(user);
         xnatLauncher.setPipelineName(getPipeline());
         xnatLauncher.setStartAt(getStartat());
         List parameters = getParameters_parameter();
@@ -60,7 +60,7 @@ public abstract class BaseWrkXnatexecutionenvironment extends AutoWrkXnatexecuti
         List notified = getNotify();
         for (int i = 0; i < notified.size(); i++) {
             String notifiedEmailId = (String)notified.get(i);
-            if (!notifiedEmailId.equals(user.getEmail()) && !notifiedEmailId.equals(AdminUtils.getAdminEmailId())) {
+            if (!notifiedEmailId.equals(user.getEmail()) && !notifiedEmailId.equals(XDAT.getSiteConfigPreferences().getAdminEmail())) {
                 xnatLauncher.notify(notifiedEmailId);
             }
         }
