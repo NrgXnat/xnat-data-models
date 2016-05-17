@@ -11,6 +11,7 @@
 package org.nrg.xdat.om.base;
 
 import org.nrg.pipeline.XnatPipelineLauncher;
+import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.WrkAbstractexecutionenvironmentI;
 import org.nrg.xdat.om.WrkWorkflowdata;
 import org.nrg.xdat.om.WrkXnatexecutionenvironment;
@@ -18,7 +19,7 @@ import org.nrg.xdat.om.base.auto.AutoWrkWorkflowdata;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.db.PoolDBUtils;
-import org.nrg.xft.event.XftEventService;
+import org.nrg.framework.services.NrgEventService;
 import org.nrg.xft.event.entities.WorkflowStatusEvent;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils.CATEGORY;
@@ -402,7 +403,8 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 		if(getStatus()!=null){			
 			//status changed
 			if(this.getWorkflowId()!=null && triggerEvent){
-				XftEventService.getService().triggerEvent(WorkflowStatusEvent.class.getName() + this.getStatus(),
+				final NrgEventService eventService = XDAT.getContextService().getBean(NrgEventService.class);
+				eventService.triggerEvent(WorkflowStatusEvent.class.getName() + this.getStatus(),
 						new WorkflowStatusEvent(this));
 			}
 		}
