@@ -1725,6 +1725,10 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public boolean getUseScanTypeMapping() {
+        if(!XDAT.getSiteConfigPreferences().getScanTypeMapping()){
+            return false;
+        }
+
         final ConfigService configService = XDAT.getConfigService();
 
         // check project config
