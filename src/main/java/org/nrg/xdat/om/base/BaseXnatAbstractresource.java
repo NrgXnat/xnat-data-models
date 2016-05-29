@@ -19,7 +19,6 @@ import org.nrg.xft.utils.FileUtils;
 import org.nrg.xnat.utils.CatalogUtils;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Hashtable;
@@ -28,7 +27,7 @@ import java.util.Hashtable;
  * @author XDAT
  *
  */
-@SuppressWarnings({"unchecked","rawtypes"})
+@SuppressWarnings({"unchecked", "rawtypes", "unused"})
 public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource {
 
 	public BaseXnatAbstractresource(ItemI item)
@@ -54,14 +53,14 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
 
     /**
      * Returns ArrayList of java.io.File objects
-     * @return
+     * @return The corresponding files.
      */
     public abstract ArrayList<File> getCorrespondingFiles(String rootPath);
 
 
     /**
      * Returns ArrayList of java.lang.String objects
-     * @return
+     * @return The corresponding file names.
      */
     public abstract ArrayList getCorrespondingFileNames(String rootPath);
 
@@ -110,19 +109,19 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
 
     /**
      * Prepends this path to the enclosed URI or path variables.
-     * @param root
+     * @param root    The root path to prepend.
      */
     public abstract void prependPathsWith(String root);
 
     /**
      * Relatives this path from the first occurrence of the indexOf string.
-     * @param indexOf
+     * @param indexOf          The string from which to relativize.
+     * @param caseSensitive    Whether the string should be matched exactly or not.
      */
     public abstract void relativizePaths(String indexOf, boolean caseSensitive);
 
     /**
      * Appends this path to the enclosed URI or path variables.
-     * @param root
      */
     public abstract ArrayList<String> getUnresolvedPaths();
 
@@ -130,12 +129,12 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
         boolean hasRAW= false;
         for (String path : getUnresolvedPaths())
         {
-            if (path.indexOf("RAW/")!=-1)
+            if (path.contains("RAW/"))
             {
                 hasRAW=true;
                 break;
             }
-            if (path.indexOf("SCANS/")!=-1)
+            if (path.contains("SCANS/"))
             {
                 hasRAW=true;
                 break;
@@ -146,7 +145,7 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
 
     /**
      * Path to Files
-     * @return
+     * @return The full path.
      */
     public String getFullPath(String rootPath){
         return "";
@@ -172,8 +171,6 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
 				if(FileUtils.CountFiles(f.getParentFile(),true)==0){
 					FileUtils.DeleteFile(f.getParentFile());
 				}
-		    } catch (FileNotFoundException e) {
-		    	e.printStackTrace();
 		    } catch (IOException e) {
 		    	e.printStackTrace();
 		    }
@@ -181,7 +178,7 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
     }
     
     public String getTagString(){
-    	StringBuffer sb =new StringBuffer();
+    	StringBuilder sb =new StringBuilder();
     	for(XnatAbstractresourceTagI tag:this.getTags_tag()){
     		if(sb.length()>0){
     			sb.append(",");
@@ -206,5 +203,5 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
     }
     
     
-    public abstract void moveTo(File newSessionDir, String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws IOException,Exception;
+    public abstract void moveTo(File newSessionDir, String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws Exception;
 }
