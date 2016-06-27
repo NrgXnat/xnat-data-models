@@ -181,11 +181,11 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
 			throw new IllegalArgumentException("Please specify a label for your experiment.");
 		}
 		
-		if(!XftStringUtils.IsAlphaNumericUnderscore(getId())){
+		if(!XftStringUtils.isValidId(getId())){
 			throw new IllegalArgumentException("Identifiers cannot use special characters.");
 		}
 		
-		if(!StringUtils.isBlank(this.getLabel()) && !XftStringUtils.IsAlphaNumericUnderscore(getLabel())){
+		if(!StringUtils.isBlank(this.getLabel()) && !XftStringUtils.isValidId(getLabel())){
 			throw new IllegalArgumentException("Labels cannot use special characters.");
 		}
 		

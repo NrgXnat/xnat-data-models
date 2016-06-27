@@ -1384,11 +1384,11 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			throw new IllegalArgumentException();
 		}
 		
-		if(!XftStringUtils.IsAlphaNumericUnderscore(getId())){
+		if(!XftStringUtils.isValidId(getId())){
 			throw new IllegalArgumentException("Identifiers cannot use special characters.");
 		}
 		
-		if(!XftStringUtils.IsAlphaNumericUnderscore(getLabel())){
+		if(!XftStringUtils.isValidId(getLabel())){
 			throw new IllegalArgumentException("Labels cannot use special characters.");
 		}
 		

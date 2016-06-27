@@ -441,7 +441,7 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 			throw new IllegalArgumentException();
 		}	
 		
-		if(!XftStringUtils.IsAlphaNumericUnderscore(getId())){
+		if(!XftStringUtils.isValidId(getId())){
 			throw new IllegalArgumentException("Identifiers cannot use special characters.");
 		}
 		

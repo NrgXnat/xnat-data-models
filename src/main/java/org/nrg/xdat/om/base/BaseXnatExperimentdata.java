@@ -799,7 +799,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 			throw new IllegalArgumentException();
 		}
 
-		if(!XftStringUtils.IsAlphaNumericUnderscore(s)){
+		if(!XftStringUtils.isValidId(s)){
 			throw new IllegalArgumentException("Identifiers cannot use special characters.");
 		}
     }

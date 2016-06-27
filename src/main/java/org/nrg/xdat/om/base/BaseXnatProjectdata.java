@@ -1322,7 +1322,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             throw new IllegalArgumentException();
         }
 
-        if (!XftStringUtils.IsAlphaNumericUnderscore(getId())) {
+        if (!XftStringUtils.isValidId(getId())) {
             throw new IllegalArgumentException("Identifiers cannot use special characters.");
         }
 
