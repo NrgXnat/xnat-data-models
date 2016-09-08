@@ -10,6 +10,7 @@
  */
 package org.nrg.xdat.om.base;
 
+import com.google.common.base.Joiner;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ActionException;
 import org.nrg.action.ClientException;
@@ -67,7 +68,6 @@ import org.nrg.xnat.restlet.resources.SecureResource;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
-import org.python.google.common.base.Joiner;
 import org.restlet.data.Status;
 
 import java.io.File;
