@@ -49,8 +49,10 @@ import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
 import org.nrg.xft.db.MaterializedView;
 import org.nrg.xft.db.PoolDBUtils;
-import org.nrg.xft.event.*;
-import org.nrg.framework.services.NrgEventService;
+import org.nrg.xft.event.EventDetails;
+import org.nrg.xft.event.EventMetaI;
+import org.nrg.xft.event.EventUtils;
+import org.nrg.xft.event.XftItemEvent;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils.EventRequirementAbsent;
@@ -527,7 +529,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         if (Groups.isMember(newUser, group_id)) {
             PersistentWorkflowI wrk = PersistentWorkflowUtils.buildOpenWorkflow(currentUser, Users.getUserDataType(), newUser.getID().toString(), this.getId(), ci);
             try {
-                Groups.removeUserFromGroup(newUser, group_id, wrk.buildEvent());
+                Groups.removeUserFromGroup(newUser, currentUser, group_id, wrk.buildEvent());
 
                 PersistentWorkflowUtils.complete(wrk, wrk.buildEvent());
             } catch (Exception e) {
