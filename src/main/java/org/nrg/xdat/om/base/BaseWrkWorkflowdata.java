@@ -1,12 +1,10 @@
 /*
- * org.nrg.xdat.om.base.BaseWrkWorkflowdata
+ * xnat-data-models: org.nrg.xdat.om.base.BaseWrkWorkflowdata
  * XNAT http://www.xnat.org
- * Copyright (c) 2014, Washington University School of Medicine
+ * Copyright (c) 2016, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
- *
- * Last modified 8/12/13 9:39 AM
  */
 package org.nrg.xdat.om.base;
 

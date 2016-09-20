@@ -1,12 +1,10 @@
 /*
- * org.nrg.xdat.om.base.BaseXnatExperimentdata
+ * xnat-data-models: org.nrg.xdat.om.base.BaseXnatExperimentdata
  * XNAT http://www.xnat.org
- * Copyright (c) 2014, Washington University School of Medicine
+ * Copyright (c) 2016, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
- *
- * Last modified 9/20/13 2:34 PM
  */
 package org.nrg.xdat.om.base;
 

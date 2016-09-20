@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ xnat-data-models: src/main/resources/schemas/xnat/display/xnat_xcSessionData_display.xml
+  ~ XNAT http://www.xnat.org
+  ~ Copyright (c) 2016, Washington University School of Medicine
+  ~ All Rights Reserved
+  ~
+  ~ Released under the Simplified BSD.
+  -->
+
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:xcSessionData" full-description="XCSession" brief-description="XCSession">
 	<Arc name="PARTICIPANT_EXPERIMENT">
 		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
