@@ -80,6 +80,7 @@ version vXnat
 apply plugin: 'groovy'
 apply plugin: 'maven'
 apply plugin: 'maven-publish'
+apply plugin: 'jacoco'
 apply plugin: 'idea'
 apply plugin: 'eclipse'
 apply plugin: 'xdat-data-builder'
@@ -160,6 +161,18 @@ configurations {
     all*.exclude module: 'log4j-slf4j-impl'
     all*.exclude module: 'pipelineCNDAXNAT'
     all*.exclude module: 'slf4j-simple'
+}
+
+jacoco {
+    toolVersion = "0.7.7.201606060606"
+}
+
+jacocoTestReport {
+    reports {
+        xml.enabled false
+        csv.enabled false
+        html.destination "${buildDir}/jacocoHtml"
+    }
 }
 
 dependencies {
