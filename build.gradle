@@ -7,7 +7,7 @@
  * Released under the Simplified BSD.
  */
 
-def vXnat = '1.7.0'
+def vXnat = '1.7.1-SNAPSHOT'
 def vJunit = '4.12'
 def vSpring = '4.2.7.RELEASE'
 def vSlf4j = '1.7.21'
@@ -20,17 +20,17 @@ buildscript {
         mavenLocal()
         jcenter()
         maven {
-            url 'https://nrgxnat.artifactoryonline.com/nrgxnat/libs-release'
+            url 'https://nrgxnat.jfrog.io/nrgxnat/libs-release'
             name 'XNAT Release Repository'
         }
         maven {
-            url 'https://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot'
+            url 'https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot'
             name 'XNAT Snapshot Repository'
         }
         mavenCentral()
     }
     dependencies {
-        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.0"
+        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.1-SNAPSHOT"
     }
 
     configurations {
@@ -89,15 +89,15 @@ repositories {
     jcenter()
     mavenCentral()
     maven {
-        url 'https://nrgxnat.artifactoryonline.com/nrgxnat/libs-release'
+        url 'https://nrgxnat.jfrog.io/nrgxnat/libs-release'
         name 'XNAT Release Repository'
     }
     maven {
-        url 'https://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot'
+        url 'https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot'
         name 'XNAT Snapshot Repository'
     }
     maven {
-        url 'https://nrgxnat.artifactoryonline.com/nrgxnat/ext-release'
+        url 'https://nrgxnat.jfrog.io/nrgxnat/ext-release'
         name 'XNAT External Release Repository'
     }
 }
@@ -283,9 +283,9 @@ publishing {
                 password propertyWithDefault('repoPassword', 'password')
             }
             if (project.version.endsWith('-SNAPSHOT')) {
-                url "https://nrgxnat.artifactoryonline.com/nrgxnat/libs-snapshot-local"
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
             } else {
-                url "https://nrgxnat.artifactoryonline.com/nrgxnat/libs-release-local"
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
             }
         }
     }
