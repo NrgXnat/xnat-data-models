@@ -8,7 +8,7 @@
  */
 package org.nrg.xdat.om.base;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.pipeline.PipelineRepositoryManager;
 import org.nrg.xdat.model.ArcPipelinedataI;
 import org.nrg.xdat.model.ArcProjectDescendantI;

@@ -9,7 +9,7 @@
 package org.nrg.xdat.om.base;
 
 import com.google.common.collect.Lists;
-import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
@@ -585,10 +585,10 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 
 			} catch (SQLException e) {
 				logger.error("",e);
-				return org.apache.commons.lang.StringUtils.isBlank(e.getMessage()) ? ExceptionUtils.getStackTrace(e) : e.getMessage();
+				return StringUtils.isBlank(e.getMessage()) ? ExceptionUtils.getStackTrace(e) : e.getMessage();
 			} catch (Exception e) {
 				logger.error("",e);
-				return org.apache.commons.lang.StringUtils.isBlank(e.getMessage()) ? ExceptionUtils.getStackTrace(e) : e.getMessage();
+				return StringUtils.isBlank(e.getMessage()) ? ExceptionUtils.getStackTrace(e) : e.getMessage();
 			}
 		}
     	return null;

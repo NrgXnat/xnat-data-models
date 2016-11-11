@@ -12,13 +12,15 @@ def vJunit = '4.12'
 def vSpring = '4.2.7.RELEASE'
 def vSlf4j = '1.7.21'
 def vLog4j = '1.2.17'
-def vSpringSecurity = '4.0.4.RELEASE'
-def vSwagger = '2.4.0'
 
 buildscript {
     repositories {
         mavenLocal()
         jcenter()
+        mavenCentral()
+        maven {
+            url "https://plugins.gradle.org/m2/"
+        }
         maven {
             url 'https://nrgxnat.jfrog.io/nrgxnat/libs-release'
             name 'XNAT Release Repository'
@@ -27,7 +29,6 @@ buildscript {
             url 'https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot'
             name 'XNAT Snapshot Repository'
         }
-        mavenCentral()
     }
     dependencies {
         classpath "org.nrg.xdat.build:xdat-data-builder:1.7.1-SNAPSHOT"
@@ -89,6 +90,9 @@ repositories {
     mavenLocal()
     jcenter()
     mavenCentral()
+    maven {
+        url "https://plugins.gradle.org/m2/"
+    }
     maven {
         url 'https://nrgxnat.jfrog.io/nrgxnat/libs-release'
         name 'XNAT Release Repository'
@@ -176,26 +180,53 @@ jacocoTestReport {
 }
 
 dependencies {
-    compile "org.nrg:automation:${vXnat}"
-    compile "org.nrg.xnat:web:${vXnat}"
+    compile("org.nrg.xnat:web:${vXnat}") {
+        transitive = false
+    }
     compile("org.nrg.xdat:core:${vXnat}") {
-        exclude group: '*'
+        transitive = false
+    }
+    compile("org.nrg:notify:${vXnat}") {
+        transitive = false
+    }
+    compile("org.nrg:mail:${vXnat}") {
+        transitive = false
+    }
+    compile("org.nrg:anonymize:${vXnat}") {
+        transitive = false
+    }
+    compile("org.nrg:automation:${vXnat}") {
+        transitive = false
+    }
+    compile("org.nrg:config:${vXnat}") {
+        transitive = false
+    }
+    compile("org.nrg:prefs:${vXnat}") {
+        transitive = false
+    }
+    compile("org.nrg:transaction:${vXnat}") {
+        transitive = false
     }
     compile("org.nrg:framework:${vXnat}") {
-        exclude group: '*'
+        transitive = false
     }
-    compile "org.nrg:config:${vXnat}"
-    compile "org.nrg:mail:${vXnat}"
-    compile "org.nrg:notify:${vXnat}"
-    
+
+    compile "org.nrg.xnat:xnatsrb:1.0.1"
+
+    compile "org.springframework:spring-web:4.2.7.RELEASE"
+    compile "org.springframework.security:spring-security-core:4.0.4.RELEASE"
+    compile "org.hibernate:hibernate-core:4.3.11.Final"
+    compile 'io.projectreactor:reactor-bus:2.0.7.RELEASE'
+    compile "org.apache.commons:commons-lang3:3.4"
+    compile "org.restlet:org.restlet:1.1.10"
     compile "org.reflections:reflections:0.9.10"
     compile "javax.servlet:javax.servlet-api:3.1.0"
 
     compile(group: 'turbine', name: 'turbine', version: '2.3.3') {
-        exclude group: '*'
+        transitive = false
     }
     compile(group: 'org.apache.velocity', name: 'velocity', version: '1.7') {
-        exclude group: '*'
+        transitive = false
     }
 
     compile "org.slf4j:slf4j-api:${vSlf4j}"
@@ -203,30 +234,11 @@ dependencies {
     compile "org.slf4j:jul-to-slf4j:${vSlf4j}"
     compile "log4j:log4j:${vLog4j}"
     
-    compile "org.springframework:spring-aop:${vSpring}"
-    compile "org.springframework:spring-beans:${vSpring}"
-    compile "org.springframework:spring-context-support:${vSpring}"
-    compile "org.springframework:spring-context:${vSpring}"
-    compile "org.springframework:spring-core:${vSpring}"
-    compile "org.springframework:spring-jdbc:${vSpring}"
-    compile "org.springframework:spring-jms:${vSpring}"
-    compile "org.springframework:spring-messaging:${vSpring}"
-    compile "org.springframework:spring-orm:${vSpring}"
-    compile "org.springframework:spring-oxm:${vSpring}"
-    compile "org.springframework:spring-tx:${vSpring}"
-    compile "org.springframework:spring-web:${vSpring}"
-    compile "org.springframework:spring-webmvc:${vSpring}"
-        
-    compile "io.springfox:springfox-swagger2:${vSwagger}"
-    compile "io.springfox:springfox-swagger-ui:${vSwagger}"
-        
-    compile "org.springframework.security:spring-security-acl:${vSpringSecurity}"
-    compile "org.springframework.security:spring-security-aspects:${vSpringSecurity}"
-    compile "org.springframework.security:spring-security-config:${vSpringSecurity}"
-    compile "org.springframework.security:spring-security-ldap:${vSpringSecurity}"
-    compile "org.springframework.security:spring-security-taglibs:${vSpringSecurity}"
-    compile "org.springframework.ldap:spring-ldap-core:2.0.4.RELEASE"
-    
+    compile "org.dspace:jargon:1.4.25"
+    compile("stratum:stratum:1.0") {
+        transitive = false
+    }
+
     runtime "ecs:ecs:1.4.2"
     
     testCompile "junit:junit:${vJunit}"

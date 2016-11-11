@@ -12,9 +12,9 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Hashtable;
 
-import org.apache.commons.lang.builder.CompareToBuilder;
-import org.apache.commons.lang.builder.EqualsBuilder;
-import org.apache.commons.lang.builder.HashCodeBuilder;
+import org.apache.commons.lang3.builder.CompareToBuilder;
+import org.apache.commons.lang3.builder.EqualsBuilder;
+import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.base.BaseElement;
 import org.nrg.xdat.model.XnatExperimentdataShareI;
@@ -222,7 +222,7 @@ public class BaseXnatPvisitdata extends AutoXnatPvisitdata implements Comparable
 	   	                    final Object exptID = row.get(exptIdColumn.toLowerCase());  //fun, we have to do a toLowerCase because getFieldAlias returns a different case than Execute creates. Hopefully, it will always lowercase it. I am guessing.
 	                        //grab the experiment, clear out visit and save...
 	   	                    XnatExperimentdata frank = XnatExperimentdata.getXnatExperimentdatasById(exptID.toString(), user, true);    
-	   	                    if(org.apache.commons.lang.StringUtils.equalsIgnoreCase(frank.getVisit(), visitId)){
+	   	                    if(StringUtils.equalsIgnoreCase(frank.getVisit(), visitId)){
                                 XnatExperimentdata new_expt = frank.getLightCopy();
                                 new_expt.setProperty("xnat:experimentdata/visit", "NULL");
 	   	                    	SaveItemHelper.authorizedSave(new_expt, user, false, false, c);

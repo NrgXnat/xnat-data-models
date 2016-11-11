@@ -700,7 +700,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      * @return ArrayList of org.nrg.xdat.om.XnatImagescandata
      */
     public ArrayList<XnatImagescandata> getScansByTypeCsv(String typeCsv) {
-        if (org.apache.commons.lang.StringUtils.isNotBlank(typeCsv)) {
+        if (StringUtils.isNotBlank(typeCsv)) {
             List<String> scanTypeList = Lists.transform(Lists.newArrayList(typeCsv.split(",")), new Function<String, String>() {
                 @Override
                 public String apply(String input) {
