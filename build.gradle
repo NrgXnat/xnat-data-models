@@ -233,14 +233,14 @@ dependencies {
     compile "org.slf4j:slf4j-log4j12:${vSlf4j}"
     compile "org.slf4j:jul-to-slf4j:${vSlf4j}"
     compile "log4j:log4j:${vLog4j}"
-    
+
     compile "org.dspace:jargon:1.4.25"
     compile("stratum:stratum:1.0") {
         transitive = false
     }
 
     runtime "ecs:ecs:1.4.2"
-    
+
     testCompile "junit:junit:${vJunit}"
     testCompile "org.springframework:spring-test:${vSpring}"
 }
@@ -261,57 +261,55 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
     from javadoc.destinationDir
 }
 
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
+publishing.publications {
+    mavenJava(MavenPublication) {
+        from components.java
 
-            artifact sourceJar {
-                classifier "sources"
-            }
+        artifact sourceJar {
+            classifier "sources"
+        }
 
-            artifact javadocJar {
-                classifier "javadoc"
-            }
+        artifact javadocJar {
+            classifier "javadoc"
+        }
 
-            pom.withXml {
-                def root = asNode()
-                root.appendNode('name', 'XNAT Data Models')
-                root.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
-                root.appendNode('inceptionYear', '2016')
+        pom.withXml {
+            def root = asNode()
+            root.appendNode('name', 'XNAT Data Models')
+            root.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
+            root.appendNode('inceptionYear', '2016')
 
-                def scm = root.appendNode('scm')
-                scm.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
-                scm.appendNode('connection', 'scm:https://bitbucket.org/xnatdev/xnat-data-plugin.git')
-                scm.appendNode('developerConnection', 'scm:git://bitbucket.org/xnatdev/xnat-data-plugin.git')
+            def scm = root.appendNode('scm')
+            scm.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
+            scm.appendNode('connection', 'scm:https://bitbucket.org/xnatdev/xnat-data-plugin.git')
+            scm.appendNode('developerConnection', 'scm:git://bitbucket.org/xnatdev/xnat-data-plugin.git')
 
-                def license = root.appendNode('licenses').appendNode('license')
-                license.appendNode('name', 'Simplified BSD 2-Clause License')
-                license.appendNode('url', 'http://xnat.org/about/license.php')
-                license.appendNode('distribution', 'repo')
+            def license = root.appendNode('licenses').appendNode('license')
+            license.appendNode('name', 'Simplified BSD 2-Clause License')
+            license.appendNode('url', 'http://xnat.org/about/license.php')
+            license.appendNode('distribution', 'repo')
 
-                def developers = root.appendNode('developers')
+            def developers = root.appendNode('developers')
 
-                def tolsen = developers.appendNode('developer')
-                tolsen.appendNode('id', 'timolsen23')
-                tolsen.appendNode('name', 'Tim Olsen')
-                tolsen.appendNode('email', 'tim@deck5consulting.com')
-            }
+            def tolsen = developers.appendNode('developer')
+            tolsen.appendNode('id', 'timolsen23')
+            tolsen.appendNode('name', 'Tim Olsen')
+            tolsen.appendNode('email', 'tim@deck5consulting.com')
         }
     }
-    repositories {
-        maven {
-            credentials {
-                // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
-                // line in the form -PrepoUsername=foo -PrepoPassword=bar.
-                username propertyWithDefault('repoUsername', 'username')
-                password propertyWithDefault('repoPassword', 'password')
-            }
-            if (project.version.endsWith('-SNAPSHOT')) {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
-            } else {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
-            }
+}
+publishing.repositories {
+    maven {
+        credentials {
+            // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
+            // line in the form -PrepoUsername=foo -PrepoPassword=bar.
+            username propertyWithDefault('repoUsername', 'username')
+            password propertyWithDefault('repoPassword', 'password')
+        }
+        if (project.version.endsWith('-SNAPSHOT')) {
+            url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
+        } else {
+            url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
         }
     }
 }
@@ -320,36 +318,7 @@ def propertyWithDefault(def String property, def Object value) {
     hasProperty(property) ? getProperty(property) : value
 }
 
-sourceSets {
-    main {
-            java {
-                srcDir 'src/beans/java'
-                srcDir 'src/generated/java'
-                srcDir 'src/main/java'
-            }
-            resources {
-                srcDir 'src/beans/resources'
-                srcDir 'src/generated/resources'
-                srcDir 'src/main/resources'
-            }
-    }
-}
-
-task beanJar(type: Jar) {
-    baseName = "${project.name}-beans"
-    from(sourceSets.main.output) {
-        include "org/nrg/xdat/bean/**"
-        include "org/nrg/xdat/model/**"
-    }
-}
-
-
-task mainJar(type: Jar) {
-    baseName = "${project.name}-plugin"
-    from sourceSets.main.output
-}
-
 artifacts {
-    archives mainJar
-    archives beanJar
+    archives jar
+    archives xdatBeanJar
 }

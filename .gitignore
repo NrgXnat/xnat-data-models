@@ -1,9 +1,8 @@
-/bin/
-src/generated/
-src/beans/
-.gradle*
-/build
-/.settings
 .classpath
+.gradle*
 .project
-
+/.settings
+/bin
+/build
+/ide-bin
+dependencies.txt
