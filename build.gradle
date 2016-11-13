@@ -317,8 +317,3 @@ publishing.repositories {
 def propertyWithDefault(def String property, def Object value) {
     hasProperty(property) ? getProperty(property) : value
 }
-
-artifacts {
-    archives jar
-    archives xdatBeanJar
-}
