@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- edited with XMLSpy v2017 (x64) (http://www.altova.com) by Mohana Ramaratnam (NRG India) -->
 <!--
   ~ xnat-data-models: src/main/resources/schemas/xnat/xnat.xsd
   ~ XNAT http://www.xnat.org
@@ -8,7 +7,7 @@
   ~
   ~ Released under the Simplified BSD.
   -->
-<xs:schema xmlns:xnat="http://nrg.wustl.edu/xnat" xmlns:prov="http://www.nbirn.net/prov" xmlns:xdat="http://nrg.wustl.edu/xdat" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://nrg.wustl.edu/xnat" elementFormDefault="qualified" attributeFormDefault="unqualified">
+<xs:schema targetNamespace="http://nrg.wustl.edu/xnat" xmlns:xnat="http://nrg.wustl.edu/xnat" xmlns:prov="http://www.nbirn.net/prov" xmlns:xdat="http://nrg.wustl.edu/xdat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<xs:import namespace="http://www.nbirn.net/prov" schemaLocation="../birn/birnprov.xsd"/>
 	<xs:element name="Project" type="xnat:projectData"/>
 	<xs:element name="Subject" type="xnat:subjectData"/>
@@ -87,6 +86,8 @@
 	<xs:element name="QCManualAssessment" type="xnat:qcManualAssessorData"/>
 	<xs:element name="Generic" type="xnat:genericData"/>
 	<xs:element name="PVisit" type="xnat:pVisitData"/>
+	
+
 	<xs:complexType name="projectData">
 		<xs:annotation>
 			<xs:documentation>A collection of subject involved in a unit of research</xs:documentation>
@@ -422,15 +423,14 @@
 												</xs:appinfo>
 											</xs:annotation>
 										</xs:attribute>
-										<xs:attribute name="visit" type="xs:string">
+										<xs:attribute name="visit" type="xs:string"> <!--  foreign key to visitData -->
 											<xs:annotation>
 												<xs:appinfo>
 													<xdat:field baseElement="xnat:pVisitData" baseCol="id"/>
 												</xs:appinfo>
 											</xs:annotation>
-											<!--  foreign key to visitData -->
-										</xs:attribute>
-										<xs:attribute name="protocol" type="xs:string" use="optional"/>
+										</xs:attribute>	
+										<xs:attribute name="protocol" type="xs:string" use="optional"/>	
 									</xs:extension>
 								</xs:simpleContent>
 							</xs:complexType>
@@ -539,18 +539,17 @@
 				</xs:appinfo>
 			</xs:annotation>
 		</xs:attribute>
-		<xs:attribute name="visit_id" type="xs:string" use="optional"/>
-		<xs:attribute name="visit" type="xs:string">
+		<xs:attribute name="visit_id" type="xs:string" use="optional"/>  <!--  Left here for legacy visit impl. -->
+		<xs:attribute name="visit" type="xs:string"> <!--  foreign key to visitData -->
 			<xs:annotation>
 				<xs:appinfo>
 					<xdat:field baseElement="xnat:pVisitData" baseCol="id"/>
 				</xs:appinfo>
 			</xs:annotation>
-			<!--  foreign key to visitData -->
-		</xs:attribute>
+		</xs:attribute>	
 		<xs:attribute name="version" type="xs:integer" use="optional"/>
-		<xs:attribute name="original" type="xs:string" use="optional"/>
-		<xs:attribute name="protocol" type="xs:string" use="optional"/>
+		<xs:attribute name="original" type="xs:string" use="optional"/>	
+		<xs:attribute name="protocol" type="xs:string" use="optional"/>	
 		<xs:attribute name="label" type="xs:string">
 			<xs:annotation>
 				<xs:appinfo>
@@ -558,13 +557,14 @@
 				</xs:appinfo>
 			</xs:annotation>
 		</xs:attribute>
-		<!--  Left here for legacy visit impl. -->
 	</xs:complexType>
 	<xs:complexType name="genericData">
 		<xs:complexContent>
-			<xs:extension base="xnat:experimentData"/>
+			<xs:extension base="xnat:experimentData">
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
+	
 	<xs:complexType name="pVisitData">
 		<xs:complexContent>
 			<xs:extension base="xnat:genericData">
@@ -577,8 +577,7 @@
 						</xs:annotation>
 					</xs:element>
 					<xs:element name="visit_type" type="xs:string" minOccurs="0"/>
-					<xs:element name="visit_name" type="xs:string" minOccurs="0"/>
-					<!-- interval... -->
+					<xs:element name="visit_name" type="xs:string" minOccurs="0"/> <!-- interval... -->
 					<xs:element name="notes" minOccurs="0" maxOccurs="1">
 						<xs:annotation>
 							<xs:documentation>
@@ -597,11 +596,12 @@
 				<xs:attribute name="closed" type="xs:boolean" use="optional"/>
 				<xs:attribute name="terminal" type="xs:boolean" use="optional"/>
 				<xs:attribute name="status" type="xs:string" use="optional"/>
-				<xs:attribute name="protocolVersion" type="xs:integer" use="optional"/>
-				<xs:attribute name="protocolId" type="xs:string" use="optional"/>
+                <xs:attribute name="protocolVersion" type="xs:integer" use="optional"/>
+                <xs:attribute name="protocolId" type="xs:string" use="optional"/>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
+
 	<xs:complexType name="abstractSubjectMetadata">
 		<xs:annotation>
 			<xs:appinfo>
@@ -682,23 +682,23 @@
 							<xs:restriction base="xs:integer"/>
 						</xs:simpleType>
 					</xs:element>
-					<xs:element name="employment" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>
+                    <xs:element name="employment" minOccurs="0">
+                        <xs:annotation>
+                            <xs:documentation>
                                 Employment status:
                                 0: Employed
                                 1: Unemployed
                                 2: Retired
                                 3: Unknown or N/A
                             </xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:integer">
-								<xs:minInclusive value="0"/>
-								<xs:maxInclusive value="3"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
+                        </xs:annotation>
+                        <xs:simpleType>
+                            <xs:restriction base="xs:integer">
+                                <xs:minInclusive value="0"/>
+                                <xs:maxInclusive value="3"/>
+                            </xs:restriction>
+                        </xs:simpleType>
+                    </xs:element>
 					<xs:element name="education" minOccurs="0">
 						<xs:simpleType>
 							<xs:restriction base="xs:integer">
@@ -905,8 +905,8 @@
 						</xs:annotation>
 					</xs:element>
 					<xs:element name="dcmPatientBirthDate" type="xs:date" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>DICOM Patient's Birth Date (0010,0030)</xs:documentation>
+					        <xs:annotation>
+						        <xs:documentation>DICOM Patient's Birth Date (0010,0030)</xs:documentation>
 						</xs:annotation>
 					</xs:element>
 				</xs:sequence>
@@ -1027,7 +1027,7 @@
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
-					<xs:element name="fileNameUUID" type="xs:string" minOccurs="0"/>
+					<xs:element name="fileNameUUID" minOccurs="0" type="xs:string"/>
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -1046,7 +1046,7 @@
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
-								<xs:element name="subjectPosition" type="xs:string" minOccurs="0"/>
+								<xs:element name="subjectPosition" minOccurs="0" type="xs:string"/>
 								<xs:element name="fov" minOccurs="0">
 									<xs:complexType>
 										<xs:attribute name="x" type="xs:integer"/>
@@ -1095,33 +1095,33 @@
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
-								<xs:element name="coilElements" type="xs:string" minOccurs="0"/>
+								<xs:element name="coilElements" minOccurs="0" type="xs:string"/>
 								<xs:element name="dtiAcqCount" type="xs:integer" minOccurs="0"/>
 								<xs:element name="pixelBandwidth" type="xs:double" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>Reciprocal of the total sampling period, in Hz/pixel</xs:documentation>
 									</xs:annotation>
 								</xs:element>
-								<xs:element name="echoSpacing" type="xs:double" minOccurs="0" maxOccurs="1">
+								<xs:element name="echoSpacing" type="xs:double" maxOccurs="1" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>in seconds; computed from Siemens private tags (0019,1028) Bandwidth Per Pixel Phase Encode and (0051,100b) AcquisitionMatrixText</xs:documentation>
 									</xs:annotation>
 								</xs:element>
-								<xs:element name="phaseEncodingDirection" type="xs:string" minOccurs="0" maxOccurs="1">
+								<xs:element name="phaseEncodingDirection" type="xs:string" maxOccurs="1" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>from Siemens image shadow data (0029,1010), subfield 20. 1 for A>>P, 0 for P>>A</xs:documentation>
 									</xs:annotation>
 								</xs:element>
-								<xs:element name="acqTime" type="xs:string" minOccurs="0" maxOccurs="1"/>
+								<xs:element name="acqTime" type="xs:string" maxOccurs="1" minOccurs="0"/>
 								<xs:element name="diffusion" minOccurs="0">
 									<xs:complexType>
 										<xs:sequence>
-											<xs:element name="bValues" type="xs:string" minOccurs="0"/>
-											<xs:element name="bMax" type="xs:string" minOccurs="0"/>
-											<xs:element name="directionality" type="xs:string" minOccurs="0"/>
-											<xs:element name="orientations" type="xs:string" minOccurs="0"/>
-											<xs:element name="anisotropyType" type="xs:string" minOccurs="0"/>
-											<xs:element name="refocusFlipAngle" type="xs:string" minOccurs="0"/>
+											<xs:element name="bValues" minOccurs="0" type="xs:string"/>
+											<xs:element name="bMax" minOccurs="0" type="xs:string"/>
+											<xs:element name="directionality" minOccurs="0" type="xs:string"/>
+											<xs:element name="orientations" minOccurs="0" type="xs:string"/>
+											<xs:element name="anisotropyType" minOccurs="0" type="xs:string"/>
+											<xs:element name="refocusFlipAngle" minOccurs="0" type="xs:string"/>
 										</xs:sequence>
 									</xs:complexType>
 								</xs:element>
@@ -1137,18 +1137,18 @@
 								<xs:element name="inPlanePhaseEncoding" minOccurs="0">
 									<xs:complexType>
 										<xs:sequence>
-											<xs:element name="direction" type="xs:string" minOccurs="0"/>
-											<xs:element name="rotation" type="xs:string" minOccurs="0"/>
-											<xs:element name="polaritySwap" type="xs:string" minOccurs="0"/>
-											<xs:element name="directionPositive" type="xs:string" minOccurs="0">
+											<xs:element name="direction" minOccurs="0" type="xs:string"/>
+											<xs:element name="rotation" minOccurs="0" type="xs:string"/>
+											<xs:element name="polaritySwap" minOccurs="0" type="xs:string"/>
+											<xs:element name="directionPositive" minOccurs="0" type="xs:string">
 												<xs:annotation>
 													<xs:documentation>from Siemens image shadow data (0029,1010) PhaseEncodingDirectionPositive</xs:documentation>
 												</xs:annotation>
 											</xs:element>
 										</xs:sequence>
 									</xs:complexType>
-								</xs:element>
-								<xs:element name="pmc" type="xs:string" minOccurs="0"/>
+									</xs:element>
+								<xs:element name="pmc" minOccurs="0" type="xs:string"/>
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
@@ -1417,7 +1417,7 @@
 	<xs:complexType name="validationData">
 		<xs:annotation>
 			<xs:appinfo>
-				<xdat:element ignoreWarnings="true" displayIdentifiers="status"/>
+				<xdat:element ignoreWarnings="true"  displayIdentifiers="status"/>
 			</xs:appinfo>
 		</xs:annotation>
 		<xs:sequence>
@@ -1454,7 +1454,7 @@
 						<xs:element name="tag" minOccurs="0" maxOccurs="unbounded">
 							<xs:annotation>
 								<xs:appinfo>
-									<xdat:element displayIdentifiers="name"/>
+									<xdat:element  displayIdentifiers="name"/>
 									<xdat:field uniqueComposite="catalog_tag">
 										<xdat:relation uniqueComposite="catalog_tag"/>
 									</xdat:field>
@@ -2166,6 +2166,7 @@
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
+	
 	<xs:complexType name="petScanData">
 		<xs:annotation>
 			<xs:documentation>Information about an individual PET scan sequence</xs:documentation>
@@ -3185,8 +3186,8 @@ rebinning, 6=FORE)</xs:documentation>
 			</xs:element>
 			<xs:element name="validation" type="xnat:validationData" minOccurs="0"/>
 			<xs:element name="startTime" type="xs:time" minOccurs="0">
-				<xs:annotation>
-					<xs:documentation>Time the scan started</xs:documentation>
+			        <xs:annotation>
+				        <xs:documentation>Time the scan started</xs:documentation>
 				</xs:annotation>
 			</xs:element>
 		</xs:sequence>
@@ -3232,7 +3233,7 @@ rebinning, 6=FORE)</xs:documentation>
 									</xs:complexType>
 								</xs:element>
 								<xs:element name="orientation" type="xs:string" minOccurs="0"/>
-								<xs:element name="subjectPosition" type="xs:string" minOccurs="0"/>
+								<xs:element name="subjectPosition" minOccurs="0" type="xs:string"/>
 								<xs:element name="fov" minOccurs="0">
 									<xs:complexType>
 										<xs:attribute name="x" type="xs:integer"/>
@@ -4028,6 +4029,7 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:simpleContent>
 				</xs:complexType>
 			</xs:element>
+			
 			<xs:element name="fields" minOccurs="0">
 				<xs:complexType>
 					<xs:sequence minOccurs="0">
@@ -4197,112 +4199,15 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Electroencephalography Session</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageSessionData">
-				<xs:sequence>
-					<xs:element name="dataFormatVersion" type="xs:string" minOccurs="0"/>
-					<xs:element name="numberOfChannels" type="xs:integer" minOccurs="0"/>
-					<xs:element name="samplingRate" minOccurs="0">
-						<xs:complexType>
-							<xs:simpleContent>
-								<xs:extension base="xs:float">
-									<xs:attribute name="units" type="xs:string"/>
-								</xs:extension>
-							</xs:simpleContent>
-						</xs:complexType>
-					</xs:element>
-					<xs:element name="samplingInterval" minOccurs="0">
-						<xs:complexType>
-							<xs:simpleContent>
-								<xs:extension base="xs:float">
-									<xs:attribute name="units" type="xs:string"/>
-								</xs:extension>
-							</xs:simpleContent>
-						</xs:complexType>
-					</xs:element>
-				</xs:sequence>
-			</xs:extension>
+			<xs:extension base="xnat:imageSessionData"/>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="eegScanData">
 		<xs:annotation>
-			<xs:documentation>An individual EEG scan sequence</xs:documentation>
+			<xs:documentation>Electroencephalography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
-					<xs:element name="parameters" minOccurs="0">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="numberOfDataRecords" type="xs:integer" minOccurs="0"/>
-								<xs:element name="dataRecord" minOccurs="0">
-									<xs:complexType>
-										<xs:attribute name="units" type="xs:string"/>
-										<xs:attribute name="duration" type="xs:float"/>
-									</xs:complexType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-					<xs:element name="channels" minOccurs="0">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="channel" minOccurs="0" maxOccurs="unbounded">
-									<xs:annotation>
-										<xs:appinfo>
-											<xdat:element displayIdentifiers="name"/>
-											<xdat:field>
-												<xdat:relation uniqueComposite="scan_id_fk" relationType="single"/>
-											</xdat:field>
-										</xs:appinfo>
-									</xs:annotation>
-									<xs:complexType>
-										<xs:sequence>
-											<xs:element name="resolution" type="xs:float" minOccurs="0"/>
-											<xs:element name="lowCutOff" type="xs:string" minOccurs="0"/>
-											<xs:element name="highCutOff" type="xs:string" minOccurs="0"/>
-											<xs:element name="notch" type="xs:string" minOccurs="0"/>
-										</xs:sequence>
-										<xs:attribute name="name" type="xs:string">
-											<xs:annotation>
-												<xs:appinfo>
-													<xdat:field uniqueComposite="scan_id_fk"/>
-												</xs:appinfo>
-											</xs:annotation>
-										</xs:attribute>
-									</xs:complexType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-					<xs:element name="softwareFiltersImpedances" minOccurs="0">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="impedance" minOccurs="0" maxOccurs="unbounded">
-									<xs:annotation>
-										<xs:appinfo>
-											<xdat:element displayIdentifiers="name"/>
-											<xdat:field>
-												<xdat:relation uniqueComposite="scan_imp_id_fk" relationType="single"/>
-											</xdat:field>
-										</xs:appinfo>
-									</xs:annotation>
-									<xs:complexType>
-										<xs:attribute name="name" type="xs:string">
-											<xs:annotation>
-												<xs:appinfo>
-													<xdat:field uniqueComposite="scan_imp_id_fk"/>
-												</xs:appinfo>
-											</xs:annotation>
-										</xs:attribute>
-										<xs:attribute name="value" type="xs:string"/>
-									</xs:complexType>
-								</xs:element>
-							</xs:sequence>
-							<xs:attribute name="mean" type="xs:double" use="optional"/>
-						</xs:complexType>
-					</xs:element>
-				</xs:sequence>
-			</xs:extension>
+			<xs:extension base="xnat:imageScanData"/>
 		</xs:complexContent>
 	</xs:complexType>
 </xs:schema>
