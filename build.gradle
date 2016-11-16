@@ -229,6 +229,8 @@ dependencies {
         transitive = false
     }
 
+    compile "ecs:ecs:1.4.2"
+
     compile "org.slf4j:slf4j-api:${vSlf4j}"
     compile "org.slf4j:slf4j-log4j12:${vSlf4j}"
     compile "org.slf4j:jul-to-slf4j:${vSlf4j}"
@@ -238,8 +240,6 @@ dependencies {
     compile("stratum:stratum:1.0") {
         transitive = false
     }
-
-    runtime "ecs:ecs:1.4.2"
 
     testCompile "junit:junit:${vJunit}"
     testCompile "org.springframework:spring-test:${vSpring}"
