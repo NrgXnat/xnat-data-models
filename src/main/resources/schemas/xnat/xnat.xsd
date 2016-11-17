@@ -85,6 +85,8 @@
 	<xs:element name="ResourceCatalog" type="xnat:resourceCatalog"/>
 	<xs:element name="QCManualAssessment" type="xnat:qcManualAssessorData"/>
 	<xs:element name="Generic" type="xnat:genericData"/>
+	<xs:element name="DicomCodedValue" type="xnat:dicomCodedValue"/>
+	<xs:element name="Algorithm" type="xnat:algorithm"/>
 	<xs:element name="PVisit" type="xnat:pVisitData"/>
 	
 
@@ -564,7 +566,57 @@
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
-	
+	<xs:complexType name="dicomCodedValue">
+		<xs:annotation>
+			<xs:documentation>
+				Represents a coded value used by DICOM to store flexibly defined data as defined in DICOM part 3, 8.8:
+
+				http://dicom.nema.org/medical/Dicom/2015b/output/chtml/part03/sect_8.8.html
+
+				Where:
+
+				 * value is (0008,0100), (0008,0119), (0008,0120)
+				 * designator is (0008,0102)
+				 * version is (0008,0103)
+				 * meaning is (0008,0104)
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="value" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="designator" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="version" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="meaning" type="xs:string" minOccurs="1" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+	<xs:complexType name="algorithm">
+		<xs:annotation>
+			<xs:documentation>
+				Contains algorithm identification attributes as defined in DICOM part 3, 10.16:
+
+				http://dicom.nema.org/medical/Dicom/2015b/output/chtml/part03/sect_10.16.html
+
+				Where:
+
+				 * family (0066,002F)
+				 * name (0066,0036)
+ 				 * version (0066,0031)
+				 * source (0024,0202)
+				 * parameters (0066,0032)
+				 * nameCode (0066,0030)
+			</xs:documentation>
+		</xs:annotation>
+		<xs:sequence>
+			<xs:element name="family" type="xnat:dicomCodedValue" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="name" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="version" type="xs:string" minOccurs="1" maxOccurs="1"/>
+			<xs:element name="source" type="xs:string" minOccurs="0" maxOccurs="1"/>
+			<xs:element name="parameters" type="xs:string" minOccurs="0" maxOccurs="1">
+				<xs:maxLength value="10000"/>
+			</xs:element>
+			<xs:element name="nameCode" type="xnat:dicomCodedValue" minOccurs="0" maxOccurs="1"/>
+		</xs:sequence>
+	</xs:complexType>
+
 	<xs:complexType name="pVisitData">
 		<xs:complexContent>
 			<xs:extension base="xnat:genericData">
