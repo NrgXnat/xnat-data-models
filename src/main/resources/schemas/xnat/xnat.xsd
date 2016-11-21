@@ -610,8 +610,12 @@
 			<xs:element name="name" type="xs:string" minOccurs="1" maxOccurs="1"/>
 			<xs:element name="version" type="xs:string" minOccurs="1" maxOccurs="1"/>
 			<xs:element name="source" type="xs:string" minOccurs="0" maxOccurs="1"/>
-			<xs:element name="parameters" type="xs:string" minOccurs="0" maxOccurs="1">
-				<xs:maxLength value="10000"/>
+			<xs:element name="parameters" minOccurs="0" maxOccurs="1">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="10000"/>
+					</xs:restriction>
+				</xs:simpleType>
 			</xs:element>
 			<xs:element name="nameCode" type="xnat:dicomCodedValue" minOccurs="0" maxOccurs="1"/>
 		</xs:sequence>
