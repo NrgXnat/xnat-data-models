@@ -7,7 +7,7 @@
  * Released under the Simplified BSD.
  */
 
-def vXnat = '1.7.1-SNAPSHOT'
+def vXnat = '1.7.1'
 def vJunit = '4.12'
 def vSpring = '4.2.7.RELEASE'
 def vSlf4j = '1.7.21'
@@ -31,7 +31,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.1-SNAPSHOT"
+        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.1"
     }
 
     configurations {
