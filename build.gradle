@@ -9,6 +9,7 @@
 
 buildscript {
     ext {
+        vXnatDev = '1.7.3-SNAPSHOT'
         vXnat = '1.7.2'
     }
     repositories {
@@ -80,7 +81,7 @@ def vLog4j = '1.2.17'
 def vJacoco = '0.7.8'
 
 group 'org.nrg.xnat'
-version vXnat
+version vXnatDev
 
 apply plugin: 'groovy'
 apply plugin: 'maven'
