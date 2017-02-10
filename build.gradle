@@ -29,7 +29,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
+        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnatDev}"
     }
 
     configurations {
@@ -185,10 +185,10 @@ jacocoTestReport {
 }
 
 dependencies {
-    compile("org.nrg.xnat:web:${vXnat}") {
+    compile("org.nrg.xnat:web:${vXnatDev}") {
         transitive = false
     }
-    compile("org.nrg.xdat:core:${vXnat}") {
+    compile("org.nrg.xdat:core:${vXnatDev}") {
         transitive = false
     }
     compile("org.nrg:notify:${vXnat}") {
@@ -206,13 +206,13 @@ dependencies {
     compile("org.nrg:config:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:prefs:${vXnat}") {
+    compile("org.nrg:prefs:${vXnatDev}") {
         transitive = false
     }
     compile("org.nrg:transaction:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:framework:${vXnat}") {
+    compile("org.nrg:framework:${vXnatDev}") {
         transitive = false
     }
 
