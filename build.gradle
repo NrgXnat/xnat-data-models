@@ -191,10 +191,10 @@ dependencies {
     compile("org.nrg.xdat:core:${vXnatDev}") {
         transitive = false
     }
-    compile("org.nrg:notify:${vXnat}") {
+    compile("org.nrg:notify:${vXnatDev}") {
         transitive = false
     }
-    compile("org.nrg:mail:${vXnat}") {
+    compile("org.nrg:mail:${vXnatDev}") {
         transitive = false
     }
     compile("org.nrg:anonymize:${vXnat}") {
