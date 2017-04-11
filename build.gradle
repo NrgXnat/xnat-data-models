@@ -10,6 +10,7 @@
 buildscript {
     ext {
         vXnat = '1.7.2'
+		vXnatDev = '1.7.3-SNAPSHOT'
     }
     repositories {
         mavenLocal()
