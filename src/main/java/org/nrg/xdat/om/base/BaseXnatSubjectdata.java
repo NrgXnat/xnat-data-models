@@ -74,11 +74,11 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 	{
 		super(properties,user);
 	}
-    
+
     public String getArchiveDirectoryName(){
     	if(this.getLabel()!=null)
     		return this.getLabel();
-    	else 
+    	else
     		return this.getId();
     }
 
@@ -292,7 +292,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			return "--";
 		}
 	}
-	
+
 	public String getRace(){
 	    try {
             XnatAbstractdemographicdataI ame = this.getDemographics();
@@ -390,10 +390,87 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 	    if (minLoadAssessors==null)
 	    {
 	        minLoadAssessors = new ArrayList<>();
-
+			String ids = "";
 	        try {
-                XFTTable table = TableSearch.Execute("SELECT ex.id,ex.date,me.element_name AS type,ex.project,me.element_name,ex.note AS note,projects,label,visit as visit, protocol as protocol FROM xnat_subjectAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ':' || label || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.subject_id='" + this.getId() +"' AND meta.status!='obsolete'  ORDER BY ex.date ASC",getDBName(),null);
+                XFTTable table = TableSearch.Execute("SELECT ex.id, " +
+						"       ex.date, " +
+						"       me.element_name AS type, " +
+						"       ex.project, " +
+						"       me.element_name, " +
+						"       ex.note         AS note, " +
+						"       projects, " +
+						"       label, " +
+						"       visit           AS visit, " +
+						"       protocol        AS protocol " +
+						"FROM   " +
+						"(SELECT id, subject_id" +
+						"     FROM xnat_subjectassessordata" +
+						"     WHERE subject_id = '" + this.getId() +"') AS assessor" +
+						"" +
+						"       LEFT JOIN xnat_experimentdata ex " +
+						"              ON assessor.id = ex.id " +
+						"       LEFT JOIN xnat_experimentdata_meta_data meta " +
+						"              ON ex.experimentdata_info = meta.meta_data_id " +
+						"       LEFT JOIN xdat_meta_element me " +
+						"              ON ex.extension = me.xdat_meta_element_id " +
+						"       LEFT JOIN (SELECT Xs_a_concat(project " +
+						"                                     || ':' " +
+						"                                     || label " +
+						"                                     || ',') AS PROJECTS, " +
+						"                         sharing_share_xnat_experimentda_id " +
+						"                  FROM   xnat_experimentdata_share " +
+						"                  GROUP  BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH " +
+						"              ON ex.id = PROJECT_SEARCH.sharing_share_xnat_experimentda_id " +
+						"WHERE meta.status != 'obsolete' " +
+						"ORDER  BY ex.date ASC; ",getDBName(),null);
                 table.resetRowCursor();
+				try {
+					XFTTable table2 = TableSearch.Execute("SELECT 1 as row, '\\'' || string_agg(ex.id, '\\', \\'') || '\\'' AS ids " +
+							"FROM   xnat_subjectassessordata assessor" +
+							"       LEFT JOIN xnat_experimentdata ex" +
+							"              ON assessor.id = ex.id" +
+							"       LEFT JOIN xnat_experimentdata_meta_data meta" +
+							"              ON ex.experimentdata_info = meta.meta_data_id" +
+							"       LEFT JOIN xdat_meta_element me" +
+							"              ON ex.extension = me.xdat_meta_element_id" +
+							"       LEFT JOIN (SELECT Xs_a_concat(project" +
+							"                                     || ':'" +
+							"                                     || label" +
+							"                                     || ',') AS PROJECTS," +
+							"                         sharing_share_xnat_experimentda_id" +
+							"                  FROM   xnat_experimentdata_share" +
+							"                  GROUP  BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH" +
+							"              ON ex.id = PROJECT_SEARCH.sharing_share_xnat_experimentda_id " +
+							"WHERE  assessor.subject_id = '"+ this.getId() +"'" +
+							"       AND meta.status != 'obsolete' " +
+							"GROUP BY 1;", getDBName(), null);
+					table2.resetRowCursor();
+					while (table2.hasMoreRows()) {
+						final Hashtable row2 = table2.nextRowHash();
+						ids = (String) row2.get("ids");
+					}
+				}
+				catch(Throwable e){
+					logger.error("",e);
+				}
+				Hashtable<String, Hashtable> rowsByImageSessionId = new Hashtable<String, Hashtable>();
+				try {
+					XFTTable table3 = TableSearch.Execute("SELECT assessor.imagesession_id, ex.id,ex.date,me.element_name AS type,ex.project,me.element_name,ex.note AS note,projects,label,visit as visit, protocol as protocol FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ':' || label || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.imagesession_id IN (" + ids + ") AND meta.status!='obsolete'  ORDER BY ex.date ASC", getDBName(), null);
+					table3.resetRowCursor();
+					while (table3.hasMoreRows()) {
+						final Hashtable rowHashTable = table3.nextRowHash();
+						final Object keyObject = rowHashTable.get("imagesession_id");
+						String key = "";
+						if (keyObject != null) {
+							key = keyObject.toString();
+						}
+						rowsByImageSessionId.put(key, rowHashTable);
+					}
+				}
+				catch(Throwable e){
+					logger.error("",e);
+				}
+
                 while (table.hasMoreRows())
                 {
                 	final Hashtable row = table.nextRowHash();
@@ -421,6 +498,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
                         {
                             try {
                                 child.setProperty("ID",id);
+								ids+=(id+",");
                             } catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
                                 logger.error("",e);
                             }
@@ -489,113 +567,19 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
                         {
                             minLoadAssessors.add(BaseElement.GetGeneratedItem(child));
                             try {
-                            	XFTTable table2 = TableSearch.Execute("SELECT ex.id,ex.date,me.element_name AS type,ex.project,me.element_name,ex.note AS note,projects,label,assessor.imagesession_id,visit as visit, protocol as protocol FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ':' || label || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.imagesession_id='" + id +"' AND meta.status!='obsolete'  ORDER BY ex.date ASC",getDBName(),null);
-                                table2.resetRowCursor();
-                                while (table2.hasMoreRows())
-                                {
-                                	final Hashtable row2 = table2.nextRowHash();
-                                	final String element2 = (String)row2.get("element_name");
-                                    try {
-                                    	final XFTItem child2 = XFTItem.NewItem(element2,this.getUser());
-
-                                        final Object date2 = row2.get("date");
-                                        final  Object id2 = row2.get("id");
-                                        final Object project2 = row2.get("project");
-                                        final Object note2 = row2.get("note");
-                                        final Object label2 = row2.get("label");
-                                        final Object visit2 = row2.get("visit");
-                                        final Object protocol2 = row2.get("protocol");
-                                        final Object imgsession2 = row2.get("imagesession_id");
-
-
-                                        if (imgsession2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("imageSession_ID",imgsession2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-                                        if (date2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("date",date2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-                                        if (id2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("ID",id2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-                                        if (label2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("label",label2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-                                        if (visit2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("visit_id",visit2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-                                        if (protocol2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("protocol",protocol2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-                                        if (note2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("note",note2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-                                        if (project2!=null)
-                                        {
-                                            try {
-                                                child2.setProperty("project",project2);
-											} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
-                                                logger.error("",e);
-                                            }
-                                        }
-
-                                        final String projects2 = (String)row2.get("projects");
-                                        if (projects2!=null)
-                                        {
-                                        	for(final String projectName:XftStringUtils.CommaDelimitedStringToArrayList(projects2, true))
-                                            {
-                                               if(projectName.contains(":")){
-                                            	   final XnatExperimentdataShare es = new XnatExperimentdataShare(this.getUser());
-                                            	   es.setProject(projectName.substring(0,projectName.indexOf(":")));
-                                            	   if(!projectName.endsWith(":")){
-                                            		   es.setLabel(projectName.substring(projectName.indexOf(":")+1));
-                                            	   }
-                                            	   child2.setChild("xnat:experimentData/sharing/share",es.getItem(),false);
-                                               }else{
-                                                   child2.setProperty("sharing.share.project", projectName);
-                                               }
-                                            }
-                                        }
-
-                                        minLoadAssessors.add(BaseElement.GetGeneratedItem(child2));
-                                    } catch (XFTInitException | ElementNotFoundException e) {
-                                        logger.error("",e);
-                                    }
-                                }
+								Hashtable rowForId = rowsByImageSessionId.get(id);
+								if(rowForId!=null){
+									final Hashtable row2 = rowForId;
+									processRow(row2);
+								}
+//								else{
+//									XFTTable table2 = TableSearch.Execute("SELECT ex.id,ex.date,me.element_name AS type,ex.project,me.element_name,ex.note AS note,projects,label,assessor.imagesession_id,visit as visit, protocol as protocol FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ':' || label || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.imagesession_id='" + id +"' AND meta.status!='obsolete'  ORDER BY ex.date ASC",getDBName(),null);
+//									table2.resetRowCursor();
+//									while (table2.hasMoreRows()) {
+//										final Hashtable row2 = table2.nextRowHash();
+//										processRow(row2);
+//									}
+//								}
                             } catch (Exception e) {
                                 logger.error("",e);
                             }
@@ -634,9 +618,9 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
         			 projects.put(expt.getProject(), pAlias);
         			 al.put(pAlias, new ArrayList<MinLoadExptByP>());
         		 }
-        		 
+
         		 al.get(projects.get(expt.getProject())).add(new MinLoadExptByP(expt.getProject(), expt.getIdentifier(expt.getProject()),expt));
-        		 
+
         		 for(final XnatExperimentdataShareI share:expt.getSharing_share()){
             		 if(projects.get(share.getProject())==null){
                 		 final String pAlias=((XnatExperimentdataShare)share).getProjectDisplayID();
@@ -653,12 +637,12 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 
 	     return al;
 	}
-	
+
 	public class MinLoadExptByP{
 		String project=null;
 		String label=null;
 		ItemI item =null;
-		
+
 		public MinLoadExptByP(String p, String l, ItemI i){
 			project=p;
 			label=l;
@@ -688,8 +672,8 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		public void setProject(String project) {
 			this.project = project;
 		}
-		
-		
+
+
 	}
 
 	public ArrayList getMinimalLoadAssessors(String elementName)
@@ -790,20 +774,20 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
            return null;
         }
     }
-    
+
     public static XnatSubjectdata GetSubjectByProjectIdentifier(String project, String identifier,UserI user,boolean preLoad){
         CriteriaCollection cc=new CriteriaCollection("OR");
-            	
+
     	CriteriaCollection subcc1 = new CriteriaCollection("AND");
         subcc1.addClause("xnat:subjectData/project", project);
         subcc1.addClause("xnat:subjectData/label", identifier);
-        
+
         cc.add(subcc1);
-            	
+
     	CriteriaCollection subcc2 = new CriteriaCollection("AND");
     	subcc2.addClause("xnat:subjectData/sharing/share/project", project);
     	subcc2.addClause("xnat:subjectData/sharing/share/label", identifier);
-        
+
         cc.add(subcc2);
 
         ArrayList al =  XnatSubjectdata.getXnatSubjectdatasByField(cc, user, preLoad);
@@ -821,7 +805,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 
     public String getIdentifiers(){
         final Hashtable<String,String> ids = new Hashtable<>();
-        
+
         if (this.getProject()!=null){
         	if (this.getLabel()!=null){
         		ids.put(this.getLabel(), this.getProject());
@@ -956,7 +940,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
         			return this.getLabel();
         		}
         	}
-        	
+
             for (final XnatProjectparticipantI pp: this.getSharing_share())
             {
                 if (pp.getProject().equals(project))
@@ -998,13 +982,13 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 //
 //        NumberFormat nf = NumberFormat.getInstance();
 //        nf.setMinimumIntegerDigits(3);
-//        
+//
 //        String code =ElementSecurity.GetCode(xsiType);
 //        if(code!=null && !code.equals(""))
 //            prefix+="_" + code;
-//        
+//
 //        newID+=prefix +"_"+ StringUtils.replace(nf.format(i), ",", "");
-//        
+//
 //        String query = "SELECT count(ID) AS id_count FROM xnat_experimentdata WHERE ID='";
 //
 //        String login = null;
@@ -1116,7 +1100,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		}
         return groups.values();
     }
-    
+
     public static String CreateNewID() throws Exception{
     	IDGeneratorI generator = IDGeneratorFactory.GetIDGenerator("org.nrg.xnat.turbine.utils.IDGenerator");
 		assert generator != null;
@@ -1125,35 +1109,35 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     	generator.setColumn("id");
     	return generator.generateIdentifier();
     }
-    
+
     public void moveToProject(XnatProjectdata newProject,String newLabel,UserI user,EventMetaI ci) throws Exception{
     	if(!this.getProject().equals(newProject.getId()))
     	{
     		if (!MoverMaker.check(this, user)) {
     			throw new InvalidPermissionException(this.getXSIType());
     		}
-    		
+
     		String existingRootPath=this.getProjectData().getRootArchivePath();
-    		
+
     		if(newLabel==null)newLabel = this.getLabel();
     		if(newLabel==null)newLabel = this.getId();
-    		
+
     		File newSessionDir = new File(new File(newProject.getRootArchivePath(),newProject.getCurrentArc()),newLabel);
-    		
+
     		String current_label=this.getLabel();
-    		
+
     		if(current_label==null)current_label=this.getId();
     		for(XnatAbstractresourceI abstRes:this.getResources_resource()){
     			MoverMaker.Mover m = MoverMaker.moveResource(abstRes, current_label, this, newSessionDir, existingRootPath, user,ci);
     			m.setResource((XnatAbstractresource) abstRes);
     			m.call();
     		}
-    		    		
+
     		MoverMaker.writeDB(this, newProject, newLabel, user,ci);
     		MoverMaker.setLocal(this, newProject, newLabel);
     	}
     }
-    
+
     public boolean hasProject(String proj_id){
 		if(this.getProject().equals(proj_id)){
 		    return true;
@@ -1164,10 +1148,10 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			}
 		    }
 		}
-		
+
 		return false;
     }
-    
+
     public String canDelete(BaseXnatProjectdata proj, UserI user) {
     	BaseXnatSubjectdata subj=this;
     	if(this.getItem().getUser()!=null){
@@ -1180,7 +1164,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			try {
 				SecurityValues values = new SecurityValues();
 				values.put(this.getXSIType() + "/project", proj.getId());
-				
+
 				if (!Permissions.canDelete(user, this.getSchemaElement(), values))
 				{
 					return "User cannot delete subjects for project " + proj.getId();
@@ -1188,35 +1172,35 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			} catch (Exception e1) {
 				return "Unable to delete subject.";
 			}
-			
+
     		for(XnatSubjectassessordataI sad: subj.getExperiments_experiment()){
     			String msg=((XnatSubjectassessordata)sad).canDelete(proj,user);
     			if(msg!=null){
     				return msg;
     			}
     		}
-			
+
 			return null;
     	}
     }
-    
+
     public String delete(BaseXnatProjectdata proj, UserI user, boolean removeFiles,final EventMetaI c){
     	BaseXnatSubjectdata sub=this;
     	if(this.getItem().getUser()!=null){
     		sub=new XnatSubjectdata(this.getCurrentDBVersion(true));
     	}
-    	
+
     	String msg=sub.canDelete(proj,user);
     	if(msg!=null){
     		logger.error(msg);
     		return msg;
     	}
-    	
+
     	if(!sub.getProject().equals(proj.getId())){
 			try {
 				SecurityValues values = new SecurityValues();
 				values.put(this.getXSIType() + "/project", proj.getId());
-				
+
 				if (!Permissions.canDelete(user, sub) && !Permissions.canDelete(user,this.getSchemaElement(),values))
 				{
 					return null;
@@ -1228,14 +1212,14 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		        	final XnatSubjectassessordata expt = (XnatSubjectassessordata)exptI;
 		        	if(expt.getProject().equals(proj.getId())){
 		        		return "This operation would delete an experiment (rather than un-share).  Please modify experiment ("+expt.getId()+").";
-		        		
+
 		        	}
 		            msg=expt.delete(proj,user,false,c);
 		            if(msg!=null){
 		            	return msg;
 		            }
 		        }
-				
+
 				int index = 0;
 				int match = -1;
 				for(XnatProjectparticipantI pp : sub.getSharing_share()){
@@ -1246,11 +1230,11 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 					}
 					index++;
 				}
-				
+
 				if(match==-1)return null;
-				
+
 				this.removeSharing_share(match);
-				
+
 				return null;
 			} catch (SQLException e) {
 				logger.error("",e);
@@ -1260,17 +1244,17 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 				return e.getMessage();
 			}
 		}else{
-	    	
+
 	    	if(XDAT.getBoolSiteConfigurationProperty("security.prevent-data-deletion", false)){
 	    		return "User account cannot delete experiments";
 	    	}
-	    	
+
 			try {
-			
+
 				if(!Permissions.canDelete(user, this)){
 					return "User account doesn't have permission to delete this subject.";
 				}
-							
+
 				if(removeFiles){
 					this.deleteFiles(user,c);
 				}
@@ -1281,9 +1265,9 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		            msg=expt.delete(proj,user,removeFiles,c);
 		            if(msg!=null)return msg;
 		        }
-		        
+
 		        SaveItemHelper.authorizedDelete(sub.getItem().getCurrentDBVersion(), user,c);
-				
+
 				Users.clearCache(user);
 				MaterializedView.deleteByUser(user);
 			} catch (SQLException e) {
@@ -1296,7 +1280,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		}
     	return null;
     }
-    
+
     public void deleteFiles(UserI user, EventMetaI ci) throws Exception{
     	final XnatProjectdata project = this.getPrimaryProject(false);
 		if (project != null) {
@@ -1305,7 +1289,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     	if(dir.exists()){
     		FileUtils.MoveToCache(dir);
     	}
-    	
+
     	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
     		((XnatAbstractresource)abstRes).deleteWithBackup(archive,user,ci);
     	}
@@ -1313,7 +1297,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			logger.warn("User " + user.getUsername() + " tried to delete the files for the primary project for subject " + getLabel() + ", but there was no primary project found.");
 		}
     }
-    
+
     public int getAssessmentCount(String project){
     	int count=0;
     	for(int i=0;i<this.getMinimalLoadAssessors().size();i++){
@@ -1356,10 +1340,10 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     	v= StringUtils.replace(v, ".", "_");
     	v= StringUtils.replace(v, "<", "_");
     	v= StringUtils.replace(v, ">", "_");
-    	
+
     	return v;
     }
-    
+
     public void checkUniqueLabel() throws Exception{
 		if(!StringUtils.isBlank(this.getLabel())){
 			Long count=(Long)PoolDBUtils.ReturnStatisticQuery(String.format("SELECT COUNT(*) FROM (SELECT label,id FROM xnat_subjectData WHERE label='%1$s' AND ID !='%2$s' AND project='%3$s' UNION SELECT label, subject_id as ID FROM xnat_projectParticipant WHERE label='%1$s' AND subject_id !='%2$s' AND project='%3$s')SRCH",this.getLabel(),this.getId(),this.getProject()), "count", this.getDBName(), "system");
@@ -1373,33 +1357,33 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 	@Override
 	public void preSave() throws Exception{
 		super.preSave();
-		
+
 		if(StringUtils.isBlank(this.getId())){
 			throw new IllegalArgumentException();
-		}	
-		
+		}
+
 		if(StringUtils.isBlank(this.getLabel())){
 			throw new IllegalArgumentException();
 		}
-		
+
 		if(!XftStringUtils.isValidId(getId())){
 			throw new IllegalArgumentException("Identifiers cannot use special characters.");
 		}
-		
+
 		if(!XftStringUtils.isValidId(getLabel())){
 			throw new IllegalArgumentException("Labels cannot use special characters.");
 		}
-		
-		
+
+
 		final XnatProjectdata proj = this.getPrimaryProject(false);
 		if(proj==null){
 			throw new Exception("Unable to identify project for:" + this.getProject());
 		}
-		
+
 		checkUniqueLabel();
-		
+
 		final String expectedPath=getExpectedCurrentDirectory().getAbsolutePath().replace('\\', '/');
-		
+
 		for(final XnatAbstractresourceI res: this.getResources_resource()){
 			final String uri;
 			if(res instanceof XnatResource){
@@ -1409,7 +1393,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			}else{
 				continue;
 			}
-			
+
 			File u = new File(uri);
 			if (u.isFile()) {
 				FileUtils.ValidateUriAgainstRoot(u.getParent(),expectedPath,"URI references data outside of the project: " + uri);
@@ -1418,7 +1402,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 				FileUtils.ValidateUriAgainstRoot(uri,expectedPath,"URI references data outside of the project: " + uri);
 			}
 		}
-		
+
 		for(final XnatSubjectassessordataI expt:this.getExperiments_experiment()){
 			((XnatSubjectassessordata)expt).preSave();
 		}
@@ -1428,11 +1412,11 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		final XnatProjectdata primaryProject = this.getPrimaryProject(false);
 		return primaryProject == null ? null : new File(primaryProject.getRootArchivePath(),"subjects/"+ this.getArchiveDirectoryName());
 	}
-	
+
 	public static void save(XnatSubjectdata subject,boolean overrideSecurity, boolean allowItemRemoval, UserI user,EventDetails event) throws Exception{
 		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, subject.getXSIType(), subject.getId(),subject.getProject(),event);
 		EventMetaI c=wrk.buildEvent();
-		
+
 		try {
 			SaveItemHelper.authorizedSave(subject,user, overrideSecurity, allowItemRemoval,c);
 			WorkflowUtils.complete(wrk, c);
@@ -1455,7 +1439,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			throw e;
 		}
 	}
-	
+
 	public static EventMetaI ChangePrimaryProject(UserI user, XnatSubjectdata assessor, XnatProjectdata newProject, String newLabel,EventDetails event) throws Exception{
 		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, assessor.getXSIType(), assessor.getId(),assessor.getProject(),event);
 		wrk.setDetails("Move subject from project " + assessor.getProject() + " to " + newProject.getId());
@@ -1471,7 +1455,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			PersistentWorkflowUtils.fail(wrk,c);
 			throw e;
 		}
-		
+
 		return c;
 	}
 
@@ -1483,7 +1467,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		final XnatProjectdata primaryProject = getPrimaryProject(false);
 		return primaryProject != null ? primaryProject.getRootArchivePath() : null;
     }
-   
+
     public XnatSubjectdata getLightCopy() throws XFTInitException, ElementNotFoundException {
         XFTItem item = XFTItem.NewItem(this.getXSIType(), this.getUser());
         XnatSubjectdata new_expt=(XnatSubjectdata) BaseElement.GetGeneratedItem(item);
@@ -1502,5 +1486,109 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 			projects.getHash().put(this.getXSIType() +"/sharing/share/project", pp.getProject());
         }
 		return projects;
+	}
+
+	private void processRow(Hashtable row2){
+		final String element2 = (String)row2.get("element_name");
+		try {
+			final XFTItem child2 = XFTItem.NewItem(element2,this.getUser());
+
+			final Object date2 = row2.get("date");
+			final  Object id2 = row2.get("id");
+			final Object project2 = row2.get("project");
+			final Object note2 = row2.get("note");
+			final Object label2 = row2.get("label");
+			final Object visit2 = row2.get("visit");
+			final Object protocol2 = row2.get("protocol");
+			final Object imgsession2 = row2.get("imagesession_id");
+
+
+			if (imgsession2!=null)
+			{
+				try {
+					child2.setProperty("imageSession_ID",imgsession2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+			if (date2!=null)
+			{
+				try {
+					child2.setProperty("date",date2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+			if (id2!=null)
+			{
+				try {
+					child2.setProperty("ID",id2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+			if (label2!=null)
+			{
+				try {
+					child2.setProperty("label",label2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+			if (visit2!=null)
+			{
+				try {
+					child2.setProperty("visit_id",visit2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+			if (protocol2!=null)
+			{
+				try {
+					child2.setProperty("protocol",protocol2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+			if (note2!=null)
+			{
+				try {
+					child2.setProperty("note",note2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+			if (project2!=null)
+			{
+				try {
+					child2.setProperty("project",project2);
+				} catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+					logger.error("",e);
+				}
+			}
+
+			final String projects2 = (String)row2.get("projects");
+			if (projects2!=null)
+			{
+				for(final String projectName:XftStringUtils.CommaDelimitedStringToArrayList(projects2, true))
+				{
+					if(projectName.contains(":")){
+						final XnatExperimentdataShare es = new XnatExperimentdataShare(this.getUser());
+						es.setProject(projectName.substring(0,projectName.indexOf(":")));
+						if(!projectName.endsWith(":")){
+							es.setLabel(projectName.substring(projectName.indexOf(":")+1));
+						}
+						child2.setChild("xnat:experimentData/sharing/share",es.getItem(),false);
+					}else{
+						child2.setProperty("sharing.share.project", projectName);
+					}
+				}
+			}
+
+			minLoadAssessors.add(BaseElement.GetGeneratedItem(child2));
+		} catch (Exception e) {
+			logger.error("",e);
+		}
 	}
 }
