@@ -15,7 +15,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import edu.sdsc.grid.io.GeneralFile;
 import org.apache.commons.lang3.StringUtils;
-import org.nrg.dcm.CopyOp;
+import org.nrg.transaction.operations.CopyOp;
 import org.nrg.transaction.OperationI;
 import org.nrg.transaction.RollbackException;
 import org.nrg.transaction.Run;

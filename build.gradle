@@ -73,6 +73,7 @@ buildscript {
     }
 }
 
+def vMizer = '1.0-SNAPSHOT'
 def vJunit = '4.12'
 def vSpring = '4.2.9.RELEASE'
 def vSpringSecurity = '4.0.4.RELEASE'
@@ -197,19 +198,16 @@ dependencies {
     compile("org.nrg:mail:${vXnatDev}") {
         transitive = false
     }
-    compile("org.nrg:anonymize:${vXnat}") {
+    compile("org.nrg:automation:${vXnatDev}") {
         transitive = false
     }
-    compile("org.nrg:automation:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:config:${vXnat}") {
+    compile("org.nrg:config:${vXnatDev}") {
         transitive = false
     }
     compile("org.nrg:prefs:${vXnatDev}") {
         transitive = false
     }
-    compile("org.nrg:transaction:${vXnat}") {
+    compile("org.nrg:transaction:${vXnatDev}") {
         transitive = false
     }
     compile("org.nrg:framework:${vXnatDev}") {

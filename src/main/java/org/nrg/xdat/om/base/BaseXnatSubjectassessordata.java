@@ -8,7 +8,7 @@
  */
 package org.nrg.xdat.om.base;
 
-import org.nrg.dcm.CopyOp;
+import org.nrg.transaction.operations.CopyOp;
 import org.nrg.transaction.OperationI;
 import org.nrg.transaction.TransactionException;
 import org.nrg.xdat.om.XnatImagesessiondata;
