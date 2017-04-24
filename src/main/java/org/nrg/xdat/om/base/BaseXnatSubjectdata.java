@@ -453,7 +453,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 				catch(Throwable e){
 					logger.error("",e);
 				}
-				Hashtable<String, Hashtable> rowsByImageSessionId = new Hashtable<String, Hashtable>();
+				Hashtable<String, ArrayList<Hashtable>> rowsByImageSessionId = new Hashtable<String,  ArrayList<Hashtable>>();
 				try {
 					XFTTable table3 = TableSearch.Execute("SELECT assessor.imagesession_id, ex.id,ex.date,me.element_name AS type,ex.project,me.element_name,ex.note AS note,projects,label,visit as visit, protocol as protocol FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ':' || label || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.imagesession_id IN (" + ids + ") AND meta.status!='obsolete'  ORDER BY ex.date ASC", getDBName(), null);
 					table3.resetRowCursor();
@@ -464,7 +464,15 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 						if (keyObject != null) {
 							key = keyObject.toString();
 						}
-						rowsByImageSessionId.put(key, rowHashTable);
+						ArrayList<Hashtable> existingRowsForSessionId = rowsByImageSessionId.get(key);
+						if(existingRowsForSessionId==null) {
+							ArrayList<Hashtable> newHashtableForSession = new ArrayList<>();
+							newHashtableForSession.add(rowHashTable);
+							rowsByImageSessionId.put(key, newHashtableForSession);
+						}
+						else{
+							existingRowsForSessionId.add(rowHashTable);
+						}
 					}
 				}
 				catch(Throwable e){
@@ -567,10 +575,13 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
                         {
                             minLoadAssessors.add(BaseElement.GetGeneratedItem(child));
                             try {
-								Hashtable rowForId = rowsByImageSessionId.get(id);
-								if(rowForId!=null){
-									final Hashtable row2 = rowForId;
-									processRow(row2);
+								ArrayList<Hashtable> rowsForId = rowsByImageSessionId.get(id);
+								if(rowsForId!=null){
+									final ArrayList<Hashtable> rows = rowsForId;
+									for(Hashtable tempRow: rows){
+										processRow(tempRow);
+									}
+
 								}
 //								else{
 //									XFTTable table2 = TableSearch.Execute("SELECT ex.id,ex.date,me.element_name AS type,ex.project,me.element_name,ex.note AS note,projects,label,assessor.imagesession_id,visit as visit, protocol as protocol FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ':' || label || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.imagesession_id='" + id +"' AND meta.status!='obsolete'  ORDER BY ex.date ASC",getDBName(),null);
