@@ -425,7 +425,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 						"ORDER  BY ex.date ASC; ",getDBName(),null);
                 table.resetRowCursor();
 				try {
-					XFTTable table2 = TableSearch.Execute("SELECT 1 as row, '\\'' || string_agg(ex.id, '\\', \\'') || '\\'' AS ids " +
+					XFTTable table2 = TableSearch.Execute("SELECT 1 as row, '''' || string_agg(ex.id, ''', ''') || '''' AS ids " +
 							"FROM   xnat_subjectassessordata assessor" +
 							"       LEFT JOIN xnat_experimentdata ex" +
 							"              ON assessor.id = ex.id" +
