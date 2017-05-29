@@ -390,7 +390,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 	    if (minLoadAssessors==null)
 	    {
 	        minLoadAssessors = new ArrayList<>();
-			String ids = "";
+	        String ids = "";
 	        try {
                 XFTTable table = TableSearch.Execute("SELECT ex.id, " +
 						"       ex.date, " +
@@ -405,7 +405,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 						"FROM   " +
 						"(SELECT id, subject_id" +
 						"     FROM xnat_subjectassessordata" +
-						"     WHERE subject_id = '" + this.getId() +"') AS assessor" +
+						"     WHERE subject_id = '" + getId() +"') AS assessor" +
 						"" +
 						"       LEFT JOIN xnat_experimentdata ex " +
 						"              ON assessor.id = ex.id " +
@@ -441,7 +441,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 							"                  FROM   xnat_experimentdata_share" +
 							"                  GROUP  BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH" +
 							"              ON ex.id = PROJECT_SEARCH.sharing_share_xnat_experimentda_id " +
-							"WHERE  assessor.subject_id = '"+ this.getId() +"'" +
+							"WHERE  assessor.subject_id = '"+ getId() +"'" +
 							"       AND meta.status != 'obsolete' " +
 							"GROUP BY 1;", getDBName(), null);
 					table2.resetRowCursor();
@@ -449,37 +449,55 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 						final Hashtable row2 = table2.nextRowHash();
 						ids = (String) row2.get("ids");
 					}
-				}
-				catch(Throwable e){
+				} catch(Throwable e){
 					logger.error("",e);
 				}
-				Hashtable<String, ArrayList<Hashtable>> rowsByImageSessionId = new Hashtable<String,  ArrayList<Hashtable>>();
-				try {
-					XFTTable table3 = TableSearch.Execute("SELECT assessor.imagesession_id, ex.id,ex.date,me.element_name AS type,ex.project,me.element_name,ex.note AS note,projects,label,visit as visit, protocol as protocol FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ':' || label || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.imagesession_id IN (" + ids + ") AND meta.status!='obsolete'  ORDER BY ex.date ASC", getDBName(), null);
-					table3.resetRowCursor();
-					while (table3.hasMoreRows()) {
-						final Hashtable rowHashTable = table3.nextRowHash();
-						final Object keyObject = rowHashTable.get("imagesession_id");
-						String key = "";
-						if (keyObject != null) {
-							key = keyObject.toString();
+				final Hashtable<String, ArrayList<Hashtable>> rowsByImageSessionId = new Hashtable<>();
+				if (StringUtils.isNotBlank(ids)) {
+					try {
+						XFTTable table3 = TableSearch.Execute("SELECT " +
+															  "  assessor.imagesession_id, " +
+															  "  ex.id, " +
+															  "  ex.date, " +
+															  "  me.element_name AS type, " +
+															  "  ex.project, " +
+															  "  me.element_name, " +
+															  "  ex.note         AS note, " +
+															  "  projects, " +
+															  "  label, " +
+															  "  visit           AS visit, " +
+															  "  protocol        AS protocol " +
+															  "FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID = ex.ID " +
+															  "  LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info = meta.meta_data_id " +
+															  "  LEFT JOIN xdat_meta_element me ON ex.extension = me.xdat_meta_element_id " +
+															  "  LEFT JOIN (SELECT " +
+															  "               xs_a_concat(project || ':' || label || ',') AS PROJECTS, " +
+															  "               sharing_share_xnat_experimentda_id " +
+															  "             FROM xnat_experimentData_share " +
+															  "             GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH " +
+															  "    ON ex.id = PROJECT_SEARCH.sharing_share_xnat_experimentda_id " +
+															  "WHERE assessor.imagesession_id IN (" + ids + ") AND meta.status != 'obsolete' " +
+															  "ORDER BY ex.date ASC", getDBName(), null);
+						table3.resetRowCursor();
+						while (table3.hasMoreRows()) {
+							final Hashtable            rowHashTable             = table3.nextRowHash();
+							final Object               keyObject                = rowHashTable.get("imagesession_id");
+							final String               key                      = keyObject != null ? keyObject.toString() : "";
+							final ArrayList<Hashtable> existingRowsForSessionId = rowsByImageSessionId.get(key);
+							if (existingRowsForSessionId == null) {
+								final ArrayList<Hashtable> newHashtableForSession = new ArrayList<>();
+								newHashtableForSession.add(rowHashTable);
+								rowsByImageSessionId.put(key, newHashtableForSession);
+							} else {
+								existingRowsForSessionId.add(rowHashTable);
+							}
 						}
-						ArrayList<Hashtable> existingRowsForSessionId = rowsByImageSessionId.get(key);
-						if(existingRowsForSessionId==null) {
-							ArrayList<Hashtable> newHashtableForSession = new ArrayList<>();
-							newHashtableForSession.add(rowHashTable);
-							rowsByImageSessionId.put(key, newHashtableForSession);
-						}
-						else{
-							existingRowsForSessionId.add(rowHashTable);
-						}
+					} catch (Throwable e) {
+						logger.error("", e);
 					}
 				}
-				catch(Throwable e){
-					logger.error("",e);
-				}
 
-                while (table.hasMoreRows())
+				while (table.hasMoreRows())
                 {
                 	final Hashtable row = table.nextRowHash();
                     final String element = (String)row.get("element_name");
@@ -506,7 +524,6 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
                         {
                             try {
                                 child.setProperty("ID",id);
-								ids+=(id+",");
                             } catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
                                 logger.error("",e);
                             }
