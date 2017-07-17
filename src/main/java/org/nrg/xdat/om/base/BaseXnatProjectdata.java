@@ -466,7 +466,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         if (path == null || path.equals("")) {
             path = "arc001";
         }
-
         return path;
     }
 

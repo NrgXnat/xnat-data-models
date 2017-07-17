@@ -41,6 +41,8 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xft.utils.XftStringUtils;
+import org.nrg.xnat.archive.CurrentArcIdentifier;
+import org.nrg.xnat.archive.CurrentArcIdentifierI;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.ArchivableItem;
@@ -704,6 +706,29 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
         return primaryProject != null ? primaryProject.getPrearchivePath() : "";
     }
 
+    public static class DefaultCurrentArcIdentifierImpl implements CurrentArcIdentifierI{
+        @Override
+        public String identify(BaseXnatExperimentdata expt){
+            final XnatProjectdata primaryProject = expt.getPrimaryProject(false);
+            if (primaryProject == null) {
+                return null;
+            }
+            return primaryProject.getCurrentArc();
+        }
+    }
+
+    public static CurrentArcIdentifierI GetCurrentArcIdentifier(){
+        try{
+           CurrentArcIdentifierI arcIdentifier = (CurrentArcIdentifierI)XDAT.getContextService().getBean(CurrentArcIdentifier.class);
+            if(arcIdentifier == null){
+                return new DefaultCurrentArcIdentifierImpl();
+            } else {
+                return arcIdentifier;
+            }
+        } catch (Exception e){
+            return new DefaultCurrentArcIdentifierImpl();
+        }
+    }
     /**
      * This returns the current sub folder within the project archive folder for placing sessions (ie arc001).
      * @return The path to the current sub folder within the subject's primary project's archive space for session storage.
@@ -717,12 +742,8 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
             f.mkdir();
         }
 
-        final XnatProjectdata primaryProject = getPrimaryProject(false);
-        if (primaryProject == null) {
-            return null;
-        }
+        String curA = GetCurrentArcIdentifier().identify((BaseXnatExperimentdata) this);
 
-        String curA = primaryProject.getCurrentArc();
         if (curA == null) {
             return null;
         }
