@@ -932,14 +932,24 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
         return null;
     }
 
-
-
     public XnatProjectdata getPrimaryProject(boolean preLoad){
-        if (this.getProject()!=null){
-            return XnatProjectdata.getXnatProjectdatasById(getProject(), this.getUser(), preLoad);
+    	final XnatProjectdata project;
+        if (getProject() != null) {
+            project = XnatProjectdata.getXnatProjectdatasById(getProject(), this.getUser(), preLoad);
+            if (project == null) {
+            	logger.debug("Tried to get project by ID " + getProject() + " specified for subject " + getId() + ", but didn't find it.");
+			} else {
+				logger.debug("Located project by ID {}.");
+			}
         }else{
-            return (XnatProjectdata)getFirstProject();
+            project = (XnatProjectdata)getFirstProject();
+			if (project == null) {
+				logger.debug("Tried to get project by calling getFirstProject() for subject " + getId() + ", but this was null.");
+			} else {
+				logger.debug("Located project by calling getFirstProject().");
+			}
         }
+        return project;
     }
 
 
