@@ -9,8 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = '1.7.2'
-		vXnatDev = '1.7.3-SNAPSHOT'
+        vXnat = '1.7.3'
     }
     repositories {
         mavenLocal()
@@ -29,7 +28,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnatDev}"
+        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
 
     configurations {
@@ -73,7 +72,7 @@ buildscript {
     }
 }
 
-def vMizer = '1.0-SNAPSHOT'
+def vMizer = '1.0'
 def vJunit = '4.12'
 def vSpring = '4.2.9.RELEASE'
 def vSpringSecurity = '4.0.4.RELEASE'
@@ -82,7 +81,7 @@ def vLog4j = '1.2.17'
 def vJacoco = '0.7.8'
 
 group 'org.nrg.xnat'
-version vXnatDev
+version vXnat
 
 apply plugin: 'groovy'
 apply plugin: 'maven'
@@ -186,31 +185,31 @@ jacocoTestReport {
 }
 
 dependencies {
-    compile("org.nrg.xnat:web:${vXnatDev}") {
+    compile("org.nrg.xnat:web:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg.xdat:core:${vXnatDev}") {
+    compile("org.nrg.xdat:core:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:notify:${vXnatDev}") {
+    compile("org.nrg:notify:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:mail:${vXnatDev}") {
+    compile("org.nrg:mail:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:automation:${vXnatDev}") {
+    compile("org.nrg:automation:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:config:${vXnatDev}") {
+    compile("org.nrg:config:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:prefs:${vXnatDev}") {
+    compile("org.nrg:prefs:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:transaction:${vXnatDev}") {
+    compile("org.nrg:transaction:${vXnat}") {
         transitive = false
     }
-    compile("org.nrg:framework:${vXnatDev}") {
+    compile("org.nrg:framework:${vXnat}") {
         transitive = false
     }
 
