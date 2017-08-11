@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = '1.7.3'
+        vXnatDev = "1.7.4-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -19,16 +19,17 @@ buildscript {
             url "https://plugins.gradle.org/m2/"
         }
         maven {
-            url 'https://nrgxnat.jfrog.io/nrgxnat/libs-release'
-            name 'XNAT Release Repository'
+            url "https://nrgxnat.jfrog.io/nrgxnat/libs-release"
+            name "XNAT Release Repository"
         }
         maven {
-            url 'https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot'
-            name 'XNAT Snapshot Repository'
+            url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
+            name "XNAT Snapshot Repository"
         }
     }
     dependencies {
-        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.3.RELEASE"
+        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnatDev}"
     }
 
     configurations {
@@ -72,24 +73,17 @@ buildscript {
     }
 }
 
-def vMizer = '1.0'
-def vJunit = '4.12'
-def vSpring = '4.2.9.RELEASE'
-def vSpringSecurity = '4.0.4.RELEASE'
-def vSlf4j = '1.7.25'
-def vLog4j = '1.2.17'
-def vJacoco = '0.7.8'
+group "org.nrg.xnat"
+version vXnatDev
 
-group 'org.nrg.xnat'
-version vXnat
-
-apply plugin: 'groovy'
-apply plugin: 'maven'
-apply plugin: 'maven-publish'
-apply plugin: 'jacoco'
-apply plugin: 'idea'
-apply plugin: 'eclipse'
-apply plugin: 'xdat-data-builder'
+apply plugin: "io.spring.dependency-management"
+apply plugin: "groovy"
+apply plugin: "maven"
+apply plugin: "maven-publish"
+apply plugin: "jacoco"
+apply plugin: "idea"
+apply plugin: "eclipse"
+apply plugin: "xdat-data-builder"
 
 repositories {
     mavenLocal()
@@ -99,21 +93,89 @@ repositories {
         url "https://plugins.gradle.org/m2/"
     }
     maven {
-        url 'https://nrgxnat.jfrog.io/nrgxnat/libs-release'
-        name 'XNAT Release Repository'
+        url "https://nrgxnat.jfrog.io/nrgxnat/libs-release"
+        name "XNAT Release Repository"
     }
     maven {
-        url 'https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot'
-        name 'XNAT Snapshot Repository'
+        url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
+        name "XNAT Snapshot Repository"
     }
     maven {
-        url 'https://nrgxnat.jfrog.io/nrgxnat/ext-release'
-        name 'XNAT External Release Repository'
+        url "https://nrgxnat.jfrog.io/nrgxnat/ext-release"
+        name "XNAT External Release Repository"
     }
 }
 
 sourceCompatibility = 1.7
 targetCompatibility = 1.7
+
+
+dependencyManagement.imports {
+    mavenBom "org.nrg:parent:${vXnatDev}"
+}
+
+dependencies {
+    implementation("org.nrg.xnat:web:1.7.3") {
+        transitive = false
+    }
+    implementation("org.nrg.xdat:core") {
+        transitive = false
+    }
+    implementation("org.nrg:notify") {
+        transitive = false
+    }
+    implementation("org.nrg:mail") {
+        transitive = false
+    }
+    implementation("org.nrg:automation") {
+        transitive = false
+    }
+    implementation("org.nrg:config") {
+        transitive = false
+    }
+    implementation("org.nrg:prefs") {
+        transitive = false
+    }
+    implementation("org.nrg:transaction") {
+        transitive = false
+    }
+    implementation("org.nrg:framework") {
+        transitive = false
+    }
+
+    implementation "org.nrg.xnat:xnatsrb"
+
+    implementation "org.springframework:spring-web"
+    implementation "org.springframework.security:spring-security-core"
+    implementation "org.hibernate:hibernate-core"
+    implementation 'io.projectreactor:reactor-bus'
+    implementation "org.apache.commons:commons-lang3"
+    implementation "org.restlet:org.restlet"
+    implementation "org.reflections:reflections"
+    implementation "javax.servlet:javax.servlet-api"
+
+    implementation("turbine:turbine") {
+        transitive = false
+    }
+    implementation("org.apache.velocity:velocity") {
+        transitive = false
+    }
+
+    implementation "ecs:ecs"
+
+    implementation "org.slf4j:slf4j-api"
+    implementation "org.slf4j:slf4j-log4j12"
+    implementation "org.slf4j:jul-to-slf4j"
+    implementation "log4j:log4j"
+
+    implementation "org.dspace:jargon"
+    implementation("stratum:stratum") {
+        transitive = false
+    }
+
+    testCompile "junit:junit"
+    testCompile "org.springframework:spring-test"
+}
 
 if (hasProperty("rt.17.jar")) {
     // Solution for bootstrap classpath warning and possible issues with compatibility with 1.7 libraries
@@ -173,80 +235,16 @@ configurations {
 }
 
 jacoco {
-    toolVersion = "${vJacoco}"
+    toolVersion = dependencyManagement.importedProperties["jacoco.version"]
 }
 
 jacocoTestReport {
     reports {
-        xml.enabled false
-        csv.enabled false
-        html.destination "${buildDir}/jacocoHtml"
+        xml.enabled = false
+        csv.enabled = false
+        html.destination file("${buildDir}/jacocoHtml")
     }
 }
-
-dependencies {
-    compile("org.nrg.xnat:web:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg.xdat:core:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:notify:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:mail:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:automation:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:config:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:prefs:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:transaction:${vXnat}") {
-        transitive = false
-    }
-    compile("org.nrg:framework:${vXnat}") {
-        transitive = false
-    }
-
-    compile "org.nrg.xnat:xnatsrb:1.0.1"
-
-    compile "org.springframework:spring-web:${vSpring}"
-    compile "org.springframework.security:spring-security-core:${vSpringSecurity}"
-    compile "org.hibernate:hibernate-core:4.3.11.Final"
-    compile 'io.projectreactor:reactor-bus:2.0.7.RELEASE'
-    compile "org.apache.commons:commons-lang3:3.4"
-    compile "org.restlet:org.restlet:1.1.10"
-    compile "org.reflections:reflections:0.9.10"
-    compile "javax.servlet:javax.servlet-api:3.1.0"
-
-    compile(group: 'turbine', name: 'turbine', version: '2.3.3') {
-        transitive = false
-    }
-    compile(group: 'org.apache.velocity', name: 'velocity', version: '1.7') {
-        transitive = false
-    }
-
-    compile "ecs:ecs:1.4.2"
-
-    compile "org.slf4j:slf4j-api:${vSlf4j}"
-    compile "org.slf4j:slf4j-log4j12:${vSlf4j}"
-    compile "org.slf4j:jul-to-slf4j:${vSlf4j}"
-    compile "log4j:log4j:${vLog4j}"
-
-    compile "org.dspace:jargon:1.4.25"
-    compile("stratum:stratum:1.0") {
-        transitive = false
-    }
-
-    testCompile "junit:junit:${vJunit}"
-    testCompile "org.springframework:spring-test:${vSpring}"
-}
-
 if (JavaVersion.current().isJava8Compatible()) {
     allprojects {
         tasks.withType(Javadoc) {

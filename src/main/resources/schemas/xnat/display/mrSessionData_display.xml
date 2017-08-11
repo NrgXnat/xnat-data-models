@@ -72,6 +72,10 @@
 		<Content type="sql">CAST(@Field1 AS VARCHAR)</Content>
 		<description>MR Session Date (String)</description>
 	</DisplayField>
+	<DisplayField id="VISIT" header="Visit ID" visible="true" searchable="true" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.visit_id"/>
+		<description>Visit ID</description>
+	</DisplayField>
 	<DisplayField id="INVEST_SEARCH" header="PI" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.investigator.firstname"/>
 		<DisplayFieldElement name="Field2" schema-element="xnat:mrSessionData.investigator.lastname"/>
