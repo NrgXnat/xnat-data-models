@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnatDev = "1.7.4-SNAPSHOT"
+        vXnat = "1.7.4-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -29,7 +29,7 @@ buildscript {
     }
     dependencies {
         classpath "io.spring.gradle:dependency-management-plugin:1.0.3.RELEASE"
-        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnatDev}"
+        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
 
     configurations {
@@ -74,7 +74,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version vXnatDev
+version vXnat
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
@@ -109,13 +109,12 @@ repositories {
 sourceCompatibility = 1.7
 targetCompatibility = 1.7
 
-
 dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnatDev}"
+    mavenBom "org.nrg:parent:${vXnat}"
 }
 
 dependencies {
-    implementation("org.nrg.xnat:web:1.7.3") {
+    implementation("org.nrg.xnat:web") {
         transitive = false
     }
     implementation("org.nrg.xdat:core") {
@@ -180,7 +179,7 @@ dependencies {
 if (hasProperty("rt.17.jar")) {
     // Solution for bootstrap classpath warning and possible issues with compatibility with 1.7 libraries
     // was taken from this post on discuss.gradle.org: http://bit.ly/24xD9j0
-    def rt17jar = getProperty("rt.17.jar")
+    def rt17jar = property "rt.17.jar"
     logger.info "Using ${rt17jar} as the bootstrap class path jar."
     gradle.projectsEvaluated {
         tasks.withType(JavaCompile) {
@@ -245,6 +244,7 @@ jacocoTestReport {
         html.destination file("${buildDir}/jacocoHtml")
     }
 }
+
 if (JavaVersion.current().isJava8Compatible()) {
     allprojects {
         tasks.withType(Javadoc) {
@@ -311,6 +311,7 @@ publishing.publications {
         }
     }
 }
+
 publishing.repositories {
     maven {
         credentials {
@@ -327,6 +328,6 @@ publishing.repositories {
     }
 }
 
-def propertyWithDefault(def String property, def Object value) {
-    hasProperty(property) ? getProperty(property) : value
+def propertyWithDefault(String name, Object value) {
+    hasProperty(name) ? property(name) : value
 }
