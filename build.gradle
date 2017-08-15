@@ -172,8 +172,8 @@ dependencies {
         transitive = false
     }
 
-    testCompile "junit:junit"
-    testCompile "org.springframework:spring-test"
+    testImplementation "junit:junit"
+    testImplementation "org.springframework:spring-test"
 }
 
 if (hasProperty("rt.17.jar")) {
