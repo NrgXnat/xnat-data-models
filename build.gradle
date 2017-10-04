@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.4-SNAPSHOT"
+        vXnat = "1.7.4"
     }
     repositories {
         mavenLocal()
@@ -114,7 +114,7 @@ dependencyManagement.imports {
 }
 
 dependencies {
-    implementation("org.nrg.xnat:web") {
+    implementation("org.nrg.xnat:web:1.7.4-SNAPSHOT") {
         transitive = false
     }
     implementation("org.nrg.xdat:core") {
