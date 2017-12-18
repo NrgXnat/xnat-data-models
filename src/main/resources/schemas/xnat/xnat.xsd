@@ -207,6 +207,7 @@
 			</xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="secondary_ID" type="xs:string" use="optional"/>
+		<xs:attribute name="doi" type="xs:string" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="subjectData">
 		<xs:annotation>
@@ -973,6 +974,7 @@
 						<xs:documentation>DICOM Study Instance UID (0020,000D)</xs:documentation>
 					</xs:annotation>
 				</xs:attribute>
+				<xs:attribute name="doi" type="xs:string" use="optional"/>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
