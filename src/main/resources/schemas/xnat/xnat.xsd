@@ -973,6 +973,7 @@
 						<xs:documentation>DICOM Study Instance UID (0020,000D)</xs:documentation>
 					</xs:annotation>
 				</xs:attribute>
+				<xs:attribute name="study_id" type="xs:string"/>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
@@ -3244,6 +3245,11 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:element name="startTime" type="xs:time" minOccurs="0">
 			        <xs:annotation>
 				        <xs:documentation>Time the scan started</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="start_date" type="xs:date" minOccurs="0">
+			        <xs:annotation>
+				        <xs:documentation>Date the scan started</xs:documentation>
 				</xs:annotation>
 			</xs:element>
 		</xs:sequence>
