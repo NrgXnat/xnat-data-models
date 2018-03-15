@@ -965,6 +965,11 @@
 						        <xs:documentation>DICOM Patient's Birth Date (0010,0030)</xs:documentation>
 						</xs:annotation>
 					</xs:element>
+					<xs:element name="dcmPatientWeight" type="xs:float" minOccurs="0">
+					        <xs:annotation>
+						        <xs:documentation>DICOM Patient's Weight (0010,1031)</xs:documentation>
+						</xs:annotation>
+					</xs:element>
 				</xs:sequence>
 				<xs:attribute name="session_type" type="xs:string" use="optional"/>
 				<xs:attribute name="modality" type="xs:string"/>
