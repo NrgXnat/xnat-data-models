@@ -1464,11 +1464,11 @@
 			</xs:appinfo>
 		</xs:annotation>
 		<xs:simpleContent>
-			<xs:extension base="xs:string">
+			<xs:extension base="xs:LONGVARCHAR">
 				<xs:attribute name="name" type="xs:string">
 					<xs:annotation>
 						<xs:appinfo>
-							<xdat:field uniqueComposite="SCAN,RECON,ASSESSOR,PET_SCAN"/>
+							<xdat:field  uniqueComposite="SCAN,RECON,ASSESSOR,PET_SCAN"/>
 						</xs:appinfo>
 					</xs:annotation>
 				</xs:attribute>
