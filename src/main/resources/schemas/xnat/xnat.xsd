@@ -88,7 +88,7 @@
 	<xs:element name="DicomCodedValue" type="xnat:dicomCodedValue"/>
 	<xs:element name="Algorithm" type="xnat:algorithm"/>
 	<xs:element name="PVisit" type="xnat:pVisitData"/>
-	
+	<!-- xs:element name="LONGVARCHAR" type="xnat:LONGVARCHAR"/ -->
 
 	<xs:complexType name="projectData">
 		<xs:annotation>
@@ -1465,7 +1465,7 @@
 			</xs:appinfo>
 		</xs:annotation>
 		<xs:simpleContent>
-			<xs:extension base="xs:LONGVARCHAR">
+			<xs:extension base="LONGVARCHAR">
 				<xs:attribute name="name" type="xs:string">
 					<xs:annotation>
 						<xs:appinfo>
@@ -4277,4 +4277,7 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:extension base="xnat:imageScanData"/>
 		</xs:complexContent>
 	</xs:complexType>
+	<xs:simpleType name="LONGVARCHAR">
+		<xs:restriction base="xs:string"/>
+	</xs:simpleType>
 </xs:schema>
