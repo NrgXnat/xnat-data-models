@@ -1,3 +1,4 @@
+*.log
 .classpath
 .gradle*
 .project
@@ -6,4 +7,4 @@
 /build
 /ide-bin
 /out
-dependencies.txt
+dep*.txt

@@ -9,6 +9,7 @@
   -->
 <xs:schema targetNamespace="http://nrg.wustl.edu/xnat" xmlns:xnat="http://nrg.wustl.edu/xnat" xmlns:prov="http://www.nbirn.net/prov" xmlns:xdat="http://nrg.wustl.edu/xdat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<xs:import namespace="http://www.nbirn.net/prov" schemaLocation="../birn/birnprov.xsd"/>
+	<xs:import namespace="http://nrg.wustl.edu/xdat" schemaLocation="../xdat/xdat.xsd"/>
 	<xs:element name="Project" type="xnat:projectData"/>
 	<xs:element name="Subject" type="xnat:subjectData"/>
 	<xs:element name="Investigator" type="xnat:investigatorData"/>
@@ -88,7 +89,6 @@
 	<xs:element name="DicomCodedValue" type="xnat:dicomCodedValue"/>
 	<xs:element name="Algorithm" type="xnat:algorithm"/>
 	<xs:element name="PVisit" type="xnat:pVisitData"/>
-	<!-- xs:element name="LONGVARCHAR" type="xnat:LONGVARCHAR"/ -->
 
 	<xs:complexType name="projectData">
 		<xs:annotation>
@@ -1465,7 +1465,7 @@
 			</xs:appinfo>
 		</xs:annotation>
 		<xs:simpleContent>
-			<xs:extension base="LONGVARCHAR">
+			<xs:extension base="xdat:LONGVARCHAR">
 				<xs:attribute name="name" type="xs:string">
 					<xs:annotation>
 						<xs:appinfo>
@@ -4277,7 +4277,4 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:extension base="xnat:imageScanData"/>
 		</xs:complexContent>
 	</xs:complexType>
-	<xs:simpleType name="LONGVARCHAR">
-		<xs:restriction base="xs:string"/>
-	</xs:simpleType>
 </xs:schema>

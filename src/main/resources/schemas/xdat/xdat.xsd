@@ -8,7 +8,7 @@
   ~ Released under the Simplified BSD.
   -->
 
-<xs:schema targetNamespace="http://nrg.wustl.edu/xdat" xmlns="http://nrg.wustl.edu/xdat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
+<xs:schema targetNamespace="http://nrg.wustl.edu/xdat" xmlns="http://nrg.wustl.edu/xdat" xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
 	<xs:element name="rule">
 		<xs:complexType>
 			<xs:attribute name="name" use="required">
@@ -218,4 +218,7 @@
 			</xs:all>
 		</xs:complexType>
 	</xs:element>
+	<xs:simpleType name="LONGVARCHAR">
+		<xs:restriction base="xs:string"/>
+	</xs:simpleType>
 </xs:schema>
