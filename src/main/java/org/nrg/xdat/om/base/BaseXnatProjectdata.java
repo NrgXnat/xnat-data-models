@@ -966,7 +966,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         if (this.getStudyprotocol().size() > 0) {
-            Hashtable<String, ElementSecurity> ess = ElementSecurity.GetElementSecurities();
+            Map<String, ElementSecurity> ess = ElementSecurity.GetElementSecurities();
 
             int index = 0;
             for (XnatAbstractprotocolI protocolT : this.getStudyprotocol()) {

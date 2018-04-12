@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Map;
 
 import org.nrg.pipeline.PipelineRepositoryManager;
 import org.nrg.xdat.model.ArcProjectDescendantI;
@@ -438,7 +439,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 	public  String getDisplayName(String dataType) {
 		 String rtn = dataType;
 		 try {
-			 Hashtable<String,ElementSecurity> ess = ElementSecurity.GetElementSecurities();
+			 Map<String,ElementSecurity> ess = ElementSecurity.GetElementSecurities();
 			 rtn =  ess.get(dataType).getPluralDescription();
 		 }catch(Exception e) {}
 		 return rtn;
