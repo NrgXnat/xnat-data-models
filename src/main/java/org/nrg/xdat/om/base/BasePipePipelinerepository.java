@@ -8,28 +8,10 @@
  */
 package org.nrg.xdat.om.base;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Enumeration;
-import java.util.Hashtable;
-import java.util.List;
-
+import com.google.common.collect.Lists;
 import org.nrg.pipeline.PipelineRepositoryManager;
-import org.nrg.xdat.model.ArcProjectDescendantI;
-import org.nrg.xdat.model.ArcProjectDescendantPipelineI;
-import org.nrg.xdat.model.ArcProjectPipelineI;
-import org.nrg.xdat.model.PipePipelinedetailsElementI;
-import org.nrg.xdat.model.PipePipelinedetailsI;
-import org.nrg.xdat.model.PipePipelinedetailsParameterI;
-import org.nrg.xdat.om.ArcPipelinedata;
-import org.nrg.xdat.om.ArcPipelineparameterdata;
-import org.nrg.xdat.om.ArcProject;
-import org.nrg.xdat.om.ArcProjectDescendant;
-import org.nrg.xdat.om.ArcProjectDescendantPipeline;
-import org.nrg.xdat.om.ArcProjectPipeline;
-import org.nrg.xdat.om.PipePipelinedetails;
-import org.nrg.xdat.om.PipePipelinedetailsParameter;
-import org.nrg.xdat.om.XnatProjectdata;
+import org.nrg.xdat.model.*;
+import org.nrg.xdat.om.*;
 import org.nrg.xdat.om.base.auto.AutoPipePipelinerepository;
 import org.nrg.xdat.security.ElementSecurity;
 import org.nrg.xft.ItemI;
@@ -39,7 +21,11 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 
-import com.google.common.collect.Lists;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.List;
 
 /**
  * @author XDAT
@@ -435,18 +421,15 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 		return rtn;
 	}
 
-	public  String getDisplayName(String dataType) {
-		 String rtn = dataType;
+	public String getDisplayName(final String dataType) {
 		 try {
-			 Hashtable<String,ElementSecurity> ess = ElementSecurity.GetElementSecurities();
-			 rtn =  ess.get(dataType).getPluralDescription();
-		 }catch(Exception e) {}
-		 return rtn;
+			 final ElementSecurity es = ElementSecurity.GetElementSecurities().get(dataType);
+			 if (es != null) {
+			 	return es.getPluralDescription();
+			 }
+		 }catch(Exception ignored) {}
+		 return dataType;
 	}
-
-
-
-
 
 	public ArcProject createNewArcProject(XnatProjectdata proj) throws Exception {
 		ArcProject arcProject = new ArcProject();

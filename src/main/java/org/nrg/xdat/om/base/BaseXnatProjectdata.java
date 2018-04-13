@@ -9,6 +9,9 @@
 package org.nrg.xdat.om.base;
 
 import com.google.common.base.Joiner;
+import com.google.common.base.Predicate;
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ActionException;
 import org.nrg.action.ClientException;
@@ -42,7 +45,6 @@ import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
 import org.nrg.xdat.turbine.utils.TurbineUtils;
 import org.nrg.xft.ItemI;
-import org.nrg.xft.XFT;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
 import org.nrg.xft.db.MaterializedView;
@@ -70,6 +72,7 @@ import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
 import org.restlet.data.Status;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.nio.file.Paths;
 import java.sql.SQLException;
@@ -149,7 +152,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     public Hashtable<String, Long> getExperimentCountByXSIType() {
         if (exptCountsByType == null) {
-            exptCountsByType = new Hashtable<String, Long>();
+            exptCountsByType = new Hashtable<>();
             try {
                 XFTTable table = XFTTable.Execute("SELECT COUNT(*) AS expt_count,element_name FROM (SELECT DISTINCT project,sharing_share_xnat_experimentda_id,extension FROM (SELECT exs.project, sharing_share_xnat_experimentda_id,extension FROM xnat_experimentdata_share exs LEFT JOIN xnat_experimentData ex ON exs.sharing_share_xnat_experimentda_id=ex.id WHERE ex.id IS NOT NULL UNION SELECT project,ID,extension FROM xnat_experimentdata) SEARCH )SEARCH LEFT JOIN xdat_meta_element ON  SEARCH.extension=xdat_meta_element.xdat_meta_element_id WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
 
@@ -538,46 +541,39 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
 
     private List<ElementSecurity> getSecuredElements() {
-
-        final ArrayList<ElementSecurity> ess = new ArrayList<ElementSecurity>();
         try {
-            ess.addAll(ElementSecurity.GetElementSecurities().values());
+            return Lists.newArrayList(Iterables.filter(ElementSecurity.GetElementSecurities().values(), new Predicate<ElementSecurity>() {
+                @Override
+                public boolean apply(@Nullable final ElementSecurity es) {
+                    try {
+                        if (es != null && es.isSecure() && (es.getSchemaElement().getGenericXFTElement().instanceOf("xnat:subjectData") || es.getSchemaElement().getGenericXFTElement().instanceOf("xnat:experimentData"))) {
+                            es.initPSF(es.getElementName() + "/project", EventUtils.DEFAULT_EVENT(getUser(), null));
+                            es.initPSF(es.getElementName() + "/sharing/share/project", EventUtils.DEFAULT_EVENT(getUser(), null));
+                            return true;
+                        }
+                    } catch (Exception e) {
+                        logger.error("An error occurred processing an element security object for " + es.getSchemaElementName(), e);
+                    }
+                    return false;
+                }
+            }));
         } catch (Exception e2) {
             logger.error("", e2);
+            return Collections.emptyList();
         }
-
-        for (final ElementSecurity es : (ArrayList<ElementSecurity>) ess.clone()) {
-            try {
-                if (es.isSecure() && (es.getSchemaElement().getGenericXFTElement().instanceOf("xnat:subjectData") || es.getSchemaElement().getGenericXFTElement().instanceOf("xnat:experimentData"))) {
-
-                    es.initPSF(es.getElementName() + "/project", EventUtils.DEFAULT_EVENT(getUser(), null));
-                    es.initPSF(es.getElementName() + "/sharing/share/project", EventUtils.DEFAULT_EVENT(getUser(), null));
-                } else {
-                    ess.remove(es);
-                }
-            } catch (Exception e) {
-                logger.error("", e);
-            }
-        }
-        return ess;
     }
 
     public boolean initGroups() throws Exception {
-        boolean modified = false;
         final long startTime = Calendar.getInstance().getTimeInMillis();
 
-        if (XFT.VERBOSE)
-            System.out.println("Group init() BEGIN: " + (Calendar.getInstance().getTimeInMillis() - startTime) + "ms");
-        List<ElementSecurity> ess = getSecuredElements();
+        logger.info("Group init() BEGIN: " + (Calendar.getInstance().getTimeInMillis() - startTime) + "ms");
+
+        final List<ElementSecurity> ess = getSecuredElements();
 
         Groups.createOrUpdateGroup(getId() + "_" + OWNER_GROUP, "Owners", Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, ess, this.getId(), this.getUser());
-
-
         Groups.createOrUpdateGroup(getId() + "_" + MEMBER_GROUP, "Members", Boolean.TRUE, Boolean.TRUE, Boolean.FALSE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, ess, this.getId(), this.getUser());
-
-
         Groups.createOrUpdateGroup(getId() + "_" + COLLABORATOR_GROUP, "Collaborators", Boolean.FALSE, Boolean.TRUE, Boolean.FALSE, Boolean.FALSE, Boolean.TRUE, Boolean.TRUE, ess, this.getId(), this.getUser());
-        return modified;
+        return false;
     }
 
     public static void quickSave(XnatProjectdata project, UserI user, boolean allowDataDeletion, boolean overrideSecurity, EventMetaI ci) throws Exception {
@@ -775,21 +771,19 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                         final GenericWrapperElement e = GenericWrapperElement.GetElement(xsiType);
                         if (e.instanceOf("xnat:subjectAssessorData")) {
                             SchemaElement se = SchemaElement.GetElement(xsiType);
-                            if (se != null) {
-                                //generate a project specific count column
-                                DisplayField df = root.getSQLQueryField("CNT_" + se.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "sub_project_count", "SELECT COUNT(*) as sub_project_count, subject_id FROM xnat_subjectAssessorData sad LEFT JOIN xnat_experimentData ex ON sad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY subject_id ORDER BY subject_id", "xnat:subjectData.ID", "subject_id");
+                            //generate a project specific count column
+                            DisplayField df = root.getSQLQueryField("CNT_" + se.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "sub_project_count", "SELECT COUNT(*) as sub_project_count, subject_id FROM xnat_subjectAssessorData sad LEFT JOIN xnat_experimentData ex ON sad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY subject_id ORDER BY subject_id", "xnat:subjectData.ID", "subject_id");
 
-                                XdatSearchField xsf = new XdatSearchField(user);
-                                xsf.setElementName("xnat:subjectData");
+                            XdatSearchField xsf = new XdatSearchField(user);
+                            xsf.setElementName("xnat:subjectData");
 
-                                xsf.setFieldId(df.getId() + "=" + this.getId());
-                                xsf.setHeader(ElementSecurity.GetPluralDescription(xsiType));
-                                xsf.setValue(this.getId());
+                            xsf.setFieldId(df.getId() + "=" + this.getId());
+                            xsf.setHeader(ElementSecurity.GetPluralDescription(xsiType));
+                            xsf.setValue(this.getId());
 
-                                xsf.setType("integer");
-                                xsf.setSequence(xss.getSearchField().size());
-                                xss.setSearchField(xsf);
-                            }
+                            xsf.setType("integer");
+                            xsf.setSequence(xss.getSearchField().size());
+                            xss.setSearchField(xsf);
                         }
                     } catch (XFTInitException e) {
                         logger.error("", e);
@@ -807,21 +801,19 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                         final GenericWrapperElement e = GenericWrapperElement.GetElement(xsiType);
                         if (e.instanceOf("xnat:imageAssessorData")) {
                             SchemaElement se = SchemaElement.GetElement(xsiType);
-                            if (se != null) {
-                                //generate a project specific count column
-                                DisplayField df = root.getSQLQueryField("CNT_" + se.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "mr_project_count", "SELECT COUNT(*) as mr_project_count, imagesession_id FROM xnat_imageAssessorData iad LEFT JOIN xnat_experimentData ex ON iad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY imagesession_id", elementName + ".ID", "imagesession_id");
+                            //generate a project specific count column
+                            DisplayField df = root.getSQLQueryField("CNT_" + se.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "mr_project_count", "SELECT COUNT(*) as mr_project_count, imagesession_id FROM xnat_imageAssessorData iad LEFT JOIN xnat_experimentData ex ON iad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY imagesession_id", elementName + ".ID", "imagesession_id");
 
-                                XdatSearchField xsf = new XdatSearchField(user);
-                                xsf.setElementName(elementName);
+                            XdatSearchField xsf = new XdatSearchField(user);
+                            xsf.setElementName(elementName);
 
-                                xsf.setFieldId(df.getId() + "=" + this.getId());
-                                xsf.setHeader(ElementSecurity.GetPluralDescription(xsiType));
-                                xsf.setValue(this.getId());
+                            xsf.setFieldId(df.getId() + "=" + this.getId());
+                            xsf.setHeader(ElementSecurity.GetPluralDescription(xsiType));
+                            xsf.setValue(this.getId());
 
-                                xsf.setType("integer");
-                                xsf.setSequence(xss.getSearchField().size());
-                                xss.setSearchField(xsf);
-                            }
+                            xsf.setType("integer");
+                            xsf.setSequence(xss.getSearchField().size());
+                            xss.setSearchField(xsf);
                         }
                     } catch (XFTInitException e) {
                         logger.error("", e);
@@ -966,9 +958,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         if (this.getStudyprotocol().size() > 0) {
-            Hashtable<String, ElementSecurity> ess = ElementSecurity.GetElementSecurities();
+            final Map<String, ElementSecurity> ess = ElementSecurity.GetElementSecurities();
 
-            int index = 0;
             for (XnatAbstractprotocolI protocolT : this.getStudyprotocol()) {
                 XnatAbstractprotocol protocol = (XnatAbstractprotocol) protocolT;
                 if (protocol.getProperty("data-type") == null) {
@@ -1006,7 +997,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                         protocol.setProperty("xnat:datatypeProtocol/definitions/definition[ID=default]/project-specific", "false");
                     }
                 }
-                index++;
             }
         }
 

@@ -10,6 +10,7 @@
 buildscript {
     ext {
         vXnat = "1.7.5-SNAPSHOT"
+        vXnatDev = "1.7.5-auth-B3-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -74,7 +75,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version vXnat
+version vXnatDev
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
@@ -155,10 +156,10 @@ dependencyManagement.imports {
 }
 
 dependencies {
-    implementation("org.nrg.xnat:web") {
+    implementation("org.nrg.xnat:web:${vXnatDev}") {
         transitive = false
     }
-    implementation("org.nrg.xdat:core") {
+    implementation("org.nrg.xdat:core:${vXnatDev}") {
         transitive = false
     }
     implementation("org.nrg:notify") {
