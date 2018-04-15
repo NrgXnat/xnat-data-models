@@ -106,6 +106,50 @@ repositories {
 sourceCompatibility = 1.7
 targetCompatibility = 1.7
 
+configurations {
+    javadocCoverage
+
+    all {
+        exclude group: 'avalon-framework'
+        exclude group: 'avalon-logkit'
+        exclude group: 'com.metaparadigm'
+        exclude group: 'com.sun.mail'
+        exclude group: 'excalibur-component'
+        exclude group: 'excalibur-instrument'
+        exclude group: 'excalibur-logger'
+        exclude group: 'excalibur-pool'
+        exclude group: 'fop'
+        exclude group: 'geronimo-spec'
+        exclude group: 'hsqldb'
+        exclude group: 'imagej'
+        exclude group: 'jamon'
+        exclude group: 'jakarta-regexp'
+        exclude group: 'org.apache.geronimo.specs'
+        exclude group: 'velocity'
+        exclude group: 'xmlrpc'
+        exclude group: 'ant', module: 'ant'
+        exclude group: 'commons-email', module: 'commons-email'
+        exclude group: 'edu.ucar', module: 'netcdf'
+        exclude group: 'javax.jms', module: 'jms'
+        exclude group: 'javax.mail', module: 'mail'
+        exclude group: 'javax.servlet', module: 'servlet-api'
+        exclude group: 'javax.sql', module: 'jdbc-stdext'
+        exclude group: 'javax.transaction', module: 'jta'
+        exclude group: 'jdbc', module: 'jdbc'
+        exclude group: 'jms', module: 'jms'
+        exclude group: 'jython', module: 'jython'
+        exclude group: 'org.nrg', module: 'nrg'
+        exclude group: 'org.nrg.xdat', module: 'beans'
+        exclude group: 'net.sf.saxon', module: 'saxon'
+        exclude group: 'stax', module: 'stax-api'
+        exclude group: 'xml-apis', module: 'xml-apis'
+        exclude module: 'commons-beanutils-core'
+        exclude module: 'log4j-slf4j-impl'
+        exclude module: 'pipelineCNDAXNAT'
+        exclude module: 'slf4j-simple'
+    }
+}
+
 dependencyManagement.imports {
     mavenBom "org.nrg:parent:${vXnat}"
 }
@@ -171,6 +215,8 @@ dependencies {
 
     testImplementation "junit:junit"
     testImplementation "org.springframework:spring-test"
+
+    javadocCoverage "com.manoelcampos:javadoc-coverage"
 }
 
 if (hasProperty("rt.17.jar")) {
@@ -188,46 +234,6 @@ if (hasProperty("rt.17.jar")) {
 } else {
     logger.warn "No value was set for the rt.17.jar build property, using the default bootstrap class path. You should consider setting rt.17.jar to indicate a jar file containing the Java 1.7 run-time library:\n"
     logger.warn "  ./gradlew -Prt.17.jar=rt-1.7.0_45.jar war\n"
-}
-
-configurations {
-    all*.exclude group: 'avalon-framework'
-    all*.exclude group: 'avalon-logkit'
-    all*.exclude group: 'com.metaparadigm'
-    all*.exclude group: 'com.sun.mail'
-    all*.exclude group: 'excalibur-component'
-    all*.exclude group: 'excalibur-instrument'
-    all*.exclude group: 'excalibur-logger'
-    all*.exclude group: 'excalibur-pool'
-    all*.exclude group: 'fop'
-    all*.exclude group: 'geronimo-spec'
-    all*.exclude group: 'hsqldb'
-    all*.exclude group: 'imagej'
-    all*.exclude group: 'jamon'
-    all*.exclude group: 'jakarta-regexp'
-    all*.exclude group: 'org.apache.geronimo.specs'
-    all*.exclude group: 'velocity'
-    all*.exclude group: 'xmlrpc'
-    all*.exclude group: 'ant', module: 'ant'
-    all*.exclude group: 'commons-email', module: 'commons-email'
-    all*.exclude group: 'edu.ucar', module: 'netcdf'
-    all*.exclude group: 'javax.jms', module: 'jms'
-    all*.exclude group: 'javax.mail', module: 'mail'
-    all*.exclude group: 'javax.servlet', module: 'servlet-api'
-    all*.exclude group: 'javax.sql', module: 'jdbc-stdext'
-    all*.exclude group: 'javax.transaction', module: 'jta'
-    all*.exclude group: 'jdbc', module: 'jdbc'
-    all*.exclude group: 'jms', module: 'jms'
-    all*.exclude group: 'jython', module: 'jython'
-    all*.exclude group: 'org.nrg', module: 'nrg'
-    all*.exclude group: 'org.nrg.xdat', module: 'beans'
-    all*.exclude group: 'net.sf.saxon', module: 'saxon'
-    all*.exclude group: 'stax', module: 'stax-api'
-    all*.exclude group: 'xml-apis', module: 'xml-apis'
-    all*.exclude module: 'commons-beanutils-core'
-    all*.exclude module: 'log4j-slf4j-impl'
-    all*.exclude module: 'pipelineCNDAXNAT'
-    all*.exclude module: 'slf4j-simple'
 }
 
 jacoco {
@@ -248,6 +254,13 @@ if (JavaVersion.current().isJava8Compatible()) {
             options.addStringOption('Xdoclint:none', '-quiet')
         }
     }
+}
+
+task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
+    source = sourceSets.main.allJava
+    destinationDir = reporting.file("javadoc")
+    options.docletpath = configurations.javadocCoverage.files.asType(List)
+    options.doclet = "com.manoelcampos.javadoc.coverage.CoverageDoclet"
 }
 
 task sourceJar(type: Jar, dependsOn: classes) {
