@@ -1169,7 +1169,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                     if (expt.getProject().equals(getId())) {
                         if (Permissions.canDelete(user, expt)) {
                             if (removeFiles) {
-                                final List<XFTItem> hash = expt.getItem().getChildrenOfType("xnat:abstractResource");
+                                final List<XFTItem> hash = expt.getItem().getChildrenOfType("xnat:abstractResource", true);
 
                                 for (XFTItem resource : hash) {
                                     ItemI om = BaseElement.GetGeneratedItem((XFTItem) resource);
@@ -1192,9 +1192,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                             }
                         }
                     }
-
                 }
-
 
                 if (!subject.getProject().equals(getId())) {
                     for (XnatProjectparticipantI pp : subject.getSharing_share()) {
@@ -1210,10 +1208,10 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                     } else {
                         if (Permissions.canDelete(user, subject)) {
                             if (removeFiles) {
-                                final List<XFTItem> hash = subject.getItem().getChildrenOfType("xnat:abstractResource");
+                                final List<XFTItem> hash = subject.getItem().getChildrenOfType("xnat:abstractResource", true);
 
                                 for (XFTItem resource : hash) {
-                                    ItemI om = BaseElement.GetGeneratedItem((XFTItem) resource);
+                                    ItemI om = BaseElement.GetGeneratedItem(resource);
                                     if (om instanceof XnatAbstractresource) {
                                         XnatAbstractresource resourceA = (XnatAbstractresource) om;
                                         resourceA.deleteFromFileSystem(getRootArchivePath());
@@ -1227,6 +1225,11 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                     }
                 }
             }
+        }
+
+        if (XDAT.getBoolSiteConfigurationProperty("security.allowProjectIdReuse", false)) {
+            final String query = "UPDATE xnat_projectdata_history SET id = '" + getId() + Calendar.getInstance().getTimeInMillis() + "' where id = '" + getId() + "';";
+            PoolDBUtils.ExecuteNonSelectQuery(query, getItem().getDBName(), user.getLogin());
         }
 
         Users.clearCache(user);
@@ -1293,12 +1296,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                 }
             }
 
-            try {
-				final NrgEventService eventService = XDAT.getContextService().getBean(NrgEventService.class);
-            	eventService.triggerEvent(new XftItemEvent(Groups.getGroupDatatype(), XftItemEvent.UPDATE));
-            } catch (Exception e1) {
-                logger.error("", e1);
-            }
+            XDAT.triggerEvent(SCHEMA_ELEMENT_NAME, getId(), XftItemEvent.DELETE);
         }
     }
 

@@ -29,6 +29,7 @@ buildscript {
         }
     }
     dependencies {
+        classpath "io.franzbecker:gradle-lombok:1.12"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.3.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
@@ -84,6 +85,7 @@ apply plugin: "maven-publish"
 apply plugin: "jacoco"
 apply plugin: "idea"
 apply plugin: "eclipse"
+apply plugin: "io.franzbecker.gradle-lombok"
 apply plugin: "xdat-data-builder"
 
 repositories {
