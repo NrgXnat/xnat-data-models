@@ -24,7 +24,6 @@ import org.nrg.config.entities.Configuration;
 import org.nrg.config.exceptions.ConfigServiceException;
 import org.nrg.config.services.ConfigService;
 import org.nrg.framework.constants.Scope;
-import org.nrg.framework.services.NrgEventService;
 import org.nrg.framework.utilities.Reflection;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.base.BaseElement;
@@ -52,7 +51,6 @@ import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.EventDetails;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils;
-import org.nrg.xft.event.XftItemEvent;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils.EventRequirementAbsent;
@@ -78,6 +76,9 @@ import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.util.*;
+
+import static org.nrg.xft.event.XftItemEventI.CREATE;
+import static org.nrg.xft.event.XftItemEventI.DELETE;
 
 /**
  * @author XDAT
@@ -1296,7 +1297,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                 }
             }
 
-            XDAT.triggerEvent(SCHEMA_ELEMENT_NAME, getId(), XftItemEvent.DELETE);
+            XDAT.triggerXftItemEvent(SCHEMA_ELEMENT_NAME, getId(), DELETE);
         }
     }
 
@@ -1471,23 +1472,23 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             throw new ServerException(Status.SERVER_ERROR_INTERNAL, e);
         }
         try {
-            XFTItem item = project.getItem().getCurrentDBVersion(false);
-
-            XnatProjectdata postSave = new XnatProjectdata(item);
-            postSave.getItem().setUser(user);
-
+            final XnatProjectdata postSave = new XnatProjectdata(project.getItem().getCurrentDBVersion(false));
+            final XFTItem postSaveItem = postSave.getItem();
+            postSaveItem.setUser(user);
             postSave.initGroups();
 
-            if (accessibility == null) {
-                accessibility = "protected";
+            final String resolved = StringUtils.defaultIfBlank(accessibility, "protected");
+            if (!resolved.equals("private")) {
+                if (!Permissions.initializeDefaultAccessibility(project.getId(), resolved, true, user, event)) {
+                    logger.warn("Something went wrong initializing accessibility for project " + project.getId() + ". Check the logs to find more information.");
+                }
             }
-
-            if (!accessibility.equals("private"))
-                Permissions.setDefaultAccessibility(project.getId(), accessibility, true, user, event);
 
             Groups.reloadGroupForUser(user, postSave.getId() + "_" + OWNER_GROUP);
 
             postSave.initArcProject(null, user, event);
+
+            XDAT.triggerXftItemEvent(postSaveItem, CREATE);
 
             return postSave.getId();
         } catch (Exception e) {

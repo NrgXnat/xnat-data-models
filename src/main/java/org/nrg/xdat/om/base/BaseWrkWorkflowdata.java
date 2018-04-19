@@ -17,11 +17,10 @@ import org.nrg.xdat.om.base.auto.AutoWrkWorkflowdata;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.db.PoolDBUtils;
-import org.nrg.framework.services.NrgEventService;
-import org.nrg.xft.event.entities.WorkflowStatusEvent;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils.CATEGORY;
 import org.nrg.xft.event.EventUtils.TYPE;
+import org.nrg.xft.event.entities.WorkflowStatusEvent;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.XFTInitException;
@@ -78,10 +77,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
             return false;
         if(this.getStatus().equalsIgnoreCase(FAILED))
             return false;
-        if(this.getStatus().equalsIgnoreCase(FAILED_DISMISSED))
-            return false;
-
-        return true;
+        return !this.getStatus().equalsIgnoreCase(FAILED_DISMISSED);
     }
 
     public static ArrayList getWrkWorkflowdatasByField(org.nrg.xft.search.CriteriaCollection criteria, org.nrg.xft.security.UserI user,boolean preLoad, String sortField, String sortOrder)
@@ -89,7 +85,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
         final ArrayList al = new ArrayList();
         try {
             org.nrg.xft.collections.ItemCollection items = org.nrg.xft.search.ItemSearch.GetItems(criteria,user,preLoad);
-            Iterator iter = null;
+            Iterator iter;
             if (sortField != null && sortOrder != null) {
                 iter = items.getItems(sortField,sortOrder).iterator();
             }else {
@@ -134,14 +130,10 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
     /**
      * Constructs the XnatPipelineLauncher object for the most recent pipeline entry
      *
-     * @param id The id that needs to be relaunched
-     * @param dataType The Datatype of the id
-     * @param pipeline The pipeline which needs to be launched
      * @param user The user who needs to relaunch the pipeline
+     *
      * @return XnatPipelineLauncher to relaunch the pipeline or null if the pipeline is not waiting
      */
-
-
     public  XnatPipelineLauncher getLatestLauncherByStatus(UserI user) {
        XnatPipelineLauncher rtn = null;
        //Look for the latest workflow entry for this pipeline
@@ -164,27 +156,21 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
     /**
      * Constructs the XnatPipelineLauncher object to be used to restart a FAILED pipeline
      *
-     * @param id The Workflow id that needs to be restarted
-     * @param dataType The Datatype of the id
-     * @param pipeline The pipeline which needs to be launched
      * @param user The user who needs to relaunch the pipeline
+     *
      * @return XnatPipelineLauncher to relaunch the pipeline or null if the pipeline hasnt failed
      */
-
-    public  XnatPipelineLauncher restartWorkflow(UserI user) {
+    public XnatPipelineLauncher restartWorkflow(UserI user) {
         return getLatestLauncherByStatus(user);
     }
 
     /**
      * Constructs the XnatPipelineLauncher object to be used to resume an awaiting pipeline
      *
-     * @param id The Workflow id that needs to be resumed
-     * @param dataType The Datatype of the id
-     * @param pipeline The pipeline which needs to be launched
      * @param user The user who needs to relaunch the pipeline
+     *
      * @return XnatPipelineLauncher to relaunch the pipeline or null if the pipeline is not waiting
      */
-
     public XnatPipelineLauncher resumeWorkflow(UserI user) {
        return getLatestLauncherByStatus(user);
     }
@@ -198,7 +184,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
      * @return
      */
 
-    public static String GetLatestWorkFlowStatus(String id, String data_type, String external_id,org.nrg.xft.security.UserI user) {
+    public static String GetLatestWorkFlowStatus(String id, String data_type, String external_id, UserI user) {
         final ArrayList wrkFlows = GetWorkFlowsOrderByLaunchTimeDesc(id,data_type,external_id,null, user);
         String rtn = "";
         if (wrkFlows != null && wrkFlows.size() > 0) {
@@ -269,7 +255,7 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
     
     public synchronized EventMetaI buildEvent(){
     	final Date d=Calendar.getInstance().getTime();
-    	return new WorkflowEvent((String)null,d,this.getUser(),this.getEventId(),FileUtils.getTimestamp(d));
+    	return new WorkflowEvent(null, d, this.getUser(), this.getEventId(), FileUtils.getTimestamp(d));
     }
     
     public class WorkflowEvent implements EventMetaI, Serializable {
@@ -321,8 +307,8 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 		Number i= getWrkWorkflowdataId();
 		if(i==null){
 			try {
-				i=(Number)getNextWorkflowID();
-				setWrkWorkflowdataId(new Integer(i.intValue()));
+				i= getNextWorkflowID();
+				setWrkWorkflowdataId(i.intValue());
 			} catch (Exception e) {
 				logger.error("",e);
 			}
@@ -400,10 +386,8 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 		
 		if(getStatus()!=null){			
 			//status changed
-			if(this.getWorkflowId()!=null && triggerEvent){
-				final NrgEventService eventService = XDAT.getContextService().getBean(NrgEventService.class);
-				eventService.triggerEvent(WorkflowStatusEvent.class.getName() + this.getStatus(),
-						new WorkflowStatusEvent(this));
+			if(getWorkflowId()!=null && triggerEvent){
+				XDAT.triggerEvent(WorkflowStatusEvent.class.getName() + getStatus(), new WorkflowStatusEvent(this));
 			}
 		}
 	}

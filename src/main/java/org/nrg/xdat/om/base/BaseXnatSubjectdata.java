@@ -8,6 +8,7 @@
  */
 package org.nrg.xdat.om.base;
 
+import com.google.common.collect.ImmutableMap;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
@@ -26,7 +27,7 @@ import org.nrg.xft.db.MaterializedView;
 import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.EventDetails;
 import org.nrg.xft.event.EventMetaI;
-import org.nrg.xft.event.XftItemEvent;
+import org.nrg.xft.event.XftItemEventI;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.exception.*;
@@ -49,6 +50,8 @@ import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.util.*;
+
+import static org.nrg.xft.event.XftItemEventI.UPDATE;
 
 /**
  * @author XDAT
@@ -1169,8 +1172,8 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 
     		MoverMaker.writeDB(this, newProject, resolved, user,ci);
     		MoverMaker.setLocal(this, newProject, resolved);
-			XDAT.triggerEvent(currentProject, XftItemEvent.UPDATE);
-			XDAT.triggerEvent(newProject, XftItemEvent.UPDATE);
+			XDAT.triggerXftItemEvent(currentProject, UPDATE);
+			XDAT.triggerXftItemEvent(newProject, UPDATE);
 		}
     }
 
@@ -1462,13 +1465,13 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		}
 	}
 
-	public static void SaveSharedProject(XnatProjectparticipant pp, XnatSubjectdata expt,UserI user,EventDetails event) throws Exception{
-		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, expt.getItem(), event);
+	public static void SaveSharedProject(final XnatProjectparticipant shared, final XnatSubjectdata subject, final UserI user, final EventDetails event) throws Exception{
+		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, subject.getItem(), event);
 		EventMetaI c=wrk.buildEvent();
 		PersistentWorkflowUtils.save(wrk, c);
 		try {
-			SaveItemHelper.authorizedSave(pp, user, false,false,c);
-			XDAT.triggerEvent(XnatProjectdata.SCHEMA_ELEMENT_NAME, pp.getProject(), XftItemEvent.UPDATE);
+			SaveItemHelper.authorizedSave(shared, user, false,false,c);
+			XDAT.triggerXftItemEvent(subject, XftItemEventI.SHARE, ImmutableMap.<String, Object>of("target", shared.getProject()));
 			PersistentWorkflowUtils.complete(wrk, c);
 		} catch (Exception e) {
 			logger.error("",e);
@@ -1477,14 +1480,17 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		}
 	}
 
-	public static EventMetaI ChangePrimaryProject(UserI user, XnatSubjectdata assessor, XnatProjectdata newProject, String newLabel,EventDetails event) throws Exception{
-		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, assessor.getXSIType(), assessor.getId(),assessor.getProject(),event);
-		wrk.setDetails("Move subject from project " + assessor.getProject() + " to " + newProject.getId());
-		EventMetaI c=wrk.buildEvent();
+	public static EventMetaI ChangePrimaryProject(final UserI user, final XnatSubjectdata subject, final XnatProjectdata newProject, final String newLabel, final EventDetails event) throws Exception {
+		final String originProjectId = subject.getProject();
+		final String targetProjectId = newProject.getId();
+		final PersistentWorkflowI wrk = WorkflowUtils.buildOpenWorkflow(user, subject.getXSIType(), subject.getId(), originProjectId, event);
+		wrk.setDetails("Move subject from project " + originProjectId + " to " + targetProjectId);
+		final EventMetaI c=wrk.buildEvent();
 		PersistentWorkflowUtils.save(wrk, c);
 
 		try {
-			assessor.moveToProject(newProject,newLabel,user,c);
+			subject.moveToProject(newProject, newLabel, user, c);
+			XDAT.triggerXftItemEvent(subject, XftItemEventI.MOVE, ImmutableMap.<String, Object>of("origin", originProjectId, "target", targetProjectId));
 
 			PersistentWorkflowUtils.complete(wrk, c);
 		} catch (Exception e) {
