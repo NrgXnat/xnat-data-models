@@ -13,9 +13,7 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import org.apache.commons.lang3.StringUtils;
-import org.nrg.action.ActionException;
 import org.nrg.action.ClientException;
-import org.nrg.action.ServerException;
 import org.nrg.automation.entities.ScriptTrigger;
 import org.nrg.automation.entities.ScriptTriggerTemplate;
 import org.nrg.automation.services.ScriptTriggerService;
@@ -64,7 +62,6 @@ import org.nrg.xft.utils.ValidationUtils.ValidationResults;
 import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.helpers.prearchive.PrearcUtils;
-import org.nrg.xnat.restlet.resources.SecureResource;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
@@ -79,6 +76,7 @@ import java.util.*;
 
 import static org.nrg.xft.event.XftItemEventI.CREATE;
 import static org.nrg.xft.event.XftItemEventI.DELETE;
+import static org.nrg.xft.event.XftItemLifecyclePhase.*;
 
 /**
  * @author XDAT
@@ -1424,78 +1422,97 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return this.getRootArchivePath();
     }
 
-    public static String createProject(XnatProjectdata project, UserI user, boolean allowDataDeletion, boolean allowMatchingID, EventDetails event, String accessibility) throws ActionException {
-        PersistentWorkflowI wrk;
+    public static XnatProjectdata createProject(final XnatProjectdata project, final UserI user, final boolean allowDataDeletion, final boolean allowMatchingID, final EventDetails event, final String accessibility) throws XftItemException {
+        final PersistentWorkflowI workflow;
         try {
-            wrk = PersistentWorkflowUtils.getOrCreateWorkflowData(null, user, XnatProjectdata.SCHEMA_ELEMENT_NAME, project.getId(), project.getId(), event);
-        } catch (EventRequirementAbsent e1) {
-            throw new ClientException(Status.CLIENT_ERROR_FORBIDDEN, e1);
+            workflow = PersistentWorkflowUtils.getOrCreateWorkflowData(null, user, XnatProjectdata.SCHEMA_ELEMENT_NAME, project.getId(), project.getId(), event);
+        } catch (EventRequirementAbsent e) {
+            throw new XftItemLifecycleException(Initialization, "Some requirement for creating an event workflow for project " + project.getId() + " was not found.", e);
         }
-        EventMetaI c = wrk.buildEvent();
+
+        final EventMetaI eventMeta = workflow.buildEvent();
 
         try {
-            String id = createProject(project, user, allowDataDeletion, allowMatchingID, c, accessibility);
-
+            final XnatProjectdata saved = createProject(project, user, allowDataDeletion, allowMatchingID, eventMeta, accessibility);
             Users.clearCache(user);
             ElementSecurity.refresh();
             try {
-                WorkflowUtils.complete(wrk, c);
+                WorkflowUtils.complete(workflow, eventMeta);
             } catch (Exception e) {
-                throw new ServerException(e);
+                throw new MetaDataException("An error occurred while trying to mark the workflow " + workflow.getWorkflowId() + " as completed. All other tasks for this workflow were completed successfully!", e);
             }
-            return id;
-        } catch (ActionException e) {
-            try {
-                WorkflowUtils.fail(wrk, c);
-            } catch (Exception e1) {
-                logger.error("", e1);
+            return saved;
+        } catch (XftItemException e) {
+            if (!(e instanceof MetaDataException && StringUtils.contains(e.getMessage(), "An error occurred while trying to mark the workflow") && StringUtils.contains(e.getMessage(), "All other tasks for this workflow were completed successfully"))) {
+                try {
+                    WorkflowUtils.fail(workflow, eventMeta);
+                } catch (Exception embedded) {
+                    logger.error("An error occurred trying to mark the workflow " + workflow.getWorkflowId() + " as failed", embedded);
+                }
             }
             throw e;
         }
     }
 
-    public static String createProject(XnatProjectdata project, UserI user, boolean allowDataDeletion, boolean allowMatchingID, EventMetaI event, String accessibility) throws ActionException {
+    public static XnatProjectdata createProject(final XnatProjectdata project, final UserI user, final boolean allowDataDeletion, final boolean allowMatchingId, final EventMetaI event, final String accessibility) throws XftItemException {
+        final ValidationResults validation;
         try {
-            project.initNewProject(user, allowDataDeletion, allowMatchingID, event);
-
-            final ValidationResults vr = project.validate();
-
-            if (vr != null && !vr.isValid()) {
-                throw new ClientException(Status.CLIENT_ERROR_BAD_REQUEST, vr.toFullString(), null);
-            }
-
-            project.save(user, true, false, event);
-        } catch (ClientException e) {
-            throw e;
+            project.initNewProject(user, allowDataDeletion, allowMatchingId, event);
+            validation = project.validate();
         } catch (Exception e) {
-            SecureResource.logger.error("", e);
-            throw new ServerException(Status.SERVER_ERROR_INTERNAL, e);
+            final String message = "An error occurred trying to initialize a new project with ID " + project.getId();
+            logger.error(message, e);
+            throw new XftItemLifecycleException(Initialization, message, e);
         }
-        try {
-            final XnatProjectdata postSave = new XnatProjectdata(project.getItem().getCurrentDBVersion(false));
-            final XFTItem postSaveItem = postSave.getItem();
-            postSaveItem.setUser(user);
-            postSave.initGroups();
 
+        if (validation != null && !validation.isValid()) {
+            throw new ValidationException(validation);
+        }
+
+        try {
+            project.save(user, true, false, event);
+        } catch (Exception e) {
+            final String message = "An error occurred trying to save the project " + project.getId();
+            logger.error(message, e);
+            throw new XftItemLifecycleException(Save, message, e);
+        }
+
+        final XnatProjectdata postSave     = new XnatProjectdata(project.getItem().getCurrentDBVersion(false));
+        final XFTItem         postSaveItem = postSave.getItem();
+        postSaveItem.setUser(user);
+        try {
+            postSave.initGroups();
+        } catch (Exception e) {
+            final String message = "An error occurred trying to initialize groups for the project " + project.getId();
+            logger.error(message, e);
+            throw new XftItemLifecycleException(InitializeGroups, message, e);
+        }
+
+        try {
             final String resolved = StringUtils.defaultIfBlank(accessibility, "protected");
             if (!resolved.equals("private")) {
                 if (!Permissions.initializeDefaultAccessibility(project.getId(), resolved, true, user, event)) {
                     logger.warn("Something went wrong initializing accessibility for project " + project.getId() + ". Check the logs to find more information.");
                 }
             }
-
-            Groups.reloadGroupForUser(user, postSave.getId() + "_" + OWNER_GROUP);
-
-            postSave.initArcProject(null, user, event);
-
-            XDAT.triggerXftItemEvent(postSaveItem, CREATE);
-
-            return postSave.getId();
         } catch (Exception e) {
-            throw new ServerException(e);
+            final String message = "An error occurred trying to initialize the default accessibility for the project " + project.getId();
+            logger.error(message, e);
+            throw new XftItemLifecycleException(InitializeAccessibility, message, e);
         }
-    }
 
+        Groups.reloadGroupForUser(user, postSave.getId() + "_" + OWNER_GROUP);
+        try {
+            postSave.initArcProject(null, user, event);
+        } catch (Exception e) {
+            final String message = "An error occurred trying to initialize the arc project for the project " + project.getId();
+            logger.error(message, e);
+            throw new XftItemLifecycleException(InitializeArcProject, message, e);
+        }
+
+        XDAT.triggerXftItemEvent(postSaveItem, CREATE);
+        return postSave;
+    }
 
     public Integer getMetaId() {
         return ((XFTItem) this.getItem()).getMetaDataId();
