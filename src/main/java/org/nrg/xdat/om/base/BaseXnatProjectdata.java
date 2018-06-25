@@ -40,6 +40,7 @@ import org.nrg.xdat.security.XdatStoredSearch;
 import org.nrg.xdat.security.helpers.Groups;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
+import org.nrg.xdat.services.cache.UserItemCache;
 import org.nrg.xdat.turbine.utils.TurbineUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
@@ -1107,7 +1108,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return s;
     }
 
-
     public String checkDelete(UserI user) {
         try {
             if (!Permissions.canDelete(user, this.getItem())) {
@@ -1299,7 +1299,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
-
     @Override
     public void preSave() throws Exception {
         super.preSave();
@@ -1378,7 +1377,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
-
     public String getArchiveDirectoryName() {
         return this.getId();
     }
@@ -1391,6 +1389,30 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public boolean isAutoArchive() {
         Integer i = ArcSpecManager.GetInstance().getAutoQuarantineCodeForProject(this.getId());
         return !(i == null || i < 4);
+    }
+
+    public static ArrayList<XnatProjectdata> getAllXnatProjectdatas(final UserI user, final boolean preLoad) {
+        final UserItemCache<XnatProjectdata> cache = getUserItemCache();
+        if (cache == null) {
+            return AutoXnatProjectdata.getAllXnatProjectdatas(user, preLoad);
+        }
+        return new ArrayList<>(cache.getAll(user));
+    }
+
+    public static ArrayList<XnatProjectdata> getXnatProjectdatasByField(final String xmlPath, final Object value, final UserI user, final boolean preLoad) {
+        final UserItemCache<XnatProjectdata> cache = getUserItemCache();
+        if (cache == null) {
+            return AutoXnatProjectdata.getXnatProjectdatasByField(xmlPath, value, user, preLoad);
+        }
+        return new ArrayList<>(cache.getByField(user, xmlPath, (String) value));
+    }
+
+    public static XnatProjectdata getXnatProjectdatasById(final Object value, final UserI user, final boolean preLoad) {
+        final UserItemCache<XnatProjectdata> cache = getUserItemCache();
+        if (cache == null) {
+            return AutoXnatProjectdata.getXnatProjectdatasById(value, user, preLoad);
+        }
+        return cache.get(user, (String) value);
     }
 
     public static XnatProjectdata getProjectByIDorAlias(String pID, UserI user, boolean preLoad) {
@@ -1754,4 +1776,17 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             logger.error("Configuration service error replacing config for user " + getUser().getUsername() + " and project " + getId());
         }
     }
+
+    private static UserItemCache<XnatProjectdata> getUserItemCache() {
+        synchronized (_cacheMutex) {
+            if (_cache == null) {
+                _cache = XDAT.getContextService().getBean(UserItemCache.class);
+            }
+        }
+        return _cache;
+    }
+
+    private static final Object _cacheMutex = new Object();
+
+    private static UserItemCache<XnatProjectdata> _cache = null;
 }
