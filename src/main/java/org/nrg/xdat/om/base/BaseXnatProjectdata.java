@@ -40,7 +40,6 @@ import org.nrg.xdat.security.XdatStoredSearch;
 import org.nrg.xdat.security.helpers.Groups;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
-import org.nrg.xdat.services.cache.UserItemCache;
 import org.nrg.xdat.turbine.utils.TurbineUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
@@ -63,6 +62,7 @@ import org.nrg.xft.utils.ValidationUtils.ValidationResults;
 import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.helpers.prearchive.PrearcUtils;
+import org.nrg.xnat.services.cache.UserProjectCache;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
@@ -1392,46 +1392,54 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public static ArrayList<XnatProjectdata> getAllXnatProjectdatas(final UserI user, final boolean preLoad) {
-        final UserItemCache<XnatProjectdata> cache = getUserItemCache();
-        if (cache == null) {
-            return AutoXnatProjectdata.getAllXnatProjectdatas(user, preLoad);
+        final UserProjectCache cache = getUserProjectCache();
+        if (cache != null) {
+            return new ArrayList<>(cache.getAll(user));
         }
-        return new ArrayList<>(cache.getAll(user));
+
+        return AutoXnatProjectdata.getAllXnatProjectdatas(user, preLoad);
     }
 
     public static ArrayList<XnatProjectdata> getXnatProjectdatasByField(final String xmlPath, final Object value, final UserI user, final boolean preLoad) {
-        final UserItemCache<XnatProjectdata> cache = getUserItemCache();
-        if (cache == null) {
-            return AutoXnatProjectdata.getXnatProjectdatasByField(xmlPath, value, user, preLoad);
+        final UserProjectCache cache = getUserProjectCache();
+        if (cache != null) {
+            return new ArrayList<>(cache.getByField(user, xmlPath, (String) value));
         }
-        return new ArrayList<>(cache.getByField(user, xmlPath, (String) value));
+
+        return AutoXnatProjectdata.getXnatProjectdatasByField(xmlPath, value, user, preLoad);
     }
 
     public static XnatProjectdata getXnatProjectdatasById(final Object value, final UserI user, final boolean preLoad) {
-        final UserItemCache<XnatProjectdata> cache = getUserItemCache();
-        if (cache == null) {
-            return AutoXnatProjectdata.getXnatProjectdatasById(value, user, preLoad);
+        if (StringUtils.isBlank((CharSequence) value)) {
+            return null;
         }
-        return cache.get(user, (String) value);
+
+        final UserProjectCache cache = getUserProjectCache();
+        if (cache != null) {
+            return cache.get(user, (String) value);
+        }
+
+        return AutoXnatProjectdata.getXnatProjectdatasById(value, user, preLoad);
     }
 
-    public static XnatProjectdata getProjectByIDorAlias(String pID, UserI user, boolean preLoad) {
-        XnatProjectdata proj = null;
-        if (pID != null) {
-            proj = XnatProjectdata.getXnatProjectdatasById(pID, user, preLoad);
+    public static XnatProjectdata getProjectByIDorAlias(final String pID, final UserI user, final boolean preLoad) {
+        if (StringUtils.isBlank(pID)) {
+            return null;
         }
 
-        if (proj == null && pID != null) {
-            final ArrayList<XnatProjectdata> matches = XnatProjectdata
-                    .getXnatProjectdatasByField(
-                            "xnat:projectData/aliases/alias/alias", pID,
-                            user, preLoad);
-            if (matches.size() == 1) {
-                proj = matches.get(0);
+        final UserProjectCache cache = getUserProjectCache();
+        if (cache != null) {
+            return cache.get(user, pID);
+        }
+
+        final XnatProjectdata project = AutoXnatProjectdata.getXnatProjectdatasById(pID, user, preLoad);
+        if (project == null) {
+            final List<XnatProjectdata> matches = XnatProjectdata.getXnatProjectdatasByField("xnat:projectData/aliases/alias/alias", pID, user, preLoad);
+            if (!matches.isEmpty()) {
+                return matches.get(0);
             }
         }
-
-        return proj;
+        return null;
     }
 
     @Override
@@ -1777,10 +1785,10 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
-    private static UserItemCache<XnatProjectdata> getUserItemCache() {
+    private static UserProjectCache getUserProjectCache() {
         synchronized (_cacheMutex) {
             if (_cache == null) {
-                _cache = XDAT.getContextService().getBean(UserItemCache.class);
+                _cache = XDAT.getContextService().getBean(UserProjectCache.class);
             }
         }
         return _cache;
@@ -1788,5 +1796,5 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     private static final Object _cacheMutex = new Object();
 
-    private static UserItemCache<XnatProjectdata> _cache = null;
+    private static UserProjectCache _cache = null;
 }
