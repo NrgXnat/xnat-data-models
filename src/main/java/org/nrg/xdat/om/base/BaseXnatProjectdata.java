@@ -1401,22 +1401,26 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public static ArrayList<XnatProjectdata> getXnatProjectdatasByField(final String xmlPath, final Object value, final UserI user, final boolean preLoad) {
+        if (StringUtils.isBlank(Objects.toString(value))) {
+            return null;
+        }
+
         final UserProjectCache cache = getUserProjectCache();
         if (cache != null) {
-            return new ArrayList<>(cache.getByField(user, xmlPath, (String) value));
+            return new ArrayList<>(cache.getByField(user, xmlPath, value.toString()));
         }
 
         return AutoXnatProjectdata.getXnatProjectdatasByField(xmlPath, value, user, preLoad);
     }
 
     public static XnatProjectdata getXnatProjectdatasById(final Object value, final UserI user, final boolean preLoad) {
-        if (StringUtils.isBlank((CharSequence) value)) {
+        if (StringUtils.isBlank(Objects.toString(value))) {
             return null;
         }
 
         final UserProjectCache cache = getUserProjectCache();
         if (cache != null) {
-            return cache.get(user, (String) value);
+            return cache.get(user, value.toString());
         }
 
         return AutoXnatProjectdata.getXnatProjectdatasById(value, user, preLoad);
@@ -1435,7 +1439,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         final XnatProjectdata project = AutoXnatProjectdata.getXnatProjectdatasById(pID, user, preLoad);
         if (project == null) {
             final List<XnatProjectdata> matches = XnatProjectdata.getXnatProjectdatasByField("xnat:projectData/aliases/alias/alias", pID, user, preLoad);
-            if (!matches.isEmpty()) {
+            if (matches != null && !matches.isEmpty()) {
                 return matches.get(0);
             }
         }
