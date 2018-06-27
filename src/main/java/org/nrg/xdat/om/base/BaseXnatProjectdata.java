@@ -84,9 +84,9 @@ import static org.nrg.xft.event.XftItemLifecyclePhase.*;
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class BaseXnatProjectdata extends AutoXnatProjectdata implements ArchivableItem {
-    public final static String MEMBER_GROUP = "member";
-    public final static String COLLABORATOR_GROUP = "collaborator";
-    public final static String OWNER_GROUP = "owner";
+    public final static String OWNER_GROUP        = Groups.OWNER_GROUP;
+    public final static String MEMBER_GROUP       = Groups.MEMBER_GROUP;
+    public final static String COLLABORATOR_GROUP = Groups.COLLABORATOR_GROUP;
 
     public BaseXnatProjectdata(ItemI item) {
         super(item);
@@ -568,11 +568,11 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         logger.info("Group init() BEGIN: " + (Calendar.getInstance().getTimeInMillis() - startTime) + "ms");
 
-        final List<ElementSecurity> ess = getSecuredElements();
+        final List<ElementSecurity> securedElements = getSecuredElements();
 
-        Groups.createOrUpdateGroup(getId() + "_" + OWNER_GROUP, "Owners", Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, ess, this.getId(), this.getUser());
-        Groups.createOrUpdateGroup(getId() + "_" + MEMBER_GROUP, "Members", Boolean.TRUE, Boolean.TRUE, Boolean.FALSE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, ess, this.getId(), this.getUser());
-        Groups.createOrUpdateGroup(getId() + "_" + COLLABORATOR_GROUP, "Collaborators", Boolean.FALSE, Boolean.TRUE, Boolean.FALSE, Boolean.FALSE, Boolean.TRUE, Boolean.TRUE, ess, this.getId(), this.getUser());
+        Groups.createOrUpdateProjectOwnerGroup(getId(), securedElements, getUser());
+        Groups.createOrUpdateProjectMemberGroup(getId(), securedElements, getUser());
+        Groups.createOrUpdateProjectCollaboratorGroup(getId(), securedElements, getUser());
         return false;
     }
 
