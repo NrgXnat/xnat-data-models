@@ -1648,32 +1648,36 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * @return - A list of conflict errors. If the list is empty, all elements passed validation.
      * @throws Exception
      */
-    private Collection<String> validateElements(Map<String, String> elements, Collection<String> aliases) throws Exception {
-        if (PoolDBUtils.HackCheck(elements.values())) {
+    private Collection<String> validateElements(final Map<String, String> elements, final Collection<String> aliases) throws Exception {
+        if (elements == null) {
+            return Collections.emptyList();
+        }
+
+        if (!elements.isEmpty() && PoolDBUtils.HackCheck(elements.values())) {
             final String values = Joiner.on(", ").join(elements.values());
             logger.error("Found possible SQL injection attempt in values: " + values);
             throw new SecurityException("Found invalid value in submitted strings: " + values);
         }
 
-        if (PoolDBUtils.HackCheck(aliases)) {
+        if (aliases != null && !aliases.isEmpty() && PoolDBUtils.HackCheck(aliases)) {
             final String values = Joiner.on(", ").join(aliases);
             logger.error("Found possible SQL injection attempt in values: " + values);
             throw new SecurityException("Found invalid value in submitted alias strings: " + values);
         }
 
         // Get a list of the aliases the user wishes to add and validate them.
-        Collection<String> conflicts = validateAliases(aliases);
+        final Collection<String> conflicts = validateAliases(aliases);
 
         // Create a query and find all possible matches in the database
-        String inClause = collectionToCommaDelimitedString(elements.values());
-        Collection<String> matches = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata WHERE LOWER(id) != '" + this.getId().toLowerCase() + "') a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias) b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
+        final String inClause = "'" + StringUtils.join(new HashSet<>(elements.values()), "','") + "'";
+        final Collection<String> matches = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata WHERE LOWER(id) != '" + this.getId().toLowerCase() + "') a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias) b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
 
         // For each element, check to see if it is contained within the collection of possible matches. If so, add a conflict.
-        for (Map.Entry<String, String> entry : elements.entrySet()) {
+        for (final Map.Entry<String, String> entry : elements.entrySet()) {
             if (matches.contains(entry.getValue())) {
                 conflicts.add("Invalid " + entry.getKey() + ": '" + entry.getValue() + "' is already being used.");
             }
-            if (aliases.contains(entry.getValue())) { // element cannot be an alias as well as a project id, secondary id or title.
+            if (aliases != null && aliases.contains(entry.getValue())) { // element cannot be an alias as well as a project id, secondary id or title.
                 conflicts.add("Invalid " + entry.getKey() + ": '" + entry.getValue() + "' cannot be used as the " + entry.getKey() + " and an alias.");
             }
         }
@@ -1684,20 +1688,21 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * Validates any Aliases the user is trying to add to this project.
      *
      * @return - A list of conflict errors. If the list is empty, all elements passed validation.
-     * @throws Exception
+     *
+     * @throws Exception When an error occurs.
      */
-    private Collection<String> validateAliases(Collection<String> aliases) throws Exception {
-        Collection<String> conflicts = new ArrayList<String>();
+    private Collection<String> validateAliases(final Collection<String> aliases) throws Exception {
         if (null == aliases || aliases.isEmpty()) {
-            return conflicts;
+            return new ArrayList<>();
         }
 
         // Create a query and find all possible matches in the database
-        String inClause = collectionToCommaDelimitedString(aliases);
-        Collection<String> matches = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata) a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias WHERE LOWER(aliases_alias_xnat_projectdata_id) != '" + this.getId().toLowerCase() + "') b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
+        final String inClause = collectionToCommaDelimitedString(aliases);
+        final Collection<String> matches = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata) a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias WHERE LOWER(aliases_alias_xnat_projectdata_id) != '" + this.getId().toLowerCase() + "') b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
+        final Collection<String> conflicts = new ArrayList<>();
 
         // For each alias, check to see if it is contained within the collection of possible matches. If so, add a conflict.
-        for (String entry : aliases) {
+        for (final String entry : aliases) {
             if (matches.contains(entry)) {
                 conflicts.add("Invalid Alias: '" + entry + "' is already being used.");
             }
@@ -1710,19 +1715,19 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      *
      * @param query - the query to execute
      * @return A set of any strings that are returned from the database
-     * @throws Exception
+     * @throws Exception When something goes wrong.
      */
-    private Collection<String> getMatchingElements(String query) throws Exception {
-        XFTTable t = new PoolDBUtils().executeSelectQuery(query, null, this.getUser().getUsername());
-        ArrayList<ArrayList<String>> l = t.convertColumnsToArrayList(new ArrayList(Arrays.asList(t.getColumns())));
+    private Collection<String> getMatchingElements(final String query) throws Exception {
+        final XFTTable table = new PoolDBUtils().executeSelectQuery(query, null, this.getUser().getUsername());
+        final List<List<String>> elements = table.convertColumnsToArrayList(new ArrayList(Arrays.asList(table.getColumns())));
 
         // Convert the ArrayList<ArrayList<String>> into a one Set<String> so it's easy to manage.
         // We don't care about duplicate values or the column names anymore.
-        Collection<String> retSet = new HashSet<String>();
-        for (Collection<String> e : l) {
-            retSet.addAll(e);
+        final Collection<String> elementSet = new HashSet<>();
+        for (final Collection<String> element : elements) {
+            elementSet.addAll(element);
         }
-        return retSet;
+        return elementSet;
     }
 
     /**
