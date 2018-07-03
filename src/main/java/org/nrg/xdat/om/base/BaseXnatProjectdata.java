@@ -40,6 +40,7 @@ import org.nrg.xdat.security.XdatStoredSearch;
 import org.nrg.xdat.security.helpers.Groups;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
+import org.nrg.xdat.services.cache.UserItemCache;
 import org.nrg.xdat.turbine.utils.TurbineUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
@@ -62,7 +63,6 @@ import org.nrg.xft.utils.ValidationUtils.ValidationResults;
 import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.helpers.prearchive.PrearcUtils;
-import org.nrg.xnat.services.cache.UserProjectCache;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
@@ -1392,7 +1392,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public static ArrayList<XnatProjectdata> getAllXnatProjectdatas(final UserI user, final boolean preLoad) {
-        final UserProjectCache cache = getUserProjectCache();
+        final UserItemCache<XnatProjectdata> cache = getUserProjectCache();
         if (cache != null) {
             return new ArrayList<>(cache.getAll(user));
         }
@@ -1405,7 +1405,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             return null;
         }
 
-        final UserProjectCache cache = getUserProjectCache();
+        final UserItemCache<XnatProjectdata> cache = getUserProjectCache();
         if (cache != null) {
             return new ArrayList<>(cache.getByField(user, xmlPath, value.toString()));
         }
@@ -1418,7 +1418,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             return null;
         }
 
-        final UserProjectCache cache = getUserProjectCache();
+        final UserItemCache<XnatProjectdata> cache = getUserProjectCache();
         if (cache != null) {
             return cache.get(user, value.toString());
         }
@@ -1431,7 +1431,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             return null;
         }
 
-        final UserProjectCache cache = getUserProjectCache();
+        final UserItemCache<XnatProjectdata> cache = getUserProjectCache();
         if (cache != null) {
             return cache.get(user, pID);
         }
@@ -1794,10 +1794,13 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
-    private static UserProjectCache getUserProjectCache() {
+    private static UserItemCache<XnatProjectdata> getUserProjectCache() {
         synchronized (_cacheMutex) {
             if (_cache == null) {
-                _cache = XDAT.getContextService().getBean(UserProjectCache.class);
+                _cache = XDAT.getContextService().getBeanSafely("userProjectCache", UserItemCache.class);
+                if (_cache == null) {
+                    _cache = XDAT.getContextService().getBeanSafely(UserItemCache.class);
+                }
             }
         }
         return _cache;
@@ -1805,5 +1808,5 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     private static final Object _cacheMutex = new Object();
 
-    private static UserProjectCache _cache = null;
+    private static UserItemCache<XnatProjectdata> _cache = null;
 }
