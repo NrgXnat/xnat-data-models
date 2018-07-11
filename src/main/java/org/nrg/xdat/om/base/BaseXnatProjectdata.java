@@ -1401,7 +1401,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public static ArrayList<XnatProjectdata> getXnatProjectdatasByField(final String xmlPath, final Object value, final UserI user, final boolean preLoad) {
-        if (StringUtils.isBlank(Objects.toString(value))) {
+        if (value == null || StringUtils.isBlank(value.toString())) {
             return null;
         }
 
@@ -1414,7 +1414,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public static XnatProjectdata getXnatProjectdatasById(final Object value, final UserI user, final boolean preLoad) {
-        if (StringUtils.isBlank(Objects.toString(value))) {
+        if (value == null || StringUtils.isBlank(value.toString())) {
             return null;
         }
 
