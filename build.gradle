@@ -29,7 +29,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath "io.franzbecker:gradle-lombok:1.12"
+        classpath "io.franzbecker:gradle-lombok:1.14"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.3.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
@@ -249,6 +249,11 @@ jacocoTestReport {
         csv.enabled = false
         html.destination file("${buildDir}/jacocoHtml")
     }
+}
+
+lombok {
+    version = dependencyManagement.importedProperties["lombok.version"]
+    sha256 = ""
 }
 
 if (JavaVersion.current().isJava8Compatible()) {
