@@ -13,6 +13,7 @@ import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.*;
 import org.nrg.xdat.om.base.auto.AutoXnatImageassessordata;
+import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFT;
 import org.nrg.xft.XFTTable;
@@ -199,32 +200,8 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
 		checkUniqueLabel();
 		
 		final String expectedPath=this.getExpectedSessionDir().getAbsolutePath().replace('\\', '/');
-		
-		for(final XnatAbstractresourceI res: this.getResources_resource()){
-			final String uri;
-			if(res instanceof XnatResource){
-				uri=((XnatResource)res).getUri();
-			}else if(res instanceof XnatResourceseries){
-				uri=((XnatResourceseries)res).getPath();
-			}else{
-				continue;
-			}
-			
-			FileUtils.ValidateUriAgainstRoot(uri,expectedPath,"URI references data outside of the project:" + uri);
-		}
-		
-		for(final XnatAbstractresourceI res: this.getOut_file()){
-			final String uri;
-			if(res instanceof XnatResource){
-				uri=((XnatResource)res).getUri();
-			}else if(res instanceof XnatResourceseries){
-				uri=((XnatResourceseries)res).getPath();
-			}else{
-				continue;
-			}
-			
-			FileUtils.ValidateUriAgainstRoot(uri,expectedPath,"URI references data outside of the project:" + uri);
-		}
+		OmUtils.validateXnatAbstractResources(expectedPath, getResources_resource());
+		OmUtils.validateXnatAbstractResources(expectedPath, getOut_file());
 	}
 
 	public String getResourceCatalogRootPathByLabel( String label) {

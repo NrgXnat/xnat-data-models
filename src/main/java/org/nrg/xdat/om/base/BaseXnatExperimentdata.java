@@ -21,6 +21,7 @@ import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.security.SecurityValues;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
+import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
@@ -834,37 +835,23 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 
 
 	@Override
-	public void preSave() throws Exception{
-		super.preSave();
+	public void preSave() throws Exception {
+        super.preSave();
 
-		checkIsValidID(this.getId());
+        checkIsValidID(this.getId());
 
-		checkIsValidID(this.getLabel());
+        checkIsValidID(this.getLabel());
 
-		final XnatProjectdata proj = getPrimaryProject(false);
-		if(proj==null){
-			throw new Exception("Unable to identify project for:" + this.getProject());
-		}
+        final XnatProjectdata proj = getPrimaryProject(false);
+        if (proj == null) {
+            throw new Exception("Unable to identify project for:" + this.getProject());
+        }
 
-		checkUniqueLabel();
+        checkUniqueLabel();
 
-		final String expectedPath=this.getExpectedSessionDir().getAbsolutePath().replace('\\', '/');
-
-		for(final XnatAbstractresourceI res: this.getResources_resource()){
-			final String uri;
-			if(res instanceof XnatResource){
-				uri=((XnatResource)res).getUri();
-			}else if(res instanceof XnatResourceseries){
-				uri=((XnatResourceseries)res).getPath();
-			}else{
-				continue;
-			}
-
-			FileUtils.ValidateUriAgainstRoot(uri,expectedPath,"URI references data outside of the project:" + uri);
-		}
-	}
-
-
+        final String expectedPath = this.getExpectedSessionDir().getAbsolutePath().replace('\\', '/');
+        OmUtils.validateXnatAbstractResources(expectedPath, getResources_resource());
+    }
 
 	public File getExpectedCurrentDirectory() throws InvalidArchiveStructure,UnknownPrimaryProjectException {
 		return getExpectedSessionDir();

@@ -8,7 +8,9 @@
  */
 package org.nrg.xdat.om.base;
 
+import com.google.common.base.Function;
 import com.google.common.base.Joiner;
+import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
@@ -41,19 +43,24 @@ import org.nrg.xdat.security.helpers.Groups;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
 import org.nrg.xdat.services.cache.UserItemCache;
+import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xdat.turbine.utils.TurbineUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
 import org.nrg.xft.db.MaterializedView;
 import org.nrg.xft.db.PoolDBUtils;
-import org.nrg.xft.event.*;
+import org.nrg.xft.event.EventDetails;
+import org.nrg.xft.event.EventMetaI;
+import org.nrg.xft.event.EventUtils;
+import org.nrg.xft.event.XftItemEventI;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils.EventRequirementAbsent;
 import org.nrg.xft.exception.*;
 import org.nrg.xft.schema.Wrappers.GenericWrapper.GenericWrapperElement;
 import org.nrg.xft.search.ItemSearch;
+import org.nrg.xft.search.TableSearch;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
@@ -72,20 +79,20 @@ import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.util.*;
+import java.util.regex.Pattern;
 
 import static org.nrg.xft.event.XftItemEventI.CREATE;
 import static org.nrg.xft.event.XftItemEventI.DELETE;
-import static org.nrg.xft.event.XftItemEventI.OPERATION;
 import static org.nrg.xft.event.XftItemLifecyclePhase.*;
 
 /**
  * @author XDAT
  */
-@SuppressWarnings({"unchecked", "rawtypes"})
+@SuppressWarnings({"unchecked", "rawtypes", "WeakerAccess", "unused", "RedundantThrows", "deprecation", "DuplicateThrows"})
 public class BaseXnatProjectdata extends AutoXnatProjectdata implements ArchivableItem {
-    public final static String OWNER_GROUP        = Groups.OWNER_GROUP;
-    public final static String MEMBER_GROUP       = Groups.MEMBER_GROUP;
-    public final static String COLLABORATOR_GROUP = Groups.COLLABORATOR_GROUP;
+    public static final String OWNER_GROUP        = Groups.OWNER_GROUP;
+    public static final String MEMBER_GROUP       = Groups.MEMBER_GROUP;
+    public static final String COLLABORATOR_GROUP = Groups.COLLABORATOR_GROUP;
 
     public BaseXnatProjectdata(ItemI item) {
         super(item);
@@ -104,87 +111,68 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     public int getSubjectCount() {
         try {
-            XFTTable table = XFTTable.Execute("SELECT COUNT(*) FROM (SELECT DISTINCT subject_id,project FROM (SELECT pp.subject_id,pp.project FROM xnat_projectparticipant pp LEFT JOIN xnat_subjectData sub ON pp.subject_id=sub.id WHERE sub.id IS NOT NULL UNION SELECT ID,project FROM xnat_subjectdata )SEARCH )SEARCH WHERE project='" + getId() + "';", getDBName(), null);
-
-            Long i = (Long) table.getFirstObject();
-            if (i != null) {
-                return i.intValue();
+            final XFTTable table = XFTTable.Execute("SELECT COUNT(*) FROM (SELECT DISTINCT subject_id,project FROM (SELECT pp.subject_id,pp.project FROM xnat_projectparticipant pp LEFT JOIN xnat_subjectData sub ON pp.subject_id=sub.id WHERE sub.id IS NOT NULL UNION SELECT ID,project FROM xnat_subjectdata )SEARCH )SEARCH WHERE project='" + getId() + "';", getDBName(), null);
+            final Long count = (Long) table.getFirstObject();
+            if (count != null) {
+                return count.intValue();
             }
-        } catch (SQLException e) {
-            logger.error("", e);
-        } catch (DBPoolException e) {
-            logger.error("", e);
+        } catch (SQLException | DBPoolException e) {
+            logger.error("An error occurred accessing the database or connection while trying to get a subject count for the project " + getId(), e);
         }
         return -1;
     }
 
     public Hashtable<String, Long> getExperimentCountByName() {
-        Hashtable<String, Long> hash = new Hashtable<String, Long>();
+        final Hashtable<String, Long> hash = new Hashtable<>();
         try {
-            XFTTable table = XFTTable.Execute("SELECT COUNT(*) AS expt_count,element_name FROM (SELECT DISTINCT project,sharing_share_xnat_experimentda_id,extension FROM (SELECT exs.project, sharing_share_xnat_experimentda_id,extension FROM xnat_experimentdata_share exs LEFT JOIN xnat_experimentData ex ON exs.sharing_share_xnat_experimentda_id=ex.id WHERE ex.id IS NOT NULL UNION SELECT project,ID,extension FROM xnat_experimentdata) SEARCH )SEARCH LEFT JOIN xdat_meta_element ON  SEARCH.extension=xdat_meta_element.xdat_meta_element_id WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
-
+            final XFTTable table = XFTTable.Execute("SELECT COUNT(*) AS expt_count,element_name FROM (SELECT DISTINCT project,sharing_share_xnat_experimentda_id,extension FROM (SELECT exs.project, sharing_share_xnat_experimentda_id,extension FROM xnat_experimentdata_share exs LEFT JOIN xnat_experimentData ex ON exs.sharing_share_xnat_experimentda_id=ex.id WHERE ex.id IS NOT NULL UNION SELECT project,ID,extension FROM xnat_experimentdata) SEARCH )SEARCH LEFT JOIN xdat_meta_element ON  SEARCH.extension=xdat_meta_element.xdat_meta_element_id WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
             table.resetRowCursor();
             while (table.hasMoreRows()) {
-                Object[] row      = table.nextRow();
-                Long     count    = (Long) row[0];
-                String   elementN = (String) row[1];
+                final Object[] row      = table.nextRow();
+                final Long     count    = (Long) row[0];
+                final String   initial = (String) row[1];
                 try {
-                    SchemaElement se = SchemaElement.GetElement(elementN);
-                    elementN = se.getProperName();
+                    final SchemaElement schemaElement = SchemaElement.GetElement(initial);
+                    hash.put(schemaElement.getProperName(), count);
                 } catch (XFTInitException e) {
-                    logger.error("", e);
+                    logger.error("An error occurred accessing XFT while trying to create a new element security entry for an item of type {}" + SCHEMA_ELEMENT_NAME, e);
+                    hash.put(initial, count);
                 } catch (ElementNotFoundException e) {
-                    logger.error("", e);
+                    logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new element security entry for an item of type " + SCHEMA_ELEMENT_NAME, e);
+                    hash.put(initial, count);
                 }
-                hash.put(elementN, count);
             }
-        } catch (SQLException e) {
-            logger.error("", e);
-        } catch (DBPoolException e) {
-            logger.error("", e);
+        } catch (SQLException | DBPoolException e) {
+            logger.error("An error occurred accessing the database or connection while trying to get a subject count for the project " + getId(), e);
         }
-
         return hash;
     }
 
-    Hashtable<String, Long> exptCountsByType = null;
-
     public Hashtable<String, Long> getExperimentCountByXSIType() {
-        if (exptCountsByType == null) {
-            exptCountsByType = new Hashtable<>();
-            try {
-                XFTTable table = XFTTable.Execute("SELECT COUNT(*) AS expt_count,element_name FROM (SELECT DISTINCT project,sharing_share_xnat_experimentda_id,extension FROM (SELECT exs.project, sharing_share_xnat_experimentda_id,extension FROM xnat_experimentdata_share exs LEFT JOIN xnat_experimentData ex ON exs.sharing_share_xnat_experimentda_id=ex.id WHERE ex.id IS NOT NULL UNION SELECT project,ID,extension FROM xnat_experimentdata) SEARCH )SEARCH LEFT JOIN xdat_meta_element ON  SEARCH.extension=xdat_meta_element.xdat_meta_element_id WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
-
-                table.resetRowCursor();
-                while (table.hasMoreRows()) {
-                    Object[] row      = table.nextRow();
-                    Long     count    = (Long) row[0];
-                    String   elementN = (String) row[1];
-                    exptCountsByType.put(elementN, count);
-                }
-            } catch (SQLException e) {
-                logger.error("", e);
-            } catch (DBPoolException e) {
-                logger.error("", e);
+        final Hashtable<String, Long> exptCountsByType = new Hashtable<>();
+        try {
+            final XFTTable table = XFTTable.Execute("SELECT COUNT(*) AS expt_count,element_name FROM (SELECT DISTINCT project,sharing_share_xnat_experimentda_id,extension FROM (SELECT exs.project, sharing_share_xnat_experimentda_id,extension FROM xnat_experimentdata_share exs LEFT JOIN xnat_experimentData ex ON exs.sharing_share_xnat_experimentda_id=ex.id WHERE ex.id IS NOT NULL UNION SELECT project,ID,extension FROM xnat_experimentdata) SEARCH )SEARCH LEFT JOIN xdat_meta_element ON  SEARCH.extension=xdat_meta_element.xdat_meta_element_id WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
+            table.resetRowCursor();
+            while (table.hasMoreRows()) {
+                final Object[] row      = table.nextRow();
+                final Long     count    = (Long) row[0];
+                final String   elementN = (String) row[1];
+                exptCountsByType.put(elementN, count);
             }
+        } catch (SQLException | DBPoolException e) {
+            logger.error("An error occurred accessing the database or connection while trying to get an experiment count by data type for the project " + getId(), e);
         }
 
         return exptCountsByType;
     }
 
-    public ArrayList<org.nrg.xdat.om.XnatPublicationresource> getPublicationsByType(String t) {
-        ArrayList<org.nrg.xdat.om.XnatPublicationresource> pubs = new ArrayList<org.nrg.xdat.om.XnatPublicationresource>();
-
-        List<XnatPublicationresourceI> allPubs = getPublications_publication();
-        for (int i = 0; i < allPubs.size(); i++) {
-            org.nrg.xdat.om.XnatPublicationresource res = (org.nrg.xdat.om.XnatPublicationresource) allPubs.get(i);
-            if (res.getType().equals(t)) {
-                pubs.add(res);
+    public ArrayList<XnatPublicationresourceI> getPublicationsByType(final String type) {
+        return Lists.newArrayList(Iterables.filter(getPublications_publication(), new Predicate<XnatPublicationresourceI>() {
+            @Override
+            public boolean apply(@Nullable final XnatPublicationresourceI resource) {
+                return resource != null && StringUtils.equals(type, resource.getType());
             }
-        }
-
-        return pubs;
-
+        }));
     }
 
     public String getShortenedDescription() {
@@ -218,113 +206,87 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return createID(base, -1);
     }
 
-    private String incrementID(String s, int digits) throws Exception {
-        String temp_id = null;
-
-        if (s == null) {
+    private String incrementID(final String start, final int digits) throws Exception {
+        if (StringUtils.isBlank(start)) {
             throw new NullPointerException();
         }
 
-        XFTTable  table = org.nrg.xft.search.TableSearch.Execute("SELECT id FROM xnat_projectdata WHERE id LIKE '" + s + "%';", this.getSchemaElement().getDbName(), null);
-        ArrayList al    = table.convertColumnToArrayList("id");
+        final XFTTable  table      = TableSearch.Execute("SELECT id FROM xnat_projectdata WHERE id LIKE '" + start + "%';", getSchemaElement().getDbName(), null);
+        final ArrayList projectIds = table.convertColumnToArrayList("id");
 
-        NumberFormat nf = NumberFormat.getIntegerInstance();
-        nf.setMinimumIntegerDigits(digits);
-        if (al.size() > 0) {
-            int    count = al.size() + 1;
-            String full  = StringUtils.replace(nf.format(count), ",", "");
-            temp_id = s + full;
+        final NumberFormat formatter = NumberFormat.getIntegerInstance();
+        formatter.setMinimumIntegerDigits(digits);
 
-            while (al.contains(temp_id)) {
-                count++;
-                full = StringUtils.replace(nf.format(count), ",", "");
-                temp_id = s + full;
-            }
-
-            return temp_id;
-        } else {
-            int    count = 1;
-            String full  = nf.format(count);
-            temp_id = s + full;
-            return temp_id;
+        if (projectIds.isEmpty()) {
+            return start + formatter.format(1);
         }
+
+        int    count       = projectIds.size() + 1;
+        String temporaryId = start + StringUtils.replace(formatter.format(count), ",", "");
+        while (projectIds.contains(temporaryId)) {
+            count++;
+            temporaryId = start + StringUtils.replace(formatter.format(count), ",", "");
+        }
+        return temporaryId;
     }
 
-    public String setId(XnatInvestigatordataI i) throws Exception {
-
-        if (i == null) {
+    public String setId(final XnatInvestigatordataI investigator) throws Exception {
+        if (investigator == null) {
             throw new NullPointerException();
         }
-        String temp_id = createID(i.getLastname());
 
-        this.setId(temp_id);
-
-        return temp_id;
+        final String tempId = createID(investigator.getLastname());
+        setId(tempId);
+        return tempId;
     }
-
-    private ArrayList<XnatSubjectdata> _participants = null;
 
     public ArrayList<XnatSubjectdata> getParticipants_participant() {
-        if (_participants == null) {
-            final UserI              user = this.getUser();
+        if (_participants.isEmpty()) {
+            final UserI              user = getUser();
             final CriteriaCollection cc   = new CriteriaCollection("OR");
-            cc.addClause("xnat:subjectData/project", this.getId());
-            cc.addClause("xnat:subjectData/sharing/share/project", this.getId());
-            _participants = XnatSubjectdata.getXnatSubjectdatasByField(cc, user, false);
+            cc.addClause("xnat:subjectData/project", getId());
+            cc.addClause("xnat:subjectData/sharing/share/project", getId());
+            _participants.addAll(XnatSubjectdata.getXnatSubjectdatasByField(cc, user, false));
         }
-
         return _participants;
     }
 
-    private ArrayList<XnatExperimentdata> _experiments = null;
-
     public ArrayList<XnatExperimentdata> getExperiments() {
-        if (_experiments == null) {
-            final UserI              user = this.getUser();
+        if (_experiments.isEmpty()) {
+            final UserI              user = getUser();
             final CriteriaCollection cc   = new CriteriaCollection("OR");
-            cc.addClause("xnat:experimentData/project", this.getId());
-            cc.addClause("xnat:experimentData/sharing/share/project", this.getId());
-            _experiments = XnatExperimentdata.getXnatExperimentdatasByField(cc, user, false);
+            cc.addClause("xnat:experimentData/project", getId());
+            cc.addClause("xnat:experimentData/sharing/share/project", getId());
+            _experiments.addAll(XnatExperimentdata.getXnatExperimentdatasByField(cc, user, false));
         }
-
         return _experiments;
     }
 
-    public ArrayList getExperimentsByXSIType(String type) {
-        ArrayList<XnatExperimentdata> typed = new ArrayList<XnatExperimentdata>();
-        for (final XnatExperimentdata expt : this.getExperiments()) {
-            if (expt.getXSIType().equals(type)) {
-                typed.add(expt);
+    public ArrayList getExperimentsByXSIType(final String xsiType) {
+        return Lists.newArrayList(Iterables.filter(getExperiments(), new Predicate<XnatExperimentdata>() {
+            @Override
+            public boolean apply(@Nullable final XnatExperimentdata experiment) {
+                return experiment != null && StringUtils.equalsIgnoreCase(xsiType, experiment.getXSIType());
             }
-        }
-        return typed;
+        }));
     }
 
-
-    Hashtable<String, XnatProjectdataField> fieldsByName = null;
-
     public Hashtable getFieldsByName() {
-        if (fieldsByName == null) {
-            fieldsByName = new Hashtable<String, XnatProjectdataField>();
-            for (final XnatProjectdataFieldI field : this.getFields_field()) {
-                fieldsByName.put(field.getName(), (XnatProjectdataField) field);
+        if (_fieldsByName.isEmpty()) {
+            for (final XnatProjectdataFieldI field : getFields_field()) {
+                _fieldsByName.put(field.getName(), (XnatProjectdataField) field);
             }
         }
-
-        return fieldsByName;
+        return _fieldsByName;
     }
 
     public Object getFieldByName(String s) {
         final XnatProjectdataFieldI field = (XnatProjectdataFieldI) getFieldsByName().get(s);
-        if (field != null) {
-            return field.getField();
-        } else {
-            return null;
-        }
+        return field != null ? field.getField() : null;
     }
 
     public ArrayList<String> getOwnerEmails() throws Exception {
-        return this.getOwners();
+        return getOwners();
     }
 
 
@@ -332,43 +294,15 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         final XFTTable table2 = XFTTable.Execute("SELECT DISTINCT email FROM xdat_element_access ea LEFT JOIN xdat_field_mapping_set fms ON ea.xdat_element_access_id=fms.permissions_allow_set_xdat_elem_xdat_element_access_id LEFT JOIN xdat_field_mapping fm ON fms.xdat_field_mapping_set_id=fm.xdat_field_mapping_set_xdat_field_mapping_set_id LEFT JOIN xdat_userGroup ug ON ea.xdat_usergroup_xdat_usergroup_id=ug.xdat_usergroup_id LEFT JOIN xdat_user_groupid map ON ug.id=map.groupid LEFT JOIN xdat_user u ON map.groups_groupid_xdat_user_xdat_user_id=u.xdat_user_id  WHERE read_element=1 AND delete_element=1 AND login !='guest' AND element_name='xnat:subjectData' AND field_value='" + getId() + "' ORDER BY email;", getDBName(), null);
         return table2.convertColumnToArrayList("email");
     }
-//
-//    public ArrayList<XnatProjectparticipant> getParticipants(String field, Object value){
-//    	final ArrayList<XnatProjectparticipant> matches = new ArrayList<XnatProjectparticipant>();
-//
-//        ArrayList<XnatProjectparticipant> participants = this.getSharing_sh();
-//        if (participants.size()>0)
-//        {
-//            for (XnatProjectparticipant pp: participants){
-//                try {
-//                    if (pp.hasProperty(field, value)){
-//                        matches.add(pp);
-//                    }
-//                } catch (XFTInitException e) {
-//                    logger.error("",e);
-//                } catch (ElementNotFoundException e) {
-//                    logger.error("",e);
-//                } catch (FieldNotFoundException e) {
-//                    logger.error("",e);
-//                }
-//            }
-//        }
-//
-//        return matches;
-//    }
 
     public String getSubjectSummary() {
-        final StringBuffer sb = new StringBuffer();
-        sb.append(this.getSubjectCount());
-        sb.append(" Subjects ");
-
-        return sb.toString();
+        return String.valueOf(getSubjectCount()) + " Subjects ";
     }
 
     public String getRootArchivePath() {
         String path = null;
 
-        final ArcProject arcProj = this.getArcSpecification();
+        final ArcProject arcProj = getArcSpecification();
         if (arcProj != null) {
             ArcPathinfo pathInfo = arcProj.getPaths();
             if (pathInfo != null) {
@@ -391,7 +325,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public String getCachePath() {
         String path = null;
 
-        final ArcProject arcProj = this.getArcSpecification();
+        final ArcProject arcProj = getArcSpecification();
         if (arcProj != null) {
             ArcPathinfoI pathInfo = arcProj.getPaths();
             if (pathInfo != null) {
@@ -400,7 +334,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         if (path == null) {
-            path = ArcSpecManager.GetInstance().getGlobalCachePath() + "/" + this.getId();
+            path = ArcSpecManager.GetInstance().getGlobalCachePath() + "/" + getId();
         }
 
         path = path.replace('\\', '/');
@@ -414,7 +348,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public String getPrearchivePath() {
         String path = null;
 
-        final ArcProject arcProj = this.getArcSpecification();
+        final ArcProject arcProj = getArcSpecification();
         if (arcProj != null) {
             ArcPathinfoI pathInfo = arcProj.getPaths();
             if (pathInfo != null) {
@@ -423,7 +357,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         if (path == null) {
-            path = ArcSpecManager.GetInstance().getGlobalPrearchivePath() + "/" + this.getId();
+            path = ArcSpecManager.GetInstance().getGlobalPrearchivePath() + "/" + getId();
         }
 
         path = path.replace('\\', '/');
@@ -437,7 +371,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public String getBuildPath() {
         String path = null;
 
-        final ArcProject arcProj = this.getArcSpecification();
+        final ArcProject arcProj = getArcSpecification();
         if (arcProj != null) {
             ArcPathinfoI pathInfo = arcProj.getPaths();
             if (pathInfo != null) {
@@ -446,7 +380,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         if (path == null) {
-            path = ArcSpecManager.GetInstance().getGlobalBuildPath() + "/" + this.getId();
+            path = ArcSpecManager.GetInstance().getGlobalBuildPath() + "/" + getId();
         }
 
         path = path.replace('\\', '/');
@@ -458,30 +392,16 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public String getCurrentArc() {
-        String path = null;
-
-        final ArcProject arcProj = this.getArcSpecification();
-
-        if (arcProj == null) {
-            return "arc001";
-        }
-
-        path = arcProj.getCurrentArc();
-        if (path == null || path.equals("")) {
-            path = "arc001";
-        }
-        return path;
+        final ArcProject arcProj = getArcSpecification();
+        return arcProj == null ? "arc001" : StringUtils.defaultIfBlank(arcProj.getCurrentArc(), "arc001");
     }
 
     public ArrayList<String> getGroupMembers(String level) {
         try {
-            final XFTTable table = XFTTable.Execute("SELECT DISTINCT email FROM xdat_user RIGHT JOIN xdat_user_groupid xug ON xdat_user.xdat_user_id=xug.groups_groupid_xdat_user_xdat_user_id WHERE groupid='" + this.getId() + "_" + level + "';", this.getDBName(), null);
+            final XFTTable table = XFTTable.Execute("SELECT DISTINCT email FROM xdat_user RIGHT JOIN xdat_user_groupid xug ON xdat_user.xdat_user_id=xug.groups_groupid_xdat_user_xdat_user_id WHERE groupid='" + getId() + "_" + level + "';", getDBName(), null);
             return table.convertColumnToArrayList("email");
-        } catch (SQLException e) {
-            logger.error("", e);
-        } catch (DBPoolException e) {
-            logger.error("", e);
-
+        } catch (SQLException | DBPoolException e) {
+            logger.error("An error occurred accessing the database or connection while trying to get a subject count for the project " + getId(), e);
         }
 
         return null;
@@ -489,46 +409,44 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     public ArrayList<String> getGroupMembersByGroupID(String groupid) {
         try {
-            final XFTTable table = XFTTable.Execute("SELECT DISTINCT email FROM xdat_user RIGHT JOIN xdat_user_groupid xug ON xdat_user.xdat_user_id=xug.groups_groupid_xdat_user_xdat_user_id WHERE groupid='" + groupid + "';", this.getDBName(), null);
+            final XFTTable table = XFTTable.Execute("SELECT DISTINCT email FROM xdat_user RIGHT JOIN xdat_user_groupid xug ON xdat_user.xdat_user_id=xug.groups_groupid_xdat_user_xdat_user_id WHERE groupid='" + groupid + "';", getDBName(), null);
             return table.convertColumnToArrayList("email");
-        } catch (SQLException e) {
-            logger.error("", e);
-        } catch (DBPoolException e) {
-            logger.error("", e);
-
+        } catch (SQLException | DBPoolException e) {
+            logger.error("An error occurred accessing the database or connection while trying to get a subject count for the project " + getId(), e);
         }
 
         return null;
     }
 
     public List<UserGroupI> getGroups() throws Exception {
-        return Groups.getGroupsByTag(this.getId());
+        return Groups.getGroupsByTag(getId());
     }
 
     public ArrayList<List> getGroupIDs() {
         try {
-            final XFTTable groups = XFTTable.Execute("SELECT id,displayname FROM xdat_usergroup WHERE tag='" + this.getId() + "' ORDER BY displayname DESC", this.getDBName(), null);
+            final XFTTable groups = XFTTable.Execute("SELECT id,displayname FROM xdat_usergroup WHERE tag='" + getId() + "' ORDER BY displayname DESC", getDBName(), null);
             return groups.toArrayListOfLists();
         } catch (Exception e) {
-            logger.error("", e);
+            logger.error("An unknown error occurred retrieving group IDs associated with the project " + getId(), e);
             return new ArrayList();
         }
     }
 
+    @SuppressWarnings("UnusedReturnValue")
     public UserGroupI addGroupMember(String groupId, UserI newUser, UserI currentUser, EventMetaI ci) throws Exception {
         if (!Permissions.canDelete(currentUser, this) && !currentUser.getLogin().equals(newUser.getLogin())) {//equal user skips security here.
-            throw new InvalidPermissionException("User cannot modify project " + this.getId());
+            throw new InvalidPermissionException("User cannot modify project " + getId());
         }
         return Groups.addUserToGroup(groupId, newUser, currentUser, ci);
     }
 
     public void removeGroupMember(String group_id, UserI newUser, UserI currentUser, EventDetails ci) throws Exception {
         if (!Permissions.canDelete(currentUser, this)) {
-            throw new InvalidPermissionException("User cannot modify project " + this.getId());
+            throw new InvalidPermissionException("User cannot modify project " + getId());
         }
 
         if (Groups.isMember(newUser, group_id)) {
-            PersistentWorkflowI wrk = PersistentWorkflowUtils.buildOpenWorkflow(currentUser, Users.getUserDataType(), newUser.getID().toString(), this.getId(), ci);
+            PersistentWorkflowI wrk = PersistentWorkflowUtils.buildOpenWorkflow(currentUser, Users.getUserDataType(), newUser.getID().toString(), getId(), ci);
             try {
                 Groups.removeUserFromGroup(newUser, currentUser, group_id, wrk.buildEvent());
 
@@ -547,7 +465,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                 @Override
                 public boolean apply(@Nullable final ElementSecurity es) {
                     try {
-                        if (es != null && es.isSecure() && (es.getSchemaElement().getGenericXFTElement().instanceOf("xnat:subjectData") || es.getSchemaElement().getGenericXFTElement().instanceOf("xnat:experimentData"))) {
+                        if (es != null && es.isSecure() && (es.getSchemaElement().getGenericXFTElement().instanceOf(XnatSubjectdata.SCHEMA_ELEMENT_NAME) || es.getSchemaElement().getGenericXFTElement().instanceOf(XnatExperimentdata.SCHEMA_ELEMENT_NAME))) {
                             es.initPSF(es.getElementName() + "/project", EventUtils.DEFAULT_EVENT(getUser(), null));
                             es.initPSF(es.getElementName() + "/sharing/share/project", EventUtils.DEFAULT_EVENT(getUser(), null));
                             return true;
@@ -558,8 +476,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                     return false;
                 }
             }));
-        } catch (Exception e2) {
-            logger.error("", e2);
+        } catch (Exception e) {
+            logger.error("An error occurred processing element security objects for the project " + getId(), e);
             return Collections.emptyList();
         }
     }
@@ -590,7 +508,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         postSave.initGroups();
 
-        Groups.reloadGroupForUser(user, postSave.getId() + "_" + BaseXnatProjectdata.OWNER_GROUP);
+        Groups.reloadGroupForUser(user, postSave.getId() + "_" + OWNER_GROUP);
 
         postSave.initArcProject(null, user, ci);
 
@@ -599,254 +517,193 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         ElementSecurity.refresh();
     }
 
-    public XnatAbstractprotocol getProtocolByDataType(String elementName) {
-        Iterator iter = this.getStudyprotocol().iterator();
-        while (iter.hasNext()) {
-            XnatAbstractprotocol protocol = (XnatAbstractprotocol) iter.next();
-            if (protocol.getDataType().equals(elementName)) {
-                return protocol;
+    public XnatAbstractprotocol getProtocolByDataType(final String elementName) {
+        return (XnatAbstractprotocol) Iterables.tryFind(getStudyprotocol(), new Predicate<XnatAbstractprotocolI>() {
+            @Override
+            public boolean apply(@Nullable final XnatAbstractprotocolI protocol) {
+                return protocol != null && StringUtils.equals(protocol.getDataType(), elementName);
             }
-        }
-
-        return null;
+        }).orNull();
     }
 
-
     public ArrayList<XdatStoredSearch> getBundles() {
-        ArrayList<XdatStoredSearch> searches = XdatStoredSearch.GetSearches("xdat:stored_search/tag", this.getId(), true);
+        final ArrayList<XdatStoredSearch> searches = XdatStoredSearch.GetSearches("xdat:stored_search/tag", getId(), true);
+        final Map<String, Long> counts = getExperimentCountByXSIType();
 
-        Hashtable<String, Long> counts = this.getExperimentCountByXSIType();
-
-        boolean matched = false;
-        for (XdatStoredSearch xss : searches) {
-            if (xss.getRootElementName().equalsIgnoreCase("xnat:subjectData") &&
-                xss.getBriefDescription().equalsIgnoreCase(DisplayManager.GetInstance().getPluralDisplayNameForSubject())) {
-                matched = true;
-                break;
-            }
-        }
-
-        if (!matched) {
-            XnatAbstractprotocol protocol = this.getProtocolByDataType("xnat:subjectData");
-            XdatStoredSearch     xss      = null;
-            if (protocol != null) {
-                xss = protocol.getDefaultSearch((XnatProjectdata) this);
-            } else {
-                xss = this.getDefaultSearch("xnat:subjectData");
-            }
+        final XdatStoredSearch subjectSearch = getStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME, searches);
+        if (subjectSearch == null) {
+            final XnatAbstractprotocol protocol = getProtocolByDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME);
+            final XdatStoredSearch     xss      = protocol != null ? protocol.getDefaultSearch((XnatProjectdata) this) : getDefaultSearch(XnatSubjectdata.SCHEMA_ELEMENT_NAME);
             xss.setId("@xnat:subjectData");
             searches.add(xss);
         }
 
-        for (String key : counts.keySet()) {
-            matched = false;
-            for (XdatStoredSearch xss : searches) {
-                if (xss.getRootElementName().equalsIgnoreCase(key) &&
-                    xss.getBriefDescription().equalsIgnoreCase(DisplayManager.GetInstance().getPluralDisplayNameForElement(key))) {
-                    matched = true;
-                    break;
-                }
-            }
-
-            if (!matched) {
-                XnatAbstractprotocol protocol = this.getProtocolByDataType(key);
+        for (final String key : counts.keySet()) {
+            final XdatStoredSearch search = getStoredSearchForDataType(key, searches);
+            if (search == null) {
+                final XnatAbstractprotocol protocol = getProtocolByDataType(key);
                 try {
                     if (ElementSecurity.IsBrowseableElement(key)) {
-                        XdatStoredSearch xss = null;
-                        if (protocol != null) {
-                            xss = protocol.getDefaultSearch((XnatProjectdata) this);
-                        } else {
-                            xss = this.getDefaultSearch(key);
-                        }
+                        final XdatStoredSearch xss = protocol != null ? protocol.getDefaultSearch((XnatProjectdata) this) : getDefaultSearch(key);
                         xss.setId("@" + key);
                         searches.add(xss);
                     } else {
-                        logger.error("Erroneous data (rows=" + counts.get(key) + ") of type '" + key + "' in project '" + this.getId() + "'.");
+                        logger.error("Erroneous data (rows=" + counts.get(key) + ") of type '" + key + "' in project '" + getId() + "'.");
                     }
                 } catch (Exception e) {
-                    logger.error("Error while accessing data (rows=" + counts.get(key) + ") of type '" + key + "' in project '" + this.getId() + "'.", e);
+                    logger.error("Error while accessing data (rows=" + counts.get(key) + ") of type '" + key + "' in project '" + getId() + "'.", e);
                 }
             }
         }
         try {
-            dynamicSearchAdd(this.getUser(), searches, this);
+            dynamicSearchAdd(getUser(), searches, this);
         } catch (Exception e) {
-            e.printStackTrace();  //TODO fix this
+            logger.error("An error occurred trying to retrieve the stored search bundles for project " + getId(), e);
         }
 
         return searches;
     }
 
     public interface AddBundlesI {
-        public void execute(UserI user, List<XdatStoredSearch> storedSearches, BaseXnatProjectdata proj) throws Exception;
+        void execute(UserI user, List<XdatStoredSearch> storedSearches, BaseXnatProjectdata proj) throws Exception;
     }
 
-    private void dynamicSearchAdd(UserI user, List<XdatStoredSearch> storedSearches, BaseXnatProjectdata proj) throws Exception {
-        List<Class<?>> classes = Reflection.getClassesForPackage("org.nrg.xnat.project.getBundles.extensions");
-
-        if (classes != null && classes.size() > 0) {
-            for (Class<?> clazz : classes) {
-                if (AddBundlesI.class.isAssignableFrom(clazz)) {
-                    AddBundlesI action = (AddBundlesI) clazz.newInstance();
-                    action.execute(user, storedSearches, proj);
-                }
-            }
-        }
-    }
-
-    public XdatStoredSearch getDefaultSearch(String elementName) {
-        XdatStoredSearch xss = null;
+    public XdatStoredSearch getDefaultSearch(final String elementName) {
+        XdatStoredSearch storedSearch = null;
         try {
-            xss = this.getDefaultSearch(elementName, this.getId() + "_" + elementName);
+            final ElementSecurity elementSecurity = ElementSecurity.GetElementSecurity(elementName);
 
-            xss.setId(this.getId() + "_" + elementName);
+            storedSearch = getDefaultSearch(elementName, getId() + "_" + elementName);
+            storedSearch.setId(getId() + "_" + elementName);
+            storedSearch.setBriefDescription(elementSecurity != null ? elementSecurity.getPluralDescription() : elementName);
+            storedSearch.setSecure(false);
+            storedSearch.setAllowDiffColumns(false);
+            storedSearch.setTag(getId());
 
-            ElementSecurity es = ElementSecurity.GetElementSecurity(elementName);
+            final UserI user = getUser();
 
-            if (es != null) {
-                xss.setBriefDescription(es.getPluralDescription());
-            } else {
-                xss.setBriefDescription(elementName);
-            }
-            xss.setSecure(false);
-            xss.setAllowDiffColumns(false);
-            xss.setTag(this.getId());
-
-            UserI user = this.getUser();
-
-            XnatAbstractprotocol protocol = this.getProtocolByDataType(elementName);
+            final XnatAbstractprotocol protocol = getProtocolByDataType(elementName);
             if (protocol != null) {
                 if (protocol instanceof XnatDatatypeprotocol) {
-                    for (XnatFielddefinitiongroupI group : ((XnatDatatypeprotocol) protocol).getDefinitions_definition()) {
-                        for (XnatFielddefinitiongroupFieldI field : group.getFields_field()) {
-
-                            XdatSearchField xsf = new XdatSearchField(this.getUser());
-                            xsf.setElementName(((XnatDatatypeprotocol) protocol).getDataType());
-                            String fieldID = null;
+                    for (final XnatFielddefinitiongroupI group : ((XnatDatatypeprotocol) protocol).getDefinitions_definition()) {
+                        for (final XnatFielddefinitiongroupFieldI field : group.getFields_field()) {
+                            final XdatSearchField searchField = new XdatSearchField(getUser());
+                            searchField.setElementName(protocol.getDataType());
+                            String fieldId = null;
                             if (field.getType().equals("custom")) {
-                                fieldID = ((XnatDatatypeprotocol) protocol).getDatatypeSchemaElement().getSQLName().toUpperCase() + "_FIELD_MAP=" + field.getName().toLowerCase();
-
+                                fieldId = protocol.getDatatypeSchemaElement().getSQLName().toUpperCase() + "_FIELD_MAP=" + field.getName().toLowerCase();
                             } else {
                                 try {
-                                    SchemaElement se = SchemaElement.GetElement(((XnatDatatypeprotocol) protocol).getDataType());
-
+                                    final SchemaElement schemaElement = SchemaElement.GetElement(protocol.getDataType());
                                     try {
-                                        DisplayField df = se.getDisplayFieldForXMLPath(field.getXmlpath());
-                                        if (df != null) {
-                                            fieldID = df.getId();
+                                        final DisplayField displayField = schemaElement.getDisplayFieldForXMLPath(field.getXmlpath());
+                                        if (displayField != null) {
+                                            fieldId = displayField.getId();
                                         }
                                     } catch (Exception e) {
-                                        logger.error("", e);
+                                        logger.error("An error occurred trying to get display fields for the schema element " + schemaElement.getProperName(), e);
                                     }
                                 } catch (XFTInitException e) {
-                                    logger.error("", e);
+                                    logger.error("An error occurred accessing XFT while trying to create a new element security entry for an item of type {}" + SCHEMA_ELEMENT_NAME, e);
                                 } catch (ElementNotFoundException e) {
-                                    logger.error("", e);
+                                    logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new element security entry for an item of type " + SCHEMA_ELEMENT_NAME, e);
                                 }
                             }
 
-                            if (fieldID != null) {
-                                xsf.setFieldId(fieldID);
-
-                                xsf.setHeader(field.getName());
-                                xsf.setType(field.getDatatype());
-                                xsf.setSequence(xss.getSearchField().size());
+                            if (StringUtils.isNotBlank(fieldId)) {
+                                searchField.setFieldId(fieldId);
+                                searchField.setHeader(field.getName());
+                                searchField.setType(field.getDatatype());
+                                searchField.setSequence(storedSearch.getSearchField().size());
                                 if (field.getType().equals("custom")) {
-                                    xsf.setValue(field.getName().toLowerCase());
+                                    searchField.setValue(field.getName().toLowerCase());
                                 }
                                 try {
-                                    xss.setSearchField(xsf);
-                                    System.out.println("LOADED " + field.getXmlpath());
+                                    storedSearch.setSearchField(searchField);
+                                    logger.info("Loaded the field definition group field " + field.getXmlpath());
                                 } catch (Exception e) {
-                                    logger.error("", e);
-                                    System.out.println("FAILED to load " + field.getXmlpath());
+                                    logger.error("An error occurred trying to set a search field for field ID " + fieldId, e);
                                 }
                             } else {
-                                System.out.println("FAILED to load " + field.getXmlpath());
+                                logger.warn("Failed to load the field definition group field " + field.getXmlpath());
                             }
                         }
                     }
                 }
             }
 
-            SchemaElement root = SchemaElement.GetElement(elementName);
-
-            if (elementName.equals("xnat:subjectData")) {
-                for (String xsiType : this.getExperimentCountByXSIType().keySet()) {
+            final SchemaElement root = SchemaElement.GetElement(elementName);
+            if (elementName.equals(XnatSubjectdata.SCHEMA_ELEMENT_NAME)) {
+                for (final String xsiType : getExperimentCountByXSIType().keySet()) {
                     try {
-                        final GenericWrapperElement e = GenericWrapperElement.GetElement(xsiType);
-                        if (e.instanceOf("xnat:subjectAssessorData")) {
-                            SchemaElement se = SchemaElement.GetElement(xsiType);
+                        final GenericWrapperElement element = GenericWrapperElement.GetElement(xsiType);
+                        if (element.instanceOf(XnatSubjectassessordata.SCHEMA_ELEMENT_NAME)) {
                             //generate a project specific count column
-                            DisplayField df = root.getSQLQueryField("CNT_" + se.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "sub_project_count", "SELECT COUNT(*) as sub_project_count, subject_id FROM xnat_subjectAssessorData sad LEFT JOIN xnat_experimentData ex ON sad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY subject_id ORDER BY subject_id", "xnat:subjectData.ID", "subject_id");
+                            final SchemaElement schemaElement = SchemaElement.GetElement(xsiType);
+                            final DisplayField  displayField  = root.getSQLQueryField("CNT_" + schemaElement.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "sub_project_count", "SELECT COUNT(*) as sub_project_count, subject_id FROM xnat_subjectAssessorData sad LEFT JOIN xnat_experimentData ex ON sad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY subject_id ORDER BY subject_id", "xnat:subjectData.ID", "subject_id");
 
-                            XdatSearchField xsf = new XdatSearchField(user);
-                            xsf.setElementName("xnat:subjectData");
-
-                            xsf.setFieldId(df.getId() + "=" + this.getId());
-                            xsf.setHeader(ElementSecurity.GetPluralDescription(xsiType));
-                            xsf.setValue(this.getId());
-
-                            xsf.setType("integer");
-                            xsf.setSequence(xss.getSearchField().size());
-                            xss.setSearchField(xsf);
+                            final XdatSearchField searchField = new XdatSearchField(user);
+                            searchField.setElementName(XnatSubjectdata.SCHEMA_ELEMENT_NAME);
+                            searchField.setFieldId(displayField.getId() + "=" + getId());
+                            searchField.setHeader(ElementSecurity.GetPluralDescription(xsiType));
+                            searchField.setValue(getId());
+                            searchField.setType("integer");
+                            searchField.setSequence(storedSearch.getSearchField().size());
+                            storedSearch.setSearchField(searchField);
                         }
                     } catch (XFTInitException e) {
-                        logger.error("", e);
+                        logger.error("An error occurred accessing XFT while trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
                     } catch (ElementNotFoundException e) {
-                        logger.error("", e);
+                        logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
                     } catch (Exception e) {
-                        logger.error("", e);
+                        logger.error("An unknown error occurred trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
                     }
                 }
             }
 
-            if (root.getGenericXFTElement().instanceOf("xnat:imageSessionData")) {
-                for (String xsiType : this.getExperimentCountByXSIType().keySet()) {
+            if (root.getGenericXFTElement().instanceOf(XnatImagesessiondata.SCHEMA_ELEMENT_NAME)) {
+                for (String xsiType : getExperimentCountByXSIType().keySet()) {
                     try {
-                        final GenericWrapperElement e = GenericWrapperElement.GetElement(xsiType);
-                        if (e.instanceOf("xnat:imageAssessorData")) {
-                            SchemaElement se = SchemaElement.GetElement(xsiType);
+                        final GenericWrapperElement element = GenericWrapperElement.GetElement(xsiType);
+                        if (element.instanceOf(XnatImageassessordata.SCHEMA_ELEMENT_NAME)) {
                             //generate a project specific count column
-                            DisplayField df = root.getSQLQueryField("CNT_" + se.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "mr_project_count", "SELECT COUNT(*) as mr_project_count, imagesession_id FROM xnat_imageAssessorData iad LEFT JOIN xnat_experimentData ex ON iad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY imagesession_id", elementName + ".ID", "imagesession_id");
+                            final SchemaElement schemaElement = SchemaElement.GetElement(xsiType);
+                            final DisplayField  displayField  = root.getSQLQueryField("CNT_" + schemaElement.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "mr_project_count", "SELECT COUNT(*) as mr_project_count, imagesession_id FROM xnat_imageAssessorData iad LEFT JOIN xnat_experimentData ex ON iad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY imagesession_id", elementName + ".ID", "imagesession_id");
 
-                            XdatSearchField xsf = new XdatSearchField(user);
-                            xsf.setElementName(elementName);
-
-                            xsf.setFieldId(df.getId() + "=" + this.getId());
-                            xsf.setHeader(ElementSecurity.GetPluralDescription(xsiType));
-                            xsf.setValue(this.getId());
-
-                            xsf.setType("integer");
-                            xsf.setSequence(xss.getSearchField().size());
-                            xss.setSearchField(xsf);
+                            final XdatSearchField searchField = new XdatSearchField(user);
+                            searchField.setElementName(elementName);
+                            searchField.setFieldId(displayField.getId() + "=" + getId());
+                            searchField.setHeader(ElementSecurity.GetPluralDescription(xsiType));
+                            searchField.setValue(getId());
+                            searchField.setType("integer");
+                            searchField.setSequence(storedSearch.getSearchField().size());
+                            storedSearch.setSearchField(searchField);
                         }
                     } catch (XFTInitException e) {
-                        logger.error("", e);
+                        logger.error("An error occurred accessing XFT while trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
                     } catch (ElementNotFoundException e) {
-                        logger.error("", e);
+                        logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
                     } catch (Exception e) {
-                        logger.error("", e);
+                        logger.error("An unknown error occurred trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
                     }
                 }
             }
-
         } catch (Exception e) {
-            logger.error("", e);
+            logger.error("An unknown error occurred trying to create the default search for element type " + elementName + " for the project " + getId(), e);
         }
-
-        return xss;
+        return storedSearch;
     }
 
     public String getPublicAccessibility() throws Exception {
-        UserI guest = Users.getGuest();
-        if (Permissions.canRead(guest, "xnat:subjectData/project", this.getId())) {
+        final UserI  guest     = Users.getGuest();
+        final String projectId = getId();
+        if (Permissions.canRead(guest, "xnat:subjectData/project", projectId)) {
             return "public";
-        } else if (Permissions.canRead(guest, "xnat:projectData/ID", this.getId())) {
-            return "protected";
-        } else {
-            return "private";
         }
+        if (Permissions.canRead(guest, "xnat:projectData/ID", projectId)) {
+            return "protected";
+        }
+        return "private";
     }
 
     /* (non-Javadoc)
@@ -869,25 +726,16 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public String getDisplayName() {
-        if (this.getSecondaryId() == null) {
-            return this.getId();
-        } else {
-            return this.getSecondaryId();
-        }
+        return StringUtils.defaultIfBlank(getSecondaryId(), getId());
     }
 
     public String getDisplayID() {
-        if (this.getSecondaryId() == null) {
-            return this.getId();
-        } else {
-            return this.getSecondaryId();
-        }
+        return StringUtils.defaultIfBlank(getSecondaryId(), getId());
     }
 
     public ArcProject getArcSpecification() {
         return ArcSpecManager.GetInstance().getProjectArc(getId());
     }
-
 
     public static Comparator GetComparator() {
         return (new BaseXnatProjectdata()).getComparator();
@@ -922,50 +770,46 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public void initNewProject(UserI user, boolean allowDataDeletion, boolean allowMatchingID, EventMetaI c) throws Exception {
-        if (this.getId() == null) {
-            String secondaryID = this.getSecondaryId();
-            if (secondaryID == null) {
+        if (StringUtils.isBlank(getId())) {
+            final String secondaryID = getSecondaryId();
+            if (StringUtils.isBlank(secondaryID)) {
                 throw new ClientException(Status.CLIENT_ERROR_BAD_REQUEST, new Exception("Please define a project abbreviation."));
             } else {
                 setId(secondaryID);
-
-                XFTItem db = getCurrentDBVersion();
+                final XFTItem db = getCurrentDBVersion();
                 if (db != null) {
-                    String msg = "Project '" + getId() + "' already exists.";
-                    this.setId("");
-                    throw new ClientException(Status.CLIENT_ERROR_CONFLICT, new Exception(msg));
+                    setId("");
+                    throw new ClientException(Status.CLIENT_ERROR_CONFLICT, new Exception("Project '" + getId() + "' already exists."));
                 }
             }
         } else {
-            XFTItem db = getCurrentDBVersion();
+            final XFTItem db = getCurrentDBVersion();
             if (!allowMatchingID) {
                 if (db != null) {
-                    String msg = "Project '" + getId() + "' already exists.";
-                    this.setId("");
-                    throw new ClientException(Status.CLIENT_ERROR_CONFLICT, new Exception(msg));
+                    setId("");
+                    throw new ClientException(Status.CLIENT_ERROR_CONFLICT, new Exception("Project '" + getId() + "' already exists."));
                 }
             } else if (db != null) {
                 if (!Permissions.canEdit(user, db)) {
-                    String msg = "Project '" + getId() + "' already exists.";
-                    this.setId("");
-                    throw new ClientException(Status.CLIENT_ERROR_CONFLICT, new Exception(msg));
+                    setId("");
+                    throw new ClientException(Status.CLIENT_ERROR_CONFLICT, new Exception("Project '" + getId() + "' already exists."));
                 }
             }
         }
 
-        if (this.getSecondaryId() == null) {
-            this.setSecondaryId(this.getId());
+        if (StringUtils.isBlank(getSecondaryId())) {
+            setSecondaryId(getId());
         }
 
-        if (this.getName() == null) {
-            this.setName(this.getId());
+        if (StringUtils.isBlank(getName())) {
+            setName(getId());
         }
 
-        if (this.getStudyprotocol().size() > 0) {
+        if (!getStudyprotocol().isEmpty()) {
             final Map<String, ElementSecurity> ess = ElementSecurity.GetElementSecurities();
 
-            for (XnatAbstractprotocolI protocolT : this.getStudyprotocol()) {
-                XnatAbstractprotocol protocol = (XnatAbstractprotocol) protocolT;
+            for (final XnatAbstractprotocolI protocolT : getStudyprotocol()) {
+                final XnatAbstractprotocol protocol = (XnatAbstractprotocol) protocolT;
                 if (protocol.getProperty("data-type") == null) {
                     if (allowDataDeletion) {
                         //NOT REQUESTED
@@ -974,29 +818,30 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                                 getItem().getCurrentDBVersion().removeChildFromDB("xnat:projectData/studyProtocol", protocol.getCurrentDBVersion(), user, c);
                                 //This may need to use a authorized call instead of the unauthorized call that's inside removeChildFromDB
                             } catch (SQLException e) {
-                                logger.error("", e);
+                                logger.error("An error occurred accessing the database or connection while trying to initialize the new project " + getId(), e);
                             } catch (Exception e) {
-                                logger.error("", e);
+                                logger.error("An unexpected error occurred while trying to initialize the new project " + getId(), e);
                             }
                         }
 
-                        getItem().removeChild("xnat:projectData/studyProtocol", getItem().getChildItems("xnat:projectData/studyProtocol").indexOf(protocol));
+                        getItem().removeChild("xnat:projectData/studyProtocol", getItem().getChildItems("xnat:projectData/studyProtocol").indexOf(protocol.getItem()));
                     }
                 } else {
                     //REQUESTED
-                    GenericWrapperElement e = GenericWrapperElement.GetElement((String) protocol.getProperty("data-type"));
+                    final GenericWrapperElement element = GenericWrapperElement.GetElement((String) protocol.getProperty("data-type"));
                     if (protocol.getProperty("ID") == null) {
+                        final String value = getItem().getProperty("ID") + "_" + element.getSQLName();
                         try {
-                            protocol.setProperty("ID", getItem().getProperty("ID") + "_" + e.getSQLName());
-                        } catch (InvalidValueException e1) {
-                            logger.error("", e1);
+                            protocol.setProperty("ID", value);
+                        } catch (InvalidValueException e) {
+                            logger.error("Got an invalid value exception trying to set the " + element.getName() + " ID property to "+ value, e);
                         }
                     }
                     if (protocol.getProperty("name") == null) {
-                        protocol.setProperty("name", ess.get(e.getFullXMLName()).getPluralDescription());
+                        protocol.setProperty("name", ess.get(element.getFullXMLName()).getPluralDescription());
                     }
 
-                    if (protocol.getXSIType().equals("xnat:datatypeProtocol")) {
+                    if (protocol.getXSIType().equals(XnatDatatypeprotocol.SCHEMA_ELEMENT_NAME)) {
                         protocol.setProperty("xnat:datatypeProtocol/definitions/definition[ID=default]/data-type", protocol.getProperty("data-type"));
                         protocol.setProperty("xnat:datatypeProtocol/definitions/definition[ID=default]/project-specific", "false");
                     }
@@ -1004,150 +849,118 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             }
         }
 
-        for (XnatInvestigatordataI inv : this.getInvestigators_investigator()) {
-            if (inv.getFirstname() == null) {
-                XFTItem temp = ((XnatInvestigatordata) inv).getCurrentDBVersion();
-                ((XnatInvestigatordata) inv).setFirstname(temp.getStringProperty("firstname"));
-                ((XnatInvestigatordata) inv).setLastname(temp.getStringProperty("lastname"));
-            }
-        }
-
-        for (XnatInvestigatordataI inv : this.getInvestigators_investigator()) {
-            if (inv.getFirstname() == null) {
-                XFTItem temp = ((XnatInvestigatordata) inv).getCurrentDBVersion();
-                ((XnatInvestigatordata) inv).setFirstname(temp.getStringProperty("firstname"));
-                ((XnatInvestigatordata) inv).setLastname(temp.getStringProperty("lastname"));
+        for (final XnatInvestigatordataI investigator : getInvestigators_investigator()) {
+            if (StringUtils.isBlank(investigator.getFirstname())) {
+                final XFTItem temp = ((XnatInvestigatordata) investigator).getCurrentDBVersion();
+                investigator.setFirstname(temp.getStringProperty("firstname"));
+                investigator.setLastname(temp.getStringProperty("lastname"));
             }
         }
     }
 
-    public void initArcProject(ArcProject arcP, UserI user, EventMetaI c) throws Exception {
+    public void initArcProject(final ArcProject arcP, final UserI user, final EventMetaI c) throws Exception {
         if (!Permissions.canDelete(user, this)) {
-            throw new InvalidPermissionException("User cannot modify project " + this.getId());
+            throw new InvalidPermissionException("User cannot modify project " + getId());
         }
 
+        final ArcProject working;
         if (arcP == null) {
-            XFTItem item = XFTItem.NewItem("arc:project", user);
-            arcP = new ArcProject(item);
-            arcP.setCurrentArc("arc001");
+            final XFTItem item = XFTItem.NewItem("arc:project", user);
+            working = new ArcProject(item);
+            working.setCurrentArc("arc001");
+        } else {
+            working = arcP;
         }
-        arcP.setProperty("projects_project_arc_archivespe_arc_archivespecification_id", ArcSpecManager.GetInstance().getArcArchivespecificationId());
-        arcP.setId(getId());
+        working.setProperty("projects_project_arc_archivespe_arc_archivespecification_id", ArcSpecManager.GetInstance().getArcArchivespecificationId());
+        working.setId(getId());
 
-        arcP.setProperty("arc:project/paths/archivePath", ArcSpecManager.GetInstance().getGlobalArchivePath() + getId() + "/");
-        arcP.setProperty("arc:project/paths/prearchivePath", ArcSpecManager.GetInstance().getGlobalPrearchivePath() + getId() + "/");
-        arcP.setProperty("arc:project/paths/cachePath", ArcSpecManager.GetInstance().getGlobalCachePath() + getId() + "/");
-        arcP.setProperty("arc:project/paths/buildPath", ArcSpecManager.GetInstance().getGlobalBuildPath() + getId() + "/");
-        arcP.setPrearchiveCode(4);
+        working.setProperty("arc:project/paths/archivePath", ArcSpecManager.GetInstance().getGlobalArchivePath() + getId() + "/");
+        working.setProperty("arc:project/paths/prearchivePath", ArcSpecManager.GetInstance().getGlobalPrearchivePath() + getId() + "/");
+        working.setProperty("arc:project/paths/cachePath", ArcSpecManager.GetInstance().getGlobalCachePath() + getId() + "/");
+        working.setProperty("arc:project/paths/buildPath", ArcSpecManager.GetInstance().getGlobalBuildPath() + getId() + "/");
+        working.setPrearchiveCode(4);
 
-        SaveItemHelper.authorizedSave(arcP, user, true, false, c);
+        SaveItemHelper.authorizedSave(working, user, true, false, c);
         ArcSpecManager.Reset();
     }
 
-    public XdatStoredSearch getDefaultSearch(String dataType, String id) {
-        XdatStoredSearch xss = null;
+    public XdatStoredSearch getDefaultSearch(final String dataType, final String id) {
         try {
-            DisplaySearch search = new DisplaySearch();
+            final DisplaySearch search = new DisplaySearch();
             search.setDisplay("project_bundle");
             search.setRootElement(dataType);
-            CriteriaCollection cc = new CriteriaCollection("OR");
+
+            final CriteriaCollection cc = new CriteriaCollection("OR");
             cc.addClause(dataType + "/sharing/share/project", "=", getId());
             cc.addClause(dataType + ".PROJECT", "=", getId());
 
             search.addCriteria(cc);
 
-            xss = search.convertToStoredSearch(id);
-
-            Iterator fields = xss.getSearchFields().iterator();
-            while (fields.hasNext()) {
-                XdatSearchField f = (XdatSearchField) fields.next();
-                if (f.getFieldId().endsWith("_PROJECT_IDENTIFIER")) {
-                    f.setValue(getId());
-                    f.setFieldId(f.getFieldId() + "=" + getId());
+            final XdatStoredSearch storedSearch = search.convertToStoredSearch(id);
+            for (final Object object : storedSearch.getSearchFields()) {
+                final XdatSearchField searchField = (XdatSearchField) object;
+                if (searchField.getFieldId().endsWith("_PROJECT_IDENTIFIER")) {
+                    searchField.setValue(getId());
+                    searchField.setFieldId(searchField.getFieldId() + "=" + getId());
                 }
             }
+            return storedSearch;
         } catch (XFTInitException e) {
-            logger.error("", e);
+            logger.error("An error occurred accessing XFT while trying to get the default search for data type " + dataType + " from stored search " + id + " in project " + getId(), e);
         } catch (ElementNotFoundException e) {
-            logger.error("", e);
+            logger.error("Couldn't find the element " + e.ELEMENT + " while trying to get the default search for data type " + dataType + " from stored search " + id + " in project " + getId(), e);
         } catch (FieldNotFoundException e) {
-            logger.error("", e);
+            logger.error("Couldn't find the field " + e.FIELD + " while trying to get the default search for data type " + dataType + " from stored search " + id + " in project " + getId() + ": " + e.MESSAGE, e);
         } catch (Exception e) {
-            logger.error("", e);
+            logger.error("An unexpected error occurred =while trying to get the default search for data type " + dataType + " from stored search " + id + " in project " + getId(), e);
         }
-        return xss;
+        return null;
     }
 
-    public static String CleanID(String s) {
-        s = s.replace('`', '_');
-        s = s.replace('~', '_');
-        s = s.replace('!', '_');
-        s = s.replace('@', '_');
-        s = s.replace('#', '_');
-        s = s.replace('$', '_');
-        s = s.replace('%', '_');
-        s = s.replace('^', '_');
-        s = s.replace('&', '_');
-        s = s.replace('*', '_');
-        s = s.replace('(', '_');
-        s = s.replace(')', '_');
-        s = s.replace('+', '_');
-        s = s.replace('=', '_');
-        s = s.replace('|', '_');
-        s = s.replace('\\', '_');
-        s = s.replace('{', '_');
-        s = s.replace('[', '_');
-        s = s.replace('}', '_');
-        s = s.replace(']', '_');
-        s = s.replace(':', '_');
-        s = s.replace(';', '_');
-        s = s.replace('"', '_');
-        s = s.replace('\'', '_');
-        s = s.replace('<', '_');
-        s = s.replace('>', '_');
-        s = s.replace('?', '_');
-        s = s.replace(',', '_');
-        s = s.replace('.', '_');
-        s = s.replace('/', '_');
-        return s;
+    public static String CleanID(final String id) {
+        return StringUtils.replaceAll(id, INVALID_CHAR_REGEX, "_");
     }
 
-    public String checkDelete(UserI user) {
+    public String checkDelete(final UserI user) {
         try {
-            if (!Permissions.canDelete(user, this.getItem())) {
+            if (!Permissions.canDelete(user, getItem())) {
                 return "Invalid delete permissions for this project.";
             }
         } catch (Exception e) {
-            e.printStackTrace();
-            return "Invalid delete permissions for this project.";
+            logger.error("An unexpected error occurred while trying to check delete permissions for user " + user.getUsername() + " on project " + getId(), e);
+            return "An error occurred. Check the system logs.";
         }
 
-        for (XnatSubjectdata sub : this.getParticipants_participant()) {
-            String msg = sub.canDelete(this, user);
-            if (msg != null) {
-                return msg;
+        final XnatProjectdata thisOne = (XnatProjectdata) this;
+        final Optional<XnatSubjectdata> matching = Iterables.tryFind(getParticipants_participant(), new Predicate<XnatSubjectdata>() {
+            @Override
+            public boolean apply(@Nullable final XnatSubjectdata subject) {
+                return subject != null && StringUtils.isNotBlank(subject.canDelete(thisOne, user));
+            }
+        });
+        for (final XnatSubjectdata subject : getParticipants_participant()) {
+            final String message = subject.canDelete(this, user);
+            if (message != null) {
+                return message;
             }
         }
 
         return null;
     }
 
-    public void deleteFiles(UserI user, EventMetaI ci) throws Exception {
-        String archive = this.getRootArchivePath();
-        File   dir     = new File(archive);
+    public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
+        final String archive = getRootArchivePath();
+        final File   dir     = new File(archive);
         if (dir.exists()) {
             FileUtils.MoveToCache(dir);
         }
 
-        for (XnatAbstractresourceI abstRes : this.getResources_resource()) {
-            ((XnatAbstractresource) abstRes).deleteWithBackup(archive, user, ci);
+        for (final XnatAbstractresourceI resource : getResources_resource()) {
+            ((XnatAbstractresource) resource).deleteWithBackup(archive, user, ci);
         }
     }
 
-    public void delete(boolean removeFiles, UserI user, EventMetaI ci) throws SQLException, Exception {
-        boolean preventProjectDelete    = false;
-        boolean preventProjectDeleteByP = false;
-
+    public void delete(final boolean removeFiles, final UserI user, final EventMetaI ci) throws SQLException, Exception {
         if (!Permissions.canDelete(user, this)) {
             throw new InvalidPermissionException("User cannot delete project:" + getId());
         }
@@ -1156,26 +969,29 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             throw new InvalidPermissionException("User cannot delete project:" + getId());
         }
 
-        for (XnatSubjectdata subject : getParticipants_participant()) {
+        boolean preventProjectDelete    = false;
+        boolean preventProjectDeleteByP = false;
+
+        for (final XnatSubjectdata subject : getParticipants_participant()) {
             if (subject != null) {
                 boolean                              preventSubjectDelete    = false;
                 boolean                              preventSubjectDeleteByP = false;
-                final List<XnatSubjectassessordataI> expts                   = subject.getExperiments_experiment();
+                final List<XnatSubjectassessordataI> experiments             = subject.getExperiments_experiment();
 
-                if (!(preventSubjectDelete || preventSubjectDeleteByP) && expts.size() != subject.getSubjectAssessorCount()) {
+                if (experiments.size() != subject.getSubjectAssessorCount()) {
                     preventSubjectDelete = true;
                 }
 
-                for (XnatSubjectassessordataI exptI : expts) {
+                for (XnatSubjectassessordataI exptI : experiments) {
                     final XnatSubjectassessordata expt = (XnatSubjectassessordata) exptI;
 
                     if (expt.getProject().equals(getId())) {
                         if (Permissions.canDelete(user, expt)) {
                             if (removeFiles) {
-                                final List<XFTItem> hash = expt.getItem().getChildrenOfType("xnat:abstractResource", true);
+                                final List<XFTItem> hash = expt.getItem().getChildrenOfType(XnatAbstractresource.SCHEMA_ELEMENT_NAME, true);
 
                                 for (XFTItem resource : hash) {
-                                    ItemI om = BaseElement.GetGeneratedItem((XFTItem) resource);
+                                    ItemI om = BaseElement.GetGeneratedItem(resource);
                                     if (om instanceof XnatAbstractresource) {
                                         XnatAbstractresource resourceA = (XnatAbstractresource) om;
                                         resourceA.deleteWithBackup(getRootArchivePath(), user, ci);
@@ -1211,7 +1027,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                     } else {
                         if (Permissions.canDelete(user, subject)) {
                             if (removeFiles) {
-                                final List<XFTItem> hash = subject.getItem().getChildrenOfType("xnat:abstractResource", true);
+                                final List<XFTItem> hash = subject.getItem().getChildrenOfType(XnatAbstractresource.SCHEMA_ELEMENT_NAME, true);
 
                                 for (XFTItem resource : hash) {
                                     ItemI om = BaseElement.GetGeneratedItem(resource);
@@ -1239,15 +1055,15 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         MaterializedView.deleteByUser(user);
 
         if (!preventProjectDelete && !preventProjectDeleteByP) {
-            final File arc = new File(this.getRootArchivePath());
+            final File arc = new File(getRootArchivePath());
 
-            PrearcUtils.deleteProject(this.getId());
+            PrearcUtils.deleteProject(getId());
             SaveItemHelper.authorizedDelete(getItem().getCurrentDBVersion(), user, ci);
 
             Groups.deleteGroupsByTag(getId(), user, ci);
 
             //DELETE any other field mappings (i.e. guest settings)
-            ItemSearch is = ItemSearch.GetItemSearch("xdat:field_mapping", user);
+            ItemSearch is = ItemSearch.GetItemSearch(XdatFieldMapping.SCHEMA_ELEMENT_NAME, user);
             is.addCriteria("xdat:field_mapping.field_value", getId());
             Iterator items = is.exec(false).iterator();
             while (items.hasNext()) {
@@ -1260,17 +1076,17 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                 try {
                     SaveItemHelper.authorizedDelete(bundle.getItem(), user, ci);
                 } catch (Throwable e) {
-                    logger.error("", e);
+                    logger.error("An unknown error occurred trying to delete the project " + getId(), e);
                 }
             }
 
-            ArcProject p = getArcSpecification();
+            final ArcProject arcProject = getArcSpecification();
             try {
-                if (p != null) {
-                    SaveItemHelper.authorizedDelete(p.getItem(), user, ci);
+                if (arcProject != null) {
+                    SaveItemHelper.authorizedDelete(arcProject.getItem(), user, ci);
                 }
             } catch (Throwable e) {
-                logger.error("", e);
+                logger.error("An unknown error occurred trying to delete the arc project " + arcProject.getId() + " for the project " + getId(), e);
             }
 
             try {
@@ -1278,13 +1094,13 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                     FileUtils.MoveToCache(arc);
                 }
             } catch (Exception e) {
-                logger.error("", e);
+                logger.error("An unknown error occurred trying to move the data archive at " + arc.getAbsolutePath() + " for the project " + getId() + " to the cache folder", e);
             }
 
             final ScriptTriggerTemplateService templateService = XDAT.getContextService().getBean(ScriptTriggerTemplateService.class);
             final List<ScriptTriggerTemplate>  templates       = templateService.getTemplatesForEntity(getId());
             if (templates != null) {
-                for (ScriptTriggerTemplate template : templates) {
+                for (final ScriptTriggerTemplate template : templates) {
                     if (logger.isDebugEnabled()) {
                         logger.debug("Deleting script trigger template association between template " + template.getTemplateId() + " and project " + getId());
                     }
@@ -1311,17 +1127,19 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public void preSave() throws Exception {
         super.preSave();
 
-        if (StringUtils.isBlank(this.getId())) {
-            throw new IllegalArgumentException();
+        final String projectId = getId();
+
+        if (StringUtils.isBlank(projectId)) {
+            throw new IllegalArgumentException("You must specify the project ID to save it");
         }
 
-        if (!XftStringUtils.isValidId(getId())) {
-            throw new IllegalArgumentException("Identifiers cannot use special characters.");
+        if (!XftStringUtils.isValidId(projectId)) {
+            throw new IllegalArgumentException("Identifiers cannot use special characters: " + projectId);
         }
 
         // Validate project fields.  If there are conflicts, throw a new exception
-        this.trimProjectFields();
-        Collection<String> conflicts = this.validateProjectFields();
+        trimProjectFields();
+        Collection<String> conflicts = validateProjectFields();
         if (!conflicts.isEmpty()) {
             StringBuilder conflictStr = new StringBuilder();
             for (String conflict : conflicts) {
@@ -1331,49 +1149,36 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         final String expectedPath = getExpectedCurrentDirectory().getAbsolutePath().replace('\\', '/');
+        OmUtils.validateXnatAbstractResources(expectedPath, getResources_resource());
 
-        for (final XnatAbstractresourceI res : this.getResources_resource()) {
-            final String uri;
-            if (res instanceof XnatResource) {
-                uri = ((XnatResource) res).getUri();
-            } else if (res instanceof XnatResourceseries) {
-                uri = ((XnatResourceseries) res).getPath();
-            } else {
-                continue;
-            }
-
-            FileUtils.ValidateUriAgainstRoot(uri, expectedPath, "URI references data outside of the project:" + uri);
-        }
-
-        XFTItem existing = this.getCurrentDBVersion();
+        final XFTItem existing = getCurrentDBVersion();
         if (existing == null) {
-            Long count = (Long) PoolDBUtils.ReturnStatisticQuery("SELECT COUNT(ID) FROM xnat_projectdata_history WHERE ID='" + this.getId() + "';", "COUNT", null, null);
-            if (count > 0) {
-                throw new Exception("Project '" + this.getId() + "' was used in a previously deleted project and cannot be reused.");
+            if (((Long) PoolDBUtils.ReturnStatisticQuery("SELECT COUNT(ID) FROM xnat_projectdata_history WHERE ID='" + projectId + "';", "COUNT", null, null)) > 0) {
+                throw new Exception("Project '" + projectId + "' was used in a previously deleted project and cannot be reused.");
             }
         }
 
-        UserGroupI ownerG = Groups.getGroup(getId() + "_" + OWNER_GROUP);
+        UserGroupI ownerG = Groups.getGroup(projectId + "_" + OWNER_GROUP);
         if (ownerG == null) {
-            PersistentWorkflowI wrk = PersistentWorkflowUtils.getOrCreateWorkflowData(null, this.getUser(), this.getXSIType(), this.getId(), PersistentWorkflowUtils.ADMIN_EXTERNAL_ID, EventUtils.newEventInstance(EventUtils.CATEGORY.PROJECT_ADMIN, EventUtils.TYPE.WEB_SERVICE, "Initialized permissions"));
+            PersistentWorkflowI wrk = PersistentWorkflowUtils.getOrCreateWorkflowData(null, getUser(), getXSIType(), projectId, PersistentWorkflowUtils.ADMIN_EXTERNAL_ID, EventUtils.newEventInstance(EventUtils.CATEGORY.PROJECT_ADMIN, EventUtils.TYPE.WEB_SERVICE, "Initialized permissions"));
 
             EventMetaI ci = wrk.buildEvent();
             try {
-                UserI u = this.getUser();
+                UserI u = getUser();
 
-                UserGroupI group = Groups.createOrUpdateGroup(getId() + "_" + OWNER_GROUP, "Owners", Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, getSecuredElements(), this.getId(), this.getUser());
+                UserGroupI group = Groups.createOrUpdateGroup(projectId + "_" + OWNER_GROUP, "Owners", Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, Boolean.TRUE, getSecuredElements(), projectId, getUser());
 
                 wrk.setDataType(Groups.getGroupDatatype());
                 wrk.setId(group.getPK().toString());
-                wrk.setExternalid(this.getId());
+                wrk.setExternalid(projectId);
 
                 if (!Groups.isMember(u, group.getId())) {
-                    this.addGroupMember(this.getId() + "_" + OWNER_GROUP, u, u, ci);
+                    addGroupMember(projectId + "_" + OWNER_GROUP, u, u, ci);
 
                     Groups.updateUserForGroup(u, group.getId(), group);
 
                     //add a workflow entry for the user audit trail
-                    PersistentWorkflowI wrk2 = PersistentWorkflowUtils.getOrCreateWorkflowData(null, u, "xdat:user", u.getID().toString(), PersistentWorkflowUtils.ADMIN_EXTERNAL_ID, EventUtils.newEventInstance(EventUtils.CATEGORY.PROJECT_ADMIN, EventUtils.TYPE.WEB_SERVICE, "Initialized permissions"));
+                    PersistentWorkflowI wrk2 = PersistentWorkflowUtils.getOrCreateWorkflowData(null, u, XdatUser.SCHEMA_ELEMENT_NAME, u.getID().toString(), PersistentWorkflowUtils.ADMIN_EXTERNAL_ID, EventUtils.newEventInstance(EventUtils.CATEGORY.PROJECT_ADMIN, EventUtils.TYPE.WEB_SERVICE, "Initialized permissions"));
                     PersistentWorkflowUtils.complete(wrk2, wrk2.buildEvent());
                 }
 
@@ -1386,7 +1191,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public String getArchiveDirectoryName() {
-        return this.getId();
+        return getId();
     }
 
     public File getExpectedCurrentDirectory() throws InvalidArchiveStructure {
@@ -1395,14 +1200,17 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     @SuppressWarnings("unused")
     public boolean isAutoArchive() {
-        Integer i = ArcSpecManager.GetInstance().getAutoQuarantineCodeForProject(this.getId());
+        Integer i = ArcSpecManager.GetInstance().getAutoQuarantineCodeForProject(getId());
         return !(i == null || i < 4);
     }
 
     public static ArrayList<XnatProjectdata> getAllXnatProjectdatas(final UserI user, final boolean preLoad) {
         final UserItemCache<XnatProjectdata> cache = getUserProjectCache();
         if (cache != null) {
-            return new ArrayList<>(cache.getAll(user));
+            final List<XnatProjectdata> all = cache.getAll(user);
+            if (all != null) {
+                return new ArrayList<>(all);
+            }
         }
 
         return AutoXnatProjectdata.getAllXnatProjectdatas(user, preLoad);
@@ -1415,7 +1223,10 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         final UserItemCache<XnatProjectdata> cache = getUserProjectCache();
         if (cache != null) {
-            return new ArrayList<>(cache.getByField(user, xmlPath, value.toString()));
+            final List<XnatProjectdata> byField = cache.getByField(user, xmlPath, value.toString());
+            if (byField != null) {
+                return new ArrayList<>(byField);
+            }
         }
 
         return AutoXnatProjectdata.getXnatProjectdatasByField(xmlPath, value, user, preLoad);
@@ -1428,7 +1239,10 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         final UserItemCache<XnatProjectdata> cache = getUserProjectCache();
         if (cache != null) {
-            return cache.get(user, value.toString());
+            final XnatProjectdata project = cache.get(user, value.toString());
+            if (project != null) {
+                return project;
+            }
         }
 
         return AutoXnatProjectdata.getXnatProjectdatasById(value, user, preLoad);
@@ -1461,7 +1275,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     @Override
     public String getArchiveRootPath() {
-        return this.getRootArchivePath();
+        return getRootArchivePath();
     }
 
     public static XnatProjectdata createProject(final XnatProjectdata project, final UserI user, final boolean allowDataDeletion, final boolean allowMatchingID, final EventDetails event, final String accessibility) throws XftItemException {
@@ -1560,15 +1374,15 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public Integer getMetaId() {
-        return ((XFTItem) this.getItem()).getMetaDataId();
+        return getItem().getMetaDataId();
     }
 
     /**
      * Return the project info ID (meta data id) for this project ID.
      *
-     * @param project
+     * @param project The project ID.
      *
-     * @return
+     * @return The project metadata ID.
      */
     public static Long getProjectInfoIdFromStringId(String project) {
         if (project != null) {
@@ -1584,40 +1398,39 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * Function removes excess whitespace from the project id, secondary id, name and alias fields.
      */
     public void trimProjectFields() throws Exception {
-        String trim; //Temporary variable to store trimmed variables.
-
         //Trim excess white space from the project id
-        String id = this.getId();
+        final String id = getId();
         if (!StringUtils.isBlank(id)) {
-            trim = id.trim();
-            if (!trim.equals(id)) {
-                this.setId(trim);
+            final String trimmed = id.trim();
+            if (!trimmed.equals(id)) {
+                setId(trimmed);
             }
         }
 
         // Trim excess white space from the secondary id
-        String secondaryId = this.getSecondaryId();
+        final String secondaryId = getSecondaryId();
         if (!StringUtils.isBlank(secondaryId)) {
-            trim = secondaryId.trim();
-            if (!trim.equals(secondaryId)) {
-                this.setSecondaryId(trim);
+            final String trimmed = secondaryId.trim();
+            if (!trimmed.equals(secondaryId)) {
+                setSecondaryId(trimmed);
             }
         }
 
         // Trim excess white space from the project name
-        String name = this.getName();
+        final String name = getName();
         if (!StringUtils.isBlank(name)) {
-            trim = name.trim();
-            if (!trim.equals(name)) {
-                this.setName(trim);
+            final String trimmed = name.trim();
+            if (!trimmed.equals(name)) {
+                setName(trimmed);
             }
         }
 
         // Trim excess white space from each alias
-        for (XnatProjectdataAliasI a : this.getAliases_alias()) {
-            String newA = a.getAlias().trim();
-            if (!newA.equals(a)) {
-                a.setAlias(newA);
+        for (final XnatProjectdataAliasI alias : getAliases_alias()) {
+            final String value = alias.getAlias();
+            final String trimmed  = value.trim();
+            if (!trimmed.equals(value)) {
+                alias.setAlias(trimmed);
             }
         }
     }
@@ -1632,20 +1445,23 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public Collection<String> validateProjectFields() throws Exception {
 
         // Make sure the Id isn't null or empty
-        if (StringUtils.isBlank(this.getId())) {
-            return Arrays.asList("Missing required field: Project Id.");
+        final String id = getId();
+        if (StringUtils.isBlank(id)) {
+            return Collections.singletonList("Missing required field: Project Id.");
         }
 
         // Add all the elements that require validation to a Map.
-        Map<String, String> elements = new HashMap<String, String>();
-        elements.put("Project Id", TurbineUtils.escapeParam(this.getId().toLowerCase())); // Add the Project Id.
+        final Map<String, String> elements = new HashMap<>();
+        elements.put("Project Id", TurbineUtils.escapeParam(id.toLowerCase())); // Add the Project Id.
 
-        if (!StringUtils.isBlank(this.getName())) { // Add the Project Title.
-            elements.put("Project Title", TurbineUtils.escapeParam(this.getName().toLowerCase()));
+        final String name = getName();
+        if (!StringUtils.isBlank(name)) { // Add the Project Title.
+            elements.put("Project Title", TurbineUtils.escapeParam(name.toLowerCase()));
         }
 
-        if (!StringUtils.isBlank(this.getSecondaryId())) { // Add the Running Title.
-            elements.put("Running Title", TurbineUtils.escapeParam(this.getSecondaryId().toLowerCase()));
+        final String secondaryId = getSecondaryId();
+        if (!StringUtils.isBlank(secondaryId)) { // Add the Running Title.
+            elements.put("Running Title", TurbineUtils.escapeParam(secondaryId.toLowerCase()));
         }
 
         return validateElements(elements, getNewProjectAliasStrings());
@@ -1660,7 +1476,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      *
      * @return - A list of conflict errors. If the list is empty, all elements passed validation.
      *
-     * @throws Exception
+     * @throws Exception When an error occurs.
      */
     private Collection<String> validateElements(final Map<String, String> elements, final Collection<String> aliases) throws Exception {
         if (elements == null) {
@@ -1684,7 +1500,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         // Create a query and find all possible matches in the database
         final String             inClause = "'" + StringUtils.join(new HashSet<>(elements.values()), "','") + "'";
-        final Collection<String> matches  = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata WHERE LOWER(id) != '" + this.getId().toLowerCase() + "') a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias) b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
+        final Collection<String> matches  = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata WHERE LOWER(id) != '" + getId().toLowerCase() + "') a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias) b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
 
         // For each element, check to see if it is contained within the collection of possible matches. If so, add a conflict.
         for (final Map.Entry<String, String> entry : elements.entrySet()) {
@@ -1712,7 +1528,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         // Create a query and find all possible matches in the database
         final String             inClause  = collectionToCommaDelimitedString(aliases);
-        final Collection<String> matches   = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata) a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias WHERE LOWER(aliases_alias_xnat_projectdata_id) != '" + this.getId().toLowerCase() + "') b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
+        final Collection<String> matches   = getMatchingElements("SELECT LOWER(a.id) as id, LOWER(a.secondary_id) as secondary_id, LOWER(a.name) as name, LOWER(b.alias) as alias FROM (SELECT id,secondary_id,name FROM xnat_projectdata) a FULL OUTER JOIN ( SELECT aliases_alias_xnat_projectdata_id as id, alias FROM xnat_projectdata_alias WHERE LOWER(aliases_alias_xnat_projectdata_id) != '" + getId().toLowerCase() + "') b ON a.id = b.id WHERE (LOWER(a.secondary_id) IN (" + inClause + ") OR LOWER(a.name) IN (" + inClause + ") OR LOWER(b.alias) IN (" + inClause + ") OR LOWER(a.id) IN (" + inClause + "));");
         final Collection<String> conflicts = new ArrayList<>();
 
         // For each alias, check to see if it is contained within the collection of possible matches. If so, add a conflict.
@@ -1734,7 +1550,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * @throws Exception When something goes wrong.
      */
     private Collection<String> getMatchingElements(final String query) throws Exception {
-        final XFTTable           table    = new PoolDBUtils().executeSelectQuery(query, null, this.getUser().getUsername());
+        final XFTTable           table    = new PoolDBUtils().executeSelectQuery(query, null, getUser().getUsername());
         final List<List<String>> elements = table.convertColumnsToArrayList(new ArrayList(Arrays.asList(table.getColumns())));
 
         // Convert the ArrayList<ArrayList<String>> into a one Set<String> so it's easy to manage.
@@ -1752,11 +1568,12 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * @return - List of Alias Strings
      */
     public Collection<String> getNewProjectAliasStrings() {
-        Collection<String> retList = new ArrayList<String>();
-        for (org.nrg.xdat.model.XnatProjectdataAliasI a : this.getAliases_alias()) {
-            retList.add(TurbineUtils.escapeParam(a.getAlias().toLowerCase()));
-        }
-        return retList;
+        return Lists.transform(getAliases_alias(), new Function<XnatProjectdataAliasI, String> () {
+            @Override
+            public String apply(final XnatProjectdataAliasI alias) {
+                return TurbineUtils.escapeParam(alias.getAlias().toLowerCase());
+            }
+        });
     }
 
     /**
@@ -1766,22 +1583,14 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      *
      * @return a comma delimited string. e.g. "'element_1', 'element_2', 'element_3' ... 'element_n'"
      */
-    private String collectionToCommaDelimitedString(Collection<String> elements) {
-        StringBuilder    q  = new StringBuilder().append("'");
-        Iterator<String> it = elements.iterator();
-        while (it.hasNext()) {
-            q.append(it.next());
-            if (it.hasNext()) {
-                q.append("','");
-            }
-        }
-        return q.append("'").toString();
+    private String collectionToCommaDelimitedString(final Collection<String> elements) {
+        return "'" + StringUtils.join(elements, "','") + "'";
     }
 
     @Override
     public SecurityValues getSecurityTags() {
-        SecurityValues projects = new SecurityValues();
-        projects.getHash().put("xnat:projectData/ID", this.getId());
+        final SecurityValues projects = new SecurityValues();
+        projects.getHash().put("xnat:projectData/ID", getId());
         return projects;
     }
 
@@ -1811,6 +1620,31 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
+    private void dynamicSearchAdd(UserI user, List<XdatStoredSearch> storedSearches, BaseXnatProjectdata proj) throws Exception {
+        List<Class<?>> classes = Reflection.getClassesForPackage("org.nrg.xnat.project.getBundles.extensions");
+
+        if (classes != null && classes.size() > 0) {
+            for (Class<?> clazz : classes) {
+                if (AddBundlesI.class.isAssignableFrom(clazz)) {
+                    AddBundlesI action = (AddBundlesI) clazz.newInstance();
+                    action.execute(user, storedSearches, proj);
+                }
+            }
+        }
+    }
+
+    private XdatStoredSearch getStoredSearchForDataType(final String xsiType, final Collection<XdatStoredSearch> searches) {
+        final String displayName = DisplayManager.GetInstance().getPluralDisplayNameForElement(xsiType);
+        return Iterables.tryFind(searches, new Predicate<XdatStoredSearch>() {
+            @Override
+            public boolean apply(@Nullable final XdatStoredSearch search) {
+                return search != null &&
+                       StringUtils.equalsIgnoreCase(search.getRootElementName(), XnatSubjectdata.SCHEMA_ELEMENT_NAME) &&
+                       StringUtils.equalsIgnoreCase(search.getBriefDescription(), displayName);
+            }
+        }).orNull();
+    }
+
     private static UserItemCache<XnatProjectdata> getUserProjectCache() {
         synchronized (_cacheMutex) {
             if (_cache == null) {
@@ -1823,7 +1657,12 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return _cache;
     }
 
-    private static final Object _cacheMutex = new Object();
+    private static final String INVALID_CHAR_REGEX = "[" + Pattern.quote("`~!@#$%^&*()+=|\\{[}]:;\"'<>?,./") + "]";
+    private static final Object _cacheMutex        = new Object();
 
     private static UserItemCache<XnatProjectdata> _cache = null;
+
+    private final Hashtable<String, XnatProjectdataField> _fieldsByName = new Hashtable<>();
+    private final ArrayList<XnatSubjectdata>              _participants = new ArrayList<>();
+    private final ArrayList<XnatExperimentdata>           _experiments  = new ArrayList<>();
 }
