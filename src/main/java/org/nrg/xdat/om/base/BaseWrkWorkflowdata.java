@@ -71,13 +71,16 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 
 
     public boolean isActive(){
-        if(this.getStatus().equalsIgnoreCase(COMPLETE))
-            return false;
-        if(this.getStatus().equalsIgnoreCase(ERROR))
-            return false;
-        if(this.getStatus().equalsIgnoreCase(FAILED))
-            return false;
-        return !this.getStatus().equalsIgnoreCase(FAILED_DISMISSED);
+        return !(isComplete() || isFailed() || this.getStatus().equalsIgnoreCase(FAILED_DISMISSED));
+    }
+
+    public boolean isComplete() {
+        return this.getStatus().equalsIgnoreCase(COMPLETE);
+    }
+
+    public boolean isFailed() {
+        return this.getStatus().equalsIgnoreCase(ERROR) ||
+                (this.getStatus().toUpperCase().startsWith(FAILED) && !this.getStatus().equalsIgnoreCase(FAILED_DISMISSED));
     }
 
     public static ArrayList getWrkWorkflowdatasByField(org.nrg.xft.search.CriteriaCollection criteria, org.nrg.xft.security.UserI user,boolean preLoad, String sortField, String sortOrder)
