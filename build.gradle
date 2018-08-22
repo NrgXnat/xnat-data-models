@@ -1,7 +1,7 @@
 /*
  * xnat-data-models: build.gradle
  * XNAT http://www.xnat.org
- * Copyright (c) 2017, Washington University School of Medicine
+ * Copyright (c) 2018, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -28,7 +28,8 @@ buildscript {
         }
     }
     dependencies {
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.3.RELEASE"
+        classpath "io.franzbecker:gradle-lombok:1.14"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.6.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
 
@@ -83,6 +84,7 @@ apply plugin: "maven-publish"
 apply plugin: "jacoco"
 apply plugin: "idea"
 apply plugin: "eclipse"
+apply plugin: "io.franzbecker.gradle-lombok"
 apply plugin: "xdat-data-builder"
 
 repositories {
@@ -236,16 +238,30 @@ if (hasProperty("rt.17.jar")) {
     logger.warn "  ./gradlew -Prt.17.jar=rt-1.7.0_45.jar war\n"
 }
 
+idea {
+    module {
+        inheritOutputDirs = false
+        outputDir = compileJava.destinationDir
+        testOutputDir = compileTestJava.destinationDir
+    }
+}
+
 jacoco {
-    toolVersion = dependencyManagement.importedProperties["jacoco.version"]
+    toolVersion = dependencyManagement.importedProperties["jacoco.version"] as String
 }
 
 jacocoTestReport {
+    dependsOn test
     reports {
         xml.enabled = false
         csv.enabled = false
         html.destination file("${buildDir}/jacocoHtml")
     }
+}
+
+lombok {
+    version = dependencyManagement.importedProperties["lombok.version"] as String
+    sha256 = dependencyManagement.importedProperties["lombok.checksum"] as String
 }
 
 if (JavaVersion.current().isJava8Compatible()) {
@@ -259,6 +275,7 @@ if (JavaVersion.current().isJava8Compatible()) {
 task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
     source = sourceSets.main.allJava
     destinationDir = reporting.file("javadoc")
+    classpath = configurations.compileClasspath
     options.docletpath = configurations.javadocCoverage.files.asType(List)
     options.doclet = "com.manoelcampos.javadoc.coverage.CoverageDoclet"
 }
