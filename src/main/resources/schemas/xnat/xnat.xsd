@@ -211,7 +211,8 @@
 				</xs:appinfo>
 			</xs:annotation>
 		</xs:attribute>
-		<xs:attribute name="secondary_ID" type="xs:string" use="optional"/>
+		<xs:attribute name="secondary_ID" type="xs:string"/>
+		<xs:attribute name="active" type="xs:boolean" default="true"/>
 	</xs:complexType>
 	<xs:complexType name="subjectData">
 		<xs:annotation>
@@ -436,8 +437,8 @@
 													<xdat:field baseElement="xnat:pVisitData" baseCol="id"/>
 												</xs:appinfo>
 											</xs:annotation>
-										</xs:attribute>	
-										<xs:attribute name="protocol" type="xs:string" use="optional"/>	
+										</xs:attribute>
+										<xs:attribute name="protocol" type="xs:string" use="optional"/>
 									</xs:extension>
 								</xs:simpleContent>
 							</xs:complexType>
@@ -553,10 +554,10 @@
 					<xdat:field baseElement="xnat:pVisitData" baseCol="id"/>
 				</xs:appinfo>
 			</xs:annotation>
-		</xs:attribute>	
+		</xs:attribute>
 		<xs:attribute name="version" type="xs:integer" use="optional"/>
-		<xs:attribute name="original" type="xs:string" use="optional"/>	
-		<xs:attribute name="protocol" type="xs:string" use="optional"/>	
+		<xs:attribute name="original" type="xs:string" use="optional"/>
+		<xs:attribute name="protocol" type="xs:string" use="optional"/>
 		<xs:attribute name="label" type="xs:string">
 			<xs:annotation>
 				<xs:appinfo>
@@ -2233,7 +2234,7 @@
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
-	
+
 	<xs:complexType name="petScanData">
 		<xs:annotation>
 			<xs:documentation>Information about an individual PET scan sequence</xs:documentation>
@@ -3211,6 +3212,7 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:element name="quality" type="xs:string" minOccurs="0"/>
 			<xs:element name="condition" type="xs:string" minOccurs="0"/>
 			<xs:element name="series_description" type="xs:string" minOccurs="0"/>
+			<xs:element name="series_class" type="xs:string" minOccurs="0"/>
 			<xs:element name="documentation" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
@@ -4101,7 +4103,7 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:simpleContent>
 				</xs:complexType>
 			</xs:element>
-			
+
 			<xs:element name="fields" minOccurs="0">
 				<xs:complexType>
 					<xs:sequence minOccurs="0">
