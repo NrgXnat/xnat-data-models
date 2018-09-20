@@ -1345,6 +1345,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             throw new XftItemLifecycleException(InitializeGroups, message, e);
         }
 
+        Groups.reloadGroupsForUser(user);
+
         try {
             final String resolved = StringUtils.defaultIfBlank(accessibility, "protected");
             if (!resolved.equals("private")) {
@@ -1367,9 +1369,9 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         XDAT.triggerXftItemEvent(postSaveItem, CREATE);
-        XDAT.triggerXftItemEvent(XdatUsergroup.SCHEMA_ELEMENT_NAME, groups.get(0).getId(), XftItemEventI.CREATE);
-        XDAT.triggerXftItemEvent(XdatUsergroup.SCHEMA_ELEMENT_NAME, groups.get(1).getId(), XftItemEventI.CREATE);
-        XDAT.triggerXftItemEvent(XdatUsergroup.SCHEMA_ELEMENT_NAME, groups.get(2).getId(), XftItemEventI.CREATE);
+        for (final UserGroupI group : groups) {
+            XDAT.triggerXftItemEvent(XdatUsergroup.SCHEMA_ELEMENT_NAME, group.getId(), XftItemEventI.CREATE);
+        }
         return postSave;
     }
 
