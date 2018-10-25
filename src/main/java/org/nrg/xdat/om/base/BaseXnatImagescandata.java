@@ -347,13 +347,16 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 				if(res.getLabel()!=null && res.getLabel().equalsIgnoreCase("SNAPSHOTS")){
 				    path="/data/experiments/"+ses.getId() + "/scans/"+this.getId() + "/resources/SNAPSHOTS/files/";
 				    if(res instanceof XnatResourcecatalog){
-						CatCatalogI cat=((XnatResourcecatalog)res).getCleanCatalog(ses.getProjectData().getRootArchivePath(), false,null,null);
-						for(CatEntryI entry:cat.getEntries_entry()){
-							if(entry.getContent().equalsIgnoreCase("THUMBNAIL")){
-							    snapshot.setThumbnail(path + entry.getUri());
-							}
-							if(entry.getContent().equalsIgnoreCase("ORIGINAL")){
-							    snapshot.setFull(path + entry.getUri());
+						final CatCatalogI cat         = ((XnatResourcecatalog)res).getCleanCatalog(ses.getProjectData().getRootArchivePath(), false,null,null);
+                        final List<CatEntryI> entries = cat.getEntries_entry();
+                        if (entries != null) {
+						    for(final CatEntryI entry : entries){
+							    if(entry.getContent().equalsIgnoreCase("THUMBNAIL")){
+							        snapshot.setThumbnail(path + entry.getUri());
+							    }
+							    if(entry.getContent().equalsIgnoreCase("ORIGINAL")){
+							        snapshot.setFull(path + entry.getUri());
+							    }
 							}
 						}
 				    }else{
