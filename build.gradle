@@ -75,7 +75,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version vXnat
+version "X.X.X-DEMO-SNAPSHOT"
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
@@ -160,7 +160,7 @@ dependencies {
     implementation("org.nrg.xnat:web") {
         transitive = false
     }
-    implementation("org.nrg.xdat:core") {
+    implementation("org.nrg.xdat:core:X.X.X-DEMO-SNAPSHOT") {
         transitive = false
     }
     implementation("org.nrg:notify") {
