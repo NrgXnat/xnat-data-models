@@ -215,6 +215,8 @@ dependencies {
         transitive = false
     }
 
+    compileOnly "com.google.code.findbugs:jsr305"
+
     testImplementation "junit:junit"
     testImplementation "org.springframework:spring-test"
 
