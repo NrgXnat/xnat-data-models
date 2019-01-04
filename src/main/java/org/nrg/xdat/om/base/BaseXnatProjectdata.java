@@ -878,7 +878,11 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         working.setProperty("arc:project/paths/prearchivePath", ArcSpecManager.GetInstance().getGlobalPrearchivePath() + getId() + "/");
         working.setProperty("arc:project/paths/cachePath", ArcSpecManager.GetInstance().getGlobalCachePath() + getId() + "/");
         working.setProperty("arc:project/paths/buildPath", ArcSpecManager.GetInstance().getGlobalBuildPath() + getId() + "/");
-        working.setPrearchiveCode(4);
+        try {
+            working.setPrearchiveCode(Integer.parseInt(XDAT.getSiteConfigurationProperty("defaultProjectAutoArchiveSetting")));
+        } catch (ConfigServiceException e) {
+            working.setPrearchiveCode(4);
+        }
 
         SaveItemHelper.authorizedSave(working, user, true, false, c);
         ArcSpecManager.Reset();
@@ -1348,8 +1352,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         Groups.reloadGroupsForUser(user);
 
         try {
-            final String resolved = StringUtils.defaultIfBlank(accessibility, "protected");
-            if (!resolved.equals("private")) {
+            final String resolved =  StringUtils.defaultIfBlank(accessibility, "protected");
+            if (!resolved.equals("private") && XDAT.getBoolSiteConfigurationProperty("securityAllowNonPrivateProjects", true)) {
                 if (!Permissions.initializeDefaultAccessibility(project.getId(), resolved, true, user, event)) {
                     logger.warn("Something went wrong initializing accessibility for project " + project.getId() + ". Check the logs to find more information.");
                 }

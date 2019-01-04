@@ -437,7 +437,9 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 
 
     		for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    			MoverMaker.moveResource(abstRes, current_label, this, newSessionDir, existingRootPath, user,ci);
+    			final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, current_label, this, newSessionDir, existingRootPath, user,ci);
+    			mover.setResource((XnatAbstractresource) abstRes);
+    			mover.call();
     		}
 
     		MoverMaker.writeDB(this, newProject, newLabel, user,ci);

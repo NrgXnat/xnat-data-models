@@ -810,6 +810,55 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         return scans;
     }
+    
+	private List<XnatQcmanualassessordata> sortedqc=null;
+	public List<XnatQcmanualassessordata> getSortedQC(){
+		if(sortedqc==null){
+			sortedqc=this.getMinimalLoadAssessors(XnatQcmanualassessordata.SCHEMA_ELEMENT_NAME);
+			
+			Collections.sort(sortedqc,new Comparator<XnatQcmanualassessordata>(){
+				@Override
+				public int compare(XnatQcmanualassessordata arg0,
+						XnatQcmanualassessordata arg1) {
+					if(arg1.getInsertDate()!=null){
+						return arg1.getInsertDate().compareTo(arg0.getInsertDate());
+					}else{
+						if(arg0.getInsertDate()!=null){
+							return -1;
+						}else{
+							return 0;
+						}
+					}
+				}});
+		}
+		return sortedqc;
+	}
+	
+	public XnatQcscandata getManualQCforScan(String id){
+		for(XnatQcmanualassessordata qc: getSortedQC()){
+			try {
+				return (XnatQcscandata)qc.getScanById(id);
+			} catch (Exception e) {
+				//ignore
+			}
+		}
+		
+		return null;
+	}
+
+	public List<XnatQcscandata> getAllManualQCforScan(String id){
+		List<XnatQcscandata> scans=Lists.newArrayList();
+		for(XnatQcmanualassessordata qc: getSortedQC()){
+			try {
+				scans.add((XnatQcscandata)qc.getScanById(id));
+			} catch (Exception e) {
+				//ignore
+			}
+		}
+		
+		return scans;
+	}
+	
 
 
     public int getMinimalLoadAssessorsCount(String elementName)
@@ -3172,5 +3221,51 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		}
 		
 		return workflows;
+	}
+	
+	/**
+	 * If the pipeline is registered for this experiment's primary project or shared projects, then the full pipeline path will be returned.
+	 * @param user
+	 * @param pipelineStep
+	 * @return
+	 */
+	public ArcPipelinedataI canRunPipeline(UserI user,String pipelineStep){
+		ArcPipelinedataI pipeline=null;
+		try {
+			//check if the user can modify data in this project
+			if(Permissions.canEdit(user, this.getItem().getXSIType()+"/project", this.getProject())){
+			ArcProject p=ArcSpecManager.GetInstance().getProjectArc(this.getProject());
+				if(p!=null){
+					//look for the matching pipeline in this project
+					ArcPipelinedataI pipe=p.getPipelineForDescendant(this.getItem().getXSIType(), pipelineStep);
+					if(pipe!=null){
+						pipeline=pipe;
+					}
+				}
+			}
+		} catch (Exception e) {
+		}
+		
+		if(pipeline==null){
+			for(XnatExperimentdataShareI share: this.getSharing_share()){
+				try {
+					//check if the user can modify data in this project
+					if(Permissions.canEdit(user, this.getItem().getXSIType()+"/project", this.getProject())){
+						ArcProject p=ArcSpecManager.GetInstance().getProjectArc(share.getProject());
+						if(p!=null){
+							//look for the matching pipeline in this project
+							ArcPipelinedataI pipe=p.getPipelineForDescendant(this.getItem().getXSIType(), pipelineStep);
+							if(pipe!=null){
+								pipeline=pipe;
+								break;
+							}
+						}
+					}
+				} catch (Exception e) {
+				}
+			}
+		}
+		
+		return pipeline;
 	}
 }
