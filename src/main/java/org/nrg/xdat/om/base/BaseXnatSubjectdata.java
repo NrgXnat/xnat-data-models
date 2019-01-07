@@ -1160,9 +1160,9 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 
 			final XnatProjectdata currentProject   = getProjectData();
 			final String          existingRootPath = currentProject.getRootArchivePath();
-			final String          resolved         = StringUtils.defaultIfBlank(newLabel, StringUtils.defaultIfBlank(getLabel(), getId()));
-			final File            newSessionDir    = new File(new File(newProject.getRootArchivePath(), newProject.getCurrentArc()), resolved);
 			final String          currentLabel     = StringUtils.defaultIfBlank(getLabel(), getId());
+			final String          resolved         = StringUtils.defaultIfBlank(newLabel, currentLabel);
+			final File            newSessionDir    = new File(new File(newProject.getRootArchivePath(), "subjects"), resolved);
 
 			for (final XnatAbstractresourceI resource : getResources_resource()) {
     			final MoverMaker.Mover mover = MoverMaker.moveResource(resource, currentLabel, this, newSessionDir, existingRootPath, user,ci);

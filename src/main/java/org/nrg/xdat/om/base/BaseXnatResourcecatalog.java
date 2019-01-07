@@ -19,7 +19,6 @@ import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.zip.GZIPInputStream;
 
-import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.bean.CatCatalogBean;
 import org.nrg.xdat.bean.CatEntryBean;
 import org.nrg.xdat.bean.base.BaseElement;
@@ -33,7 +32,6 @@ import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
-import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.utils.CatalogUtils;
 
 /**
@@ -80,8 +78,7 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 
             if (cat!=null){
                 for(CatEntryI entry: cat.getEntries_entry()){
-                    String entryPath = StringUtils.replace(FileUtils.AppendRootPath(parentPath, entry.getUri()), "\\", "/");
-                    File temp=getFileOnLocalFileSystem(entryPath);
+                    File temp = CatalogUtils.getFile(entry, parentPath);
                     if(temp!=null)
                     	files.add(temp);
                 }
@@ -139,7 +136,7 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
     public static void backupEntry(String parentPath,CatCatalogBean cat,UserI user, EventMetaI c, String timestamp) throws FileNotFoundException, IOException{
     	if (cat!=null){
             for(CatEntryI entry: cat.getEntries_entry()){
-				final File f = new File(parentPath,entry.getUri());
+				final File f = CatalogUtils.getFile(entry, parentPath);
             	final File newFile=FileUtils.CopyToHistory(f,timestamp);
 				entry.setUri(newFile.getAbsolutePath());
 				((CatEntryBean)entry).setModifiedtime(EventUtils.getEventDate(c, false));
@@ -305,50 +302,49 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
     	SaveItemHelper.authorizedSave(this,user, true, false,ci);
     }
     
-    public void moveCatalogEntries(CatCatalogI cat,String existingRootPath,String newRootPath) throws IOException{
-    	for(CatEntryI entry: cat.getEntries_entry()){
-    		File existingLocation=null;
-    		String relativePath=null;
-    		
-    		String uri= entry.getUri();
-    		if(FileUtils.IsAbsolutePath(entry.getUri())){
-    			existingLocation=new File(entry.getUri());
-    			if(entry.getUri().startsWith(existingRootPath)){
-    	    		relativePath=uri.substring(existingRootPath.length());
-    			}else{
-    				if(FileUtils.IsAbsolutePath(entry.getUri())){
-    	    			if(entry.getUri().indexOf("/")>0){
-    	    				relativePath=uri.substring(entry.getUri().indexOf("/")+1);
-    	    			}else if(uri.indexOf("\\")>0){
-    	    				relativePath=uri.substring(entry.getUri().indexOf("\\")+1);
-    	    			}else{
-    	    				relativePath=uri;
-    	    			} 
-    	    		}else{
-    	    			relativePath=uri;
-    	    		}
-    			}
-    			((CatEntryBean)entry).setUri(relativePath);
-    		}else{
-    			existingLocation=new File(existingRootPath,uri);
-    			relativePath=uri;
+    public void moveCatalogEntries(CatCatalogI cat, String existingRootPath, String newRootPath) throws IOException {
+    	for (CatEntryI entry : cat.getEntries_entry()) {
+			String uri = entry.getUri().replaceFirst("^file://","");
+			String relativePath = uri;
+    		File existingLocation = CatalogUtils.getFile(entry, existingRootPath);
+    		if (existingLocation == null || !existingLocation.exists()) {
+    			logger.error("Unable to retrieve file corresponding to catalog entry URI=" + uri +
+						" in catalog " + newRootPath + "/" + cat.getId());
+    			continue;
+			}
+
+    		// Handle URLs or absolute paths
+    		if (FileUtils.IsAbsolutePath(relativePath)) {
+    			if (FileUtils.IsUrl(uri, true)) {
+    				relativePath = entry.getId();
+				} else {
+					if (uri.startsWith(existingRootPath)) {
+						relativePath = uri.substring(existingRootPath.length());
+					} else {
+						// "Fudge" a relative path
+						if (uri.indexOf("/") > 0) {
+							relativePath = uri.substring(uri.indexOf("/") + 1);
+						} else if (uri.indexOf("\\") > 0) {
+							relativePath = uri.substring(uri.indexOf("\\") + 1);
+						}
+					}
+					entry.setUri(relativePath);
+					entry.setId(relativePath);
+				}
     		}
-    		
-    		
-    		
-    		File newFile = new File(newRootPath,relativePath);
-        	File parentDir=newFile.getParentFile();
-        	if(!parentDir.exists())
-        	{
+
+    		// Move the file locally
+    		File newFile = new File(newRootPath, relativePath);
+        	File parentDir = newFile.getParentFile();
+        	if (!parentDir.exists()) {
         		parentDir.mkdirs();
         	}
-        	
-        	if(!existingLocation.exists())
-        		existingLocation=getFileOnLocalFileSystem(existingLocation.getAbsolutePath());
-        	
-        	if(existingLocation!=null && existingLocation.exists()){
-            	FileUtils.MoveFile(existingLocation, newFile, true, true);
-        	}
+          	FileUtils.MoveFile(existingLocation, newFile, true, true);
+
+    		// Move the file on any remote filesystems, unless it is a full URL
+			if (!FileUtils.IsUrl(entry.getUri(), true)) {
+				CatalogUtils.moveRemoteFile(existingLocation.getAbsolutePath(), newFile);
+			}
     	}
     	
     	for(CatCatalogI subset: cat.getSets_entryset()){

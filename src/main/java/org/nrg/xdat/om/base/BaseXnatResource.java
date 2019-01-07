@@ -22,9 +22,9 @@ import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
-import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.srb.XNATDirectory;
 import org.nrg.xnat.srb.XNATSrbSearch;
+import org.nrg.xnat.utils.CatalogUtils;
 
 import edu.sdsc.grid.io.GeneralFile;
 import edu.sdsc.grid.io.srb.SRBFile;
@@ -218,20 +218,7 @@ public class BaseXnatResource extends AutoXnatResource {
     }
 
     protected File getFileOnLocalFileSystem(String fullPath) {
-        File f = new File(fullPath);
-        if (!f.exists()){
-            if (!fullPath.endsWith(".gz")){
-            	f= new File(fullPath + ".gz");
-            	if (!f.exists()){
-            		logger.debug("Unable to find file:" + fullPath);
-            		return null;
-            	}
-            }else{
-                return null;
-            }
-        }
-        
-        return f;
+        return CatalogUtils.getFileOnLocalFileSystem(fullPath);
     }
 
     protected ArrayList<File> getAssociatedFilesOnLocalFileSystem(String fullPath) {
