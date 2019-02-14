@@ -166,8 +166,10 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
         for(File f: files){
             try {
 				FileUtils.MoveToCache(f);
+				CatalogUtils.deleteRemoteFile(f, null);
 				if(FileUtils.CountFiles(f.getParentFile(),true)==0){
 					FileUtils.DeleteFile(f.getParentFile());
+					CatalogUtils.deleteRemoteFile(f.getParentFile(), null);
 				}
 		    } catch (IOException e) {
 		    	e.printStackTrace();
