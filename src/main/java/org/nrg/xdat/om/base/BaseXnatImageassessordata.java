@@ -9,7 +9,9 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ecs.xhtml.label;
 import org.nrg.xdat.XDAT;
+import org.nrg.xdat.base.BaseElement;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.om.*;
 import org.nrg.xdat.om.base.auto.AutoXnatImageassessordata;
@@ -30,6 +32,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * @author XDAT
@@ -204,26 +207,24 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
 		OmUtils.validateXnatAbstractResources(expectedPath, getOut_file());
 	}
 
-	public String getResourceCatalogRootPathByLabel( String label) {
-		String rtn = super.getResourceCatalogRootPathByLabel(label);
-        if (rtn == null) {
-        	//Check if catalog is at the out file level
-        	Iterator misc = this.getOut_file().iterator();
-            while(misc.hasNext())          {
-                Object file = misc.next();
-           	    if (file instanceof XnatResourcecatalog) {
-           	    	String tag = ((XnatResourcecatalog)file).getLabel();
-           	    	if (tag != null && tag.equals(label)) {
-           	    		rtn =((XnatResourcecatalog)file).getUri();
-           	    		int index = rtn.lastIndexOf("/");
-           	    		if (index != -1)
-           	    			rtn = rtn.substring(0, index);
-           	    		break;
-           	    	}
-        	    }
-            }
-        }
-        return rtn;
+	/**
+	 * A special version of this for image assessors to return out file resources if no
+     * resources are found on the base resources property.
+     *
+	 * @return Returns a list of {@link XnatAbstractresourceI abstract resource references}.
+	 */
+	public <A extends XnatAbstractresourceI> List<A> getResources_resource() {
+		try{
+			final List<XnatAbstractresourceI> baseResources = super.getResources_resource();
+			if (baseResources != null && !baseResources.isEmpty()){
+				return (List<A>) baseResources;
+			}
+			return getOut_file();
+		} catch (Exception e1) {return (List<A>) new ArrayList<org.nrg.xdat.om.XnatAbstractresource>();}
 	}
-
+    
+	public String getResourceCatalogRootPathByLabel(final String label) {
+		final String rootPath = super.getResourceCatalogRootPathByLabel(label);
+		return StringUtils.isNotBlank(rootPath) ? rootPath : getUriForMatchingCatalog(label, getOut_file());
+	}
 }
