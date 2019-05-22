@@ -157,7 +157,11 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                 final Object[] row      = table.nextRow();
                 final Long     count    = (Long) row[0];
                 final String   elementN = (String) row[1];
-                exptCountsByType.put(elementN, count);
+                if (elementN == null) {
+                    logger.error("Found " + count + " experiment(s) that are not associated with a valid data type. Please check for relevant messages in other log files.");
+                } else {
+                    exptCountsByType.put(elementN, count);
+                }
             }
         } catch (SQLException | DBPoolException e) {
             logger.error("An error occurred accessing the database or connection while trying to get an experiment count by data type for the project " + getId(), e);
