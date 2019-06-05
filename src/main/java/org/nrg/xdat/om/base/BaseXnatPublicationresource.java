@@ -11,6 +11,7 @@ package org.nrg.xdat.om.base;
 import edu.sdsc.grid.io.GeneralFile;
 import edu.sdsc.grid.io.srb.SRBFile;
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.om.base.auto.AutoXnatPublicationresource;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.event.EventMetaI;
@@ -26,7 +27,9 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Map;
 
 /**
  * @author XDAT
@@ -86,6 +89,17 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
             files = getAssociatedFilesOnLocalFileSystem(fullPath);
         }
         return files;
+    }
+
+    @Override
+    public Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath) {
+        if (files == null) {
+            getCorrespondingFiles(rootPath);
+        }
+        // This is not a catalogued resource, so cat entries are all null
+        Map<File, CatEntryI> filesMap = new HashMap<>();
+        filesMap.keySet().addAll(files);
+        return filesMap;
     }
 
     /**

@@ -9,6 +9,7 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.model.XnatDicomseriesImageI;
 import org.nrg.xdat.om.XnatDicomseriesImage;
 import org.nrg.xdat.om.base.auto.AutoXnatDicomseries;
@@ -21,7 +22,9 @@ import org.nrg.xft.utils.SaveItemHelper;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Map;
 
 /**
  * @author XDAT
@@ -70,6 +73,17 @@ public class BaseXnatDicomseries extends AutoXnatDicomseries {
             }
         }
         return files;
+    }
+
+    @Override
+    public Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath) {
+        if (files == null) {
+            getCorrespondingFiles(rootPath);
+        }
+        // This is not a catalogued resource, so cat entries are all null
+        Map<File, CatEntryI> filesMap = new HashMap<>();
+        filesMap.keySet().addAll(files);
+        return filesMap;
     }
 
     /**

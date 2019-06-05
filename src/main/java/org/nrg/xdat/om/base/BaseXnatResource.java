@@ -13,9 +13,12 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.om.base.auto.AutoXnatResource;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.event.EventMetaI;
@@ -78,6 +81,17 @@ public class BaseXnatResource extends AutoXnatResource {
             files = getAssociatedFilesOnLocalFileSystem(fullPath);
         }
         return files;
+    }
+
+    @Override
+    public Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath) {
+        if (files == null) {
+            getCorrespondingFiles(rootPath);
+        }
+        // This is not a catalogued resource, so cat entries are all null
+        Map<File, CatEntryI> filesMap = new HashMap<>();
+        filesMap.keySet().addAll(files);
+        return filesMap;
     }
 
     public ArrayList<File> getCorrespondingFiles()
