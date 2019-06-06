@@ -492,9 +492,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         try {
             logger.info("Group init() BEGIN: " + startTime + "ms");
             final List<ElementSecurity> securedElements = getSecuredElements();
-            return Arrays.asList(Groups.createOrUpdateProjectOwnerGroup(getId(), securedElements, getUser()),
-                                 Groups.createOrUpdateProjectMemberGroup(getId(), securedElements, getUser()),
-                                 Groups.createOrUpdateProjectCollaboratorGroup(getId(), securedElements, getUser()));
+            return Groups.createOrUpdateProjectGroups(getId(), getUser());
         } finally {
             final long endTime = Calendar.getInstance().getTimeInMillis();
             logger.info("Group init() COMPLETE: " + endTime + "ms, " + (endTime - startTime) + " ms elapsed.");
@@ -1220,6 +1218,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return AutoXnatProjectdata.getAllXnatProjectdatas(user, preLoad);
     }
 
+    @Nullable
     public static ArrayList<XnatProjectdata> getXnatProjectdatasByField(final String xmlPath, final Object value, final UserI user, final boolean preLoad) {
         if (value == null || StringUtils.isBlank(value.toString())) {
             return null;
@@ -1610,7 +1609,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         // check project config
         final Configuration config = configService.getConfig("project", "scanTypeMapping", Scope.Project, getId());
         if (config != null && config.getStatus().equals("enabled")) {
-            return Boolean.valueOf(config.getContents());
+            return Boolean.parseBoolean(config.getContents());
         }
 
         // if nothing there, check site config
