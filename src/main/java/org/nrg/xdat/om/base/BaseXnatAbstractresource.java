@@ -8,6 +8,7 @@
  */
 package org.nrg.xdat.om.base;
 
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.model.XnatAbstractresourceTagI;
 import org.nrg.xdat.om.base.auto.AutoXnatAbstractresource;
 import org.nrg.xft.ItemI;
@@ -20,6 +21,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Hashtable;
+import java.util.Map;
 
 /**
  * @author XDAT
@@ -54,6 +56,12 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
      * @return The corresponding files.
      */
     public abstract ArrayList<File> getCorrespondingFiles(String rootPath);
+
+    /**
+     * Returns Map of java.io.File objects to Catalog Entries within rootPath
+     * @return The map
+     */
+    public abstract Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath);
 
 
     /**
@@ -162,14 +170,16 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
     }
 
     public void deleteFromFileSystem(String rootPath){
-        ArrayList<File> files = this.getCorrespondingFiles(rootPath);
-        for(File f: files){
+        Map<File, CatEntryI> files = this.getCorrespondingFilesWithCatEntries(rootPath);
+        for(File f : files.keySet()){
             try {
 				FileUtils.MoveToCache(f);
-				CatalogUtils.deleteRemoteFile(f, null);
-				if(FileUtils.CountFiles(f.getParentFile(),true)==0){
+				CatEntryI entry = files.get(f);
+				if (entry != null) {
+                    CatalogUtils.deleteFile(f, entry.getUri());
+                }
+				if (FileUtils.CountFiles(f.getParentFile(),true) == 0) {
 					FileUtils.DeleteFile(f.getParentFile());
-					CatalogUtils.deleteRemoteFile(f.getParentFile(), null);
 				}
 		    } catch (IOException e) {
 		    	e.printStackTrace();

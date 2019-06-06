@@ -14,9 +14,7 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.Hashtable;
-import java.util.Iterator;
+import java.util.*;
 import java.util.zip.GZIPInputStream;
 
 import org.nrg.xdat.bean.CatCatalogBean;
@@ -51,6 +49,8 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 		super(user);
 	}
 
+	private Map<File, CatEntryI> filesMap = null;
+
 	/*
 	 * @deprecated Use BaseXnatResourcecatalog(UserI user)
 	 **/
@@ -70,23 +70,30 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
     {
         if (files==null)
         {
-        	files = new ArrayList<File>();
-        	
-        	final File catFile = this.getCatalogFile(rootPath);
-			final String parentPath=catFile.getParent();
-			final CatCatalogBean cat=CatalogUtils.getCatalog(rootPath, this);
-
-            if (cat!=null){
-                for(CatEntryI entry: cat.getEntries_entry()){
-                    File temp = CatalogUtils.getFile(entry, parentPath);
-                    if(temp!=null)
-                    	files.add(temp);
-                }
-            }
-
+			getCorrespondingFilesWithCatEntries(rootPath);
+        	files = new ArrayList<>(filesMap.keySet());
         }
         return files;
     }
+
+    @Override
+	public Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath) {
+    	if (filesMap == null) {
+			filesMap = new HashMap<>();
+			final File catFile = this.getCatalogFile(rootPath);
+			final String parentPath = catFile.getParent();
+			final CatCatalogBean cat = CatalogUtils.getCatalog(rootPath, this);
+			if (cat != null) {
+				for (CatEntryI entry : cat.getEntries_entry()) {
+					File temp = CatalogUtils.getFile(entry, parentPath);
+					if (temp != null) {
+						filesMap.put(temp, entry);
+					}
+				}
+			}
+		}
+    	return filesMap;
+	}
 
     public void clearFiles() {
         files = null;
@@ -340,11 +347,6 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
         		parentDir.mkdirs();
         	}
           	FileUtils.MoveFile(existingLocation, newFile, true, true);
-
-    		// Move the file on any remote filesystems, unless it is a full URL
-			if (!FileUtils.IsUrl(entry.getUri(), true)) {
-				CatalogUtils.moveRemoteFile(existingLocation.getAbsolutePath(), newFile);
-			}
     	}
     	
     	for(CatCatalogI subset: cat.getSets_entryset()){
