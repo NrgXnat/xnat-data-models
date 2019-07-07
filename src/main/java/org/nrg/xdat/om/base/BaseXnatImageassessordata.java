@@ -30,6 +30,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * @author XDAT
@@ -224,6 +225,22 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
             }
         }
         return rtn;
+	}
+
+	/**
+	 * A special version of this for image assessors to return out file resources if no
+	 * resources are found on the base resources property.
+	 *
+	 * @return Returns a list of {@link XnatAbstractresourceI abstract resource references}.
+	 */
+	public <A extends XnatAbstractresourceI> List<A> getResources_resource() {
+		try{
+			final List<XnatAbstractresourceI> baseResources = super.getResources_resource();
+			if (baseResources != null && !baseResources.isEmpty()){
+				return (List<A>) baseResources;
+			}
+			return getOut_file();
+		} catch (Exception e1) {return (List<A>) new ArrayList<org.nrg.xdat.om.XnatAbstractresource>();}
 	}
 
 }
