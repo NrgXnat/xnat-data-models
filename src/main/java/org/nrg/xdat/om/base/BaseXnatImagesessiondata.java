@@ -3004,20 +3004,41 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 					return "User cannot delete experiments for project " + proj.getId();
 				}
 
+                //unshare children before unsharing parent
+                for (XnatImagescandataI scani : expt.getScans_scan()) {
+                    XnatImagescandata scan = (XnatImagescandata) scani;
+                    if (scan.getProject().equals(proj.getId())) {
+                        continue;
+                    }
+                    int index = 0;
+                    int match = -1;
+                    for (XnatImagescandataShareI pp : scan.getSharing_share()){
+                        if (pp.getProject().equals(proj.getId())){
+                            SaveItemHelper.authorizedRemoveChild(scan.getItem(),
+                                    "xnat:imageScanData/sharing/share", ((XnatImagescandataShare) pp).getItem(),
+                                    user, c);
+                            match = index;
+                            break;
+                        }
+                        index++;
+                    }
+                    if (match != -1) {
+                        scan.removeSharing_share(match);
+                    }
+                }
 
-				//unshare children before unsharing parent
-					final  List<XnatImageassessordata> expts = (expt).getAssessors_assessor();
-			        for (XnatImageassessordataI exptI : expts){
-			        	final XnatImageassessordata assess = (XnatImageassessordata)exptI;
-			        	if(assess.getProject().equals(proj.getId())){
-			        		return "This operation would delete an experiment (rather than un-share).  Please move experiment ("+expt.getId()+") to another project or manually delete.";
-			        		
-			        	}
-			            msg= assess.delete(proj,user,false,c);
-			            if(msg!=null){
-			            	return msg;
-			            }
-			        }
+                final  List<XnatImageassessordata> expts = (expt).getAssessors_assessor();
+                for (XnatImageassessordataI exptI : expts){
+                    final XnatImageassessordata assess = (XnatImageassessordata)exptI;
+                    if(assess.getProject().equals(proj.getId())){
+                        return "This operation would delete an experiment (rather than un-share).  Please move experiment ("+expt.getId()+") to another project or manually delete.";
+
+                    }
+                    msg= assess.delete(proj,user,false,c);
+                    if(msg!=null){
+                        return msg;
+                    }
+                }
 				
 				int index = 0;
 				int match = -1;

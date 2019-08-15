@@ -17,31 +17,31 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.framework.exceptions.NotFoundException;
 import org.nrg.xdat.model.CatCatalogI;
 import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.model.XnatQcscandataI;
 import org.nrg.xdat.model.XnatResourcecatalogI;
-import org.nrg.xdat.om.XnatAbstractresource;
-import org.nrg.xdat.om.XnatDicomseries;
-import org.nrg.xdat.om.XnatImagescandata;
-import org.nrg.xdat.om.XnatImagesessiondata;
-import org.nrg.xdat.om.XnatResource;
-import org.nrg.xdat.om.XnatResourcecatalog;
-import org.nrg.xdat.om.XnatResourceseries;
+import org.nrg.xdat.om.*;
 import org.nrg.xdat.om.base.BaseXnatExperimentdata.UnknownPrimaryProjectException;
 import org.nrg.xdat.om.base.auto.AutoXnatImagescandata;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.ItemI;
+import org.nrg.xft.event.EventDetails;
 import org.nrg.xft.event.EventMetaI;
+import org.nrg.xft.event.persist.PersistentWorkflowI;
+import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
+import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.helpers.scanType.ImageScanTypeMapping;
 import org.nrg.xnat.helpers.scanType.ScanTypeMappingI;
 import org.nrg.xnat.utils.CatalogUtils;
+import org.nrg.xnat.utils.WorkflowUtils;
 
 /**
  * @author XDAT
@@ -651,4 +651,25 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
         add("0 B in 0 files");
         add("No files were found associated with this scan. Contact a member or owner of this project to generate the file count data.");
     }};
+
+	public static void SaveSharedProject(XnatImagescandataShare pp, XnatImagescandata scan, UserI user,
+										 final EventDetails event) throws Exception {
+		String sessionId = scan.getImageSessionId();
+		XnatExperimentdata session = XnatExperimentdata.getXnatExperimentdatasById(sessionId, user,
+				false);
+		if (session == null) {
+			throw new NotFoundException("No experiment with ID " + sessionId);
+		}
+		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, session.getItem(), event);
+		EventMetaI c = wrk.buildEvent();
+		PersistentWorkflowUtils.save(wrk, c);
+		try {
+			SaveItemHelper.authorizedSave(pp, user,false,false, c);
+			PersistentWorkflowUtils.complete(wrk, c);
+		} catch (Exception e) {
+			logger.error("",e);
+			PersistentWorkflowUtils.fail(wrk, c);
+			throw e;
+		}
+	}
 }
