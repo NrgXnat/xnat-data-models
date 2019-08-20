@@ -9,6 +9,34 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:mrScanData" full-description="MRScan" brief-description="MRScan">
+	<Arc name="ASSESSOR">
+		<CommonField id="EXPT_ID" local-field="IMAGE_SCANDATA_ID"/>
+		<CommonField id="ASSESSED_EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<Arc name="PARTICIPANT_EXPERIMENT">
+		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
+		<CommonField id="DATE" local-field="MR_DATE"/>
+		<CommonField id="EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<DisplayField id="IMAGE_SCANDATA_ID" header="imagescandata_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData/xnat_imagescandata_id"/>
+		<Content type="sql">CAST(@Field1 AS VARCHAR)</Content>
+	</DisplayField>
+	<DisplayField id="SESSION_ID" header="image_session_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData/image_session_id"/>
+	</DisplayField>
+	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.subject_ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
+				<InsertValue id="Field1" field="SUBJECT_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="MR_DATE" header="MR Date" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.date"/>
+	</DisplayField>
 	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData/project"/>
 		<HTML-Link>
