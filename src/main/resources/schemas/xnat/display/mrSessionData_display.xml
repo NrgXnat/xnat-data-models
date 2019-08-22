@@ -236,21 +236,42 @@
 	</DisplayField>
 	<DisplayField id="SCAN_COUNT_TYPE" header="Scan Count By Type" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
 		<Content type="sql">TYPE_COUNT</Content>
-		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE type='@WHERE' GROUP BY image_session_id</SubQuery>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(type)=LOWER('@WHERE') GROUP BY image_session_id</SubQuery>
 		<MappingColumns>
 			<MappingColumn schemaField="xnat:mrSessionData.ID" queryField="image_session_id"/>
 		</MappingColumns>
 	</DisplayField>
 	<DisplayField id="SCAN_COUNT_DESC" header="Scan Count By Series Description" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
 		<Content type="sql">TYPE_COUNT</Content>
-		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE series_description='@WHERE' GROUP BY image_session_id</SubQuery>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_description)=LOWER('@WHERE') GROUP BY image_session_id</SubQuery>
 		<MappingColumns>
 			<MappingColumn schemaField="xnat:mrSessionData.ID" queryField="image_session_id"/>
 		</MappingColumns>
 	</DisplayField>
 	<DisplayField id="SCAN_COUNT_CLASS" header="Scan Count By Series Classification" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
 		<Content type="sql">TYPE_COUNT</Content>
-		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE series_class='@WHERE' GROUP BY image_session_id</SubQuery>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_class)=LOWER('@WHERE') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:mrSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_L_TYPE" header="Scan Count Like Type" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(type) LIKE LOWER('%@WHERE%') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:mrSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_L_DESC" header="Scan Count Like Series Description" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_description) LIKE LOWER('%@WHERE%') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:mrSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_L_CLASS" header="Scan Count Like Series Classification" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_class) LIKE LOWER('%@WHERE%') GROUP BY image_session_id</SubQuery>
 		<MappingColumns>
 			<MappingColumn schemaField="xnat:mrSessionData.ID" queryField="image_session_id"/>
 		</MappingColumns>
