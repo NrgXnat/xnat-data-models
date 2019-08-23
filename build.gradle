@@ -162,7 +162,7 @@ dependencies {
     implementation("org.nrg.xnat:web:1.7.5.RAD-circ-dep-step2") {
         transitive = false
     }
-    implementation("org.nrg.xdat:core:1.7.5.RAD1") {
+    implementation("org.nrg.xdat:core:1.7.5.4.RAD1") {
         transitive = false
     }
     implementation("org.nrg:notify") {
