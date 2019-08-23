@@ -76,7 +76,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version "1.7.5.RAD5"
+version "1.7.5.4.RAD1"
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
