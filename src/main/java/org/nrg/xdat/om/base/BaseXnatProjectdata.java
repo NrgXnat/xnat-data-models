@@ -14,6 +14,7 @@ import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.automation.entities.ScriptTrigger;
@@ -89,6 +90,7 @@ import static org.nrg.xft.event.XftItemLifecyclePhase.*;
  * @author XDAT
  */
 @SuppressWarnings({"unchecked", "rawtypes", "WeakerAccess", "unused", "RedundantThrows", "deprecation", "DuplicateThrows"})
+@Slf4j
 public class BaseXnatProjectdata extends AutoXnatProjectdata implements ArchivableItem {
     public static final String OWNER_GROUP        = Groups.OWNER_GROUP;
     public static final String MEMBER_GROUP       = Groups.MEMBER_GROUP;
@@ -191,19 +193,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public String createID(String base, int digits) throws Exception {
-        String identifier = "";
-
-        if (base != null) {
-            identifier = base;
-            identifier = StringUtils.replace(identifier, " ", "");
-            identifier = StringUtils.replace(identifier, "-", "_");
-            identifier = StringUtils.replace(identifier, "\"", "");
-            identifier = StringUtils.replace(identifier, "'", "");
-
-            identifier = incrementID(identifier, digits);
-        }
-
-        return identifier;
+        return StringUtils.isNotBlank(base) ? incrementID(StringUtils.replace(StringUtils.replace(StringUtils.replace(StringUtils.replace(base, " ", ""), "-", "_"), "\"", ""), "'", ""), digits) : "";
     }
 
     public String createID(String base) throws Exception {
@@ -293,14 +283,13 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return getOwners();
     }
 
-
     public ArrayList<String> getOwners() throws Exception {
         final XFTTable table2 = XFTTable.Execute("SELECT DISTINCT email FROM xdat_element_access ea LEFT JOIN xdat_field_mapping_set fms ON ea.xdat_element_access_id=fms.permissions_allow_set_xdat_elem_xdat_element_access_id LEFT JOIN xdat_field_mapping fm ON fms.xdat_field_mapping_set_id=fm.xdat_field_mapping_set_xdat_field_mapping_set_id LEFT JOIN xdat_userGroup ug ON ea.xdat_usergroup_xdat_usergroup_id=ug.xdat_usergroup_id LEFT JOIN xdat_user_groupid map ON ug.id=map.groupid LEFT JOIN xdat_user u ON map.groups_groupid_xdat_user_xdat_user_id=u.xdat_user_id  WHERE read_element=1 AND delete_element=1 AND login !='guest' AND element_name='xnat:subjectData' AND field_value='" + getId() + "' ORDER BY email;", getDBName(), null);
         return table2.convertColumnToArrayList("email");
     }
 
     public String getSubjectSummary() {
-        return String.valueOf(getSubjectCount()) + " Subjects ";
+        return getSubjectCount() + " Subjects ";
     }
 
     public String getRootArchivePath() {
@@ -532,37 +521,25 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         final ArrayList<XdatStoredSearch> searches = XdatStoredSearch.GetSearches("xdat:stored_search/tag", getId(), true);
         final Map<String, Long> counts = getExperimentCountByXSIType();
 
-        final XdatStoredSearch subjectSearch = getStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME, searches);
-        if (subjectSearch == null) {
-            final XnatAbstractprotocol protocol = getProtocolByDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME);
-            final XdatStoredSearch     xss      = protocol != null ? protocol.getDefaultSearch((XnatProjectdata) this) : getDefaultSearch(XnatSubjectdata.SCHEMA_ELEMENT_NAME);
-            xss.setId("@xnat:subjectData");
-            searches.add(xss);
+        if (needsStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME, searches)) {
+            searches.add(getStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME));
         }
 
         for (final String key : counts.keySet()) {
-            final XdatStoredSearch search = getStoredSearchForDataType(key, searches);
-            if (search == null) {
-                final XnatAbstractprotocol protocol = getProtocolByDataType(key);
-                try {
-                    if (ElementSecurity.IsBrowseableElement(key)) {
-                        final XdatStoredSearch xss = protocol != null ? protocol.getDefaultSearch((XnatProjectdata) this) : getDefaultSearch(key);
-                        xss.setId("@" + key);
-                        searches.add(xss);
-                    } else {
-                        logger.error("Erroneous data (rows=" + counts.get(key) + ") of type '" + key + "' in project '" + getId() + "'.");
-                    }
-                } catch (Exception e) {
-                    logger.error("Error while accessing data (rows=" + counts.get(key) + ") of type '" + key + "' in project '" + getId() + "'.", e);
+            if (needsStoredSearchForDataType(key, searches)) {
+                final XdatStoredSearch search = getStoredSearchForDataType(key);
+                if (search != null) {
+                    searches.add(search);
+                } else {
+                    log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
                 }
             }
         }
         try {
             dynamicSearchAdd(getUser(), searches, this);
         } catch (Exception e) {
-            logger.error("An error occurred trying to retrieve the stored search bundles for project " + getId(), e);
+            log.error("An error occurred trying to retrieve the stored search bundles for project {}", getId(), e);
         }
-
         return searches;
     }
 
@@ -747,7 +724,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return new ProjectIDComparator();
     }
 
-    public class ProjectIDComparator implements Comparator {
+    public static class ProjectIDComparator implements Comparator {
         public ProjectIDComparator() {
         }
 
@@ -1638,16 +1615,31 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
-    private XdatStoredSearch getStoredSearchForDataType(final String xsiType, final Collection<XdatStoredSearch> searches) {
+    private boolean needsStoredSearchForDataType(final String xsiType, final Collection<XdatStoredSearch> searches) {
         final String displayName = DisplayManager.GetInstance().getPluralDisplayNameForElement(xsiType);
-        return Iterables.tryFind(searches, new Predicate<XdatStoredSearch>() {
+        return !Iterables.any(searches, new Predicate<XdatStoredSearch>() {
             @Override
             public boolean apply(@Nullable final XdatStoredSearch search) {
                 return search != null &&
-                       StringUtils.equalsIgnoreCase(search.getRootElementName(), XnatSubjectdata.SCHEMA_ELEMENT_NAME) &&
+                       StringUtils.equalsIgnoreCase(search.getRootElementName(), xsiType) &&
                        StringUtils.equalsIgnoreCase(search.getBriefDescription(), displayName);
             }
-        }).orNull();
+        });
+    }
+
+    @Nullable
+    private XdatStoredSearch getStoredSearchForDataType(final String xsiType) {
+        final XnatAbstractprotocol protocol = getProtocolByDataType(xsiType);
+        try {
+            if (ElementSecurity.IsBrowseableElement(xsiType)) {
+                final XdatStoredSearch xss = protocol != null ? protocol.getDefaultSearch((XnatProjectdata) this) : getDefaultSearch(xsiType);
+                xss.setId("@" + xsiType);
+                return xss;
+            }
+        } catch (Exception e) {
+            log.error("Error while trying to create stored search for data type '{}' in project '{}'.", xsiType, getId(), e);
+        }
+        return null;
     }
 
     private static UserItemCache<XnatProjectdata> getUserProjectCache() {
@@ -1664,6 +1656,12 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     private static final String INVALID_CHAR_REGEX = "[" + Pattern.quote("`~!@#$%^&*()+=|\\{[}]:;\"'<>?,./") + "]";
     private static final Object _cacheMutex        = new Object();
+    public static final Function<XdatStoredSearch, String> STORED_SEARCH_TO_STRING_FUNCTION = new Function<XdatStoredSearch, String>() {
+        @Override
+        public String apply(final XdatStoredSearch search) {
+            return search.getId() + ": " + search.getTag();
+        }
+    };
 
     private static UserItemCache<XnatProjectdata> _cache = null;
 
