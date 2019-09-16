@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.5.4"
+        vXnat = "1.7.6-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -76,7 +76,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version "1.7.5.4.RAD1"
+version "1.7.6.RAD-SNAPSHOT"
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
@@ -147,6 +147,7 @@ configurations {
         exclude group: 'stax', module: 'stax-api'
         exclude group: 'xerces'
         exclude group: 'xml-apis', module: 'xml-apis'
+        exclude group: 'xerces'
         exclude module: 'commons-beanutils-core'
         exclude module: 'log4j-slf4j-impl'
         exclude module: 'pipelineCNDAXNAT'
@@ -162,7 +163,7 @@ dependencies {
     implementation("org.nrg.xnat:web:1.7.5.RAD-circ-dep-step2") {
         transitive = false
     }
-    implementation("org.nrg.xdat:core:1.7.5.4.RAD1") {
+    implementation("org.nrg.xdat:core:1.7.6.RAD-SNAPSHOT") {
         transitive = false
     }
     implementation("org.nrg:notify") {
@@ -217,6 +218,8 @@ dependencies {
         transitive = false
     }
 
+    compileOnly "com.google.code.findbugs:jsr305"
+
     testImplementation "junit:junit"
     testImplementation "org.springframework:spring-test"
 
@@ -250,7 +253,7 @@ if (javaVersion.java8Compatible || javaVersion.java9Compatible || javaVersion.ja
                 options.compilerArgs << "-XDignore.symbol.file"
                 options.bootstrapClasspath = files(rt17jar as String)
             }
-         }
+        }
     } else {
         logger.warn "No value was set for the rt.17.jar build property, but you are using a Java 8- or 9-compatible JDK. You should consider setting rt.17.jar to indicate a jar file containing the Java 1.7 run-time library:\n"
         logger.warn "\n"
