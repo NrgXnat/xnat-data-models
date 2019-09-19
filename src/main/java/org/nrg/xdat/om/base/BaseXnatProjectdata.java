@@ -506,10 +506,10 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
-    public static void quickSave(XnatProjectdata project, UserI user, boolean allowDataDeletion, boolean overrideSecurity, EventMetaI ci) throws Exception {
-        project.initNewProject(user, allowDataDeletion, true, ci);
+    public static void quickSave(final XnatProjectdata project, final UserI user, final boolean allowDataDeletion, final boolean overrideSecurity, final EventMetaI eventMeta) throws Exception {
+        project.initNewProject(user, allowDataDeletion, true, eventMeta);
 
-        SaveItemHelper.authorizedSave(project, user, overrideSecurity, false, ci);
+        SaveItemHelper.authorizedSave(project, user, overrideSecurity, false, eventMeta);
         XFTItem item = project.getItem().getCurrentDBVersion(false);
 
         XnatProjectdata postSave = new XnatProjectdata(item);
@@ -519,7 +519,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         Groups.reloadGroupForUser(user, postSave.getId() + "_" + OWNER_GROUP);
 
-        postSave.initArcProject(null, user, ci);
+        // Use impl method, which skips permissions check: the user is creating the project, we KNOW the user can edit/delete the project.
+        postSave.initArcProjectImpl(user, eventMeta);
 
         Users.clearCache(user);
         MaterializedView.deleteByUser(user);
@@ -856,34 +857,15 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
     }
 
-    public void initArcProject(final ArcProject arcP, final UserI user, final EventMetaI c) throws Exception {
+    public void initArcProject(final UserI user, final EventMetaI c) throws Exception {
+        initArcProject(null, user, c);
+    }
+
+    public void initArcProject(final @Nullable ArcProject arcProject, final UserI user, final EventMetaI c) throws Exception {
         if (!Permissions.canDelete(user, this)) {
             throw new InvalidPermissionException("User cannot modify project " + getId());
         }
-
-        final ArcProject working;
-        if (arcP == null) {
-            final XFTItem item = XFTItem.NewItem("arc:project", user);
-            working = new ArcProject(item);
-            working.setCurrentArc("arc001");
-        } else {
-            working = arcP;
-        }
-        working.setProperty("projects_project_arc_archivespe_arc_archivespecification_id", ArcSpecManager.GetInstance().getArcArchivespecificationId());
-        working.setId(getId());
-
-        working.setProperty("arc:project/paths/archivePath", ArcSpecManager.GetInstance().getGlobalArchivePath() + getId() + "/");
-        working.setProperty("arc:project/paths/prearchivePath", ArcSpecManager.GetInstance().getGlobalPrearchivePath() + getId() + "/");
-        working.setProperty("arc:project/paths/cachePath", ArcSpecManager.GetInstance().getGlobalCachePath() + getId() + "/");
-        working.setProperty("arc:project/paths/buildPath", ArcSpecManager.GetInstance().getGlobalBuildPath() + getId() + "/");
-        try {
-            working.setPrearchiveCode(Integer.parseInt(XDAT.getSiteConfigurationProperty("defaultProjectAutoArchiveSetting")));
-        } catch (ConfigServiceException e) {
-            working.setPrearchiveCode(4);
-        }
-
-        SaveItemHelper.authorizedSave(working, user, true, false, c);
-        ArcSpecManager.Reset();
+        initArcProjectImpl(arcProject, user, c);
     }
 
     public XdatStoredSearch getDefaultSearch(final String dataType, final String id) {
@@ -1364,7 +1346,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         try {
-            postSave.initArcProject(null, user, event);
+            // Use impl method, which skips permissions check: the user is creating the project, we KNOW the user can edit/delete the project.
+            postSave.initArcProjectImpl(user, event);
         } catch (Exception e) {
             final String message = "An error occurred trying to initialize the arc project for the project " + project.getId();
             logger.error(message, e);
@@ -1663,6 +1646,33 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             log.error("Error while trying to create stored search for data type '{}' in project '{}'.", xsiType, getId(), e);
         }
         return null;
+    }
+
+    protected void initArcProjectImpl(final UserI user, final EventMetaI eventMeta) throws Exception {
+        initArcProjectImpl(null, user, eventMeta);
+    }
+
+    protected void initArcProjectImpl(final @Nullable ArcProject arcProject, final UserI user, final EventMetaI eventMeta) throws Exception {
+        final ArcProject working = getDefaultArcProject(user, arcProject);
+        working.setProperty("projects_project_arc_archivespe_arc_archivespecification_id", ArcSpecManager.GetInstance().getArcArchivespecificationId());
+        working.setId(getId());
+        working.setProperty("arc:project/paths/archivePath", ArcSpecManager.GetInstance().getGlobalArchivePath() + getId() + "/");
+        working.setProperty("arc:project/paths/prearchivePath", ArcSpecManager.GetInstance().getGlobalPrearchivePath() + getId() + "/");
+        working.setProperty("arc:project/paths/cachePath", ArcSpecManager.GetInstance().getGlobalCachePath() + getId() + "/");
+        working.setProperty("arc:project/paths/buildPath", ArcSpecManager.GetInstance().getGlobalBuildPath() + getId() + "/");
+        working.setPrearchiveCode(4);
+
+        SaveItemHelper.authorizedSave(working, user, true, false, eventMeta);
+        ArcSpecManager.Reset();
+    }
+
+    private ArcProject getDefaultArcProject(final UserI user, final @Nullable ArcProject existing) throws XFTInitException, ElementNotFoundException {
+        if (existing != null) {
+            return existing;
+        }
+        final ArcProject arcProject = new ArcProject(XFTItem.NewItem(ArcProject.SCHEMA_ELEMENT_NAME, user));
+        arcProject.setCurrentArc("arc001");
+        return arcProject;
     }
 
     private static UserItemCache<XnatProjectdata> getUserProjectCache() {
