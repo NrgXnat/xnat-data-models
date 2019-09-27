@@ -10,6 +10,7 @@
 buildscript {
     ext {
         vXnat = "1.7.6-SNAPSHOT"
+        vXnatAcl = "1.7.6-ACL-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -75,7 +76,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version vXnat
+version vXnatAcl
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
@@ -158,10 +159,10 @@ dependencyManagement.imports {
 }
 
 dependencies {
-    implementation("org.nrg.xnat:web") {
+    implementation("org.nrg.xnat:web:${vXnatAcl}") {
         transitive = false
     }
-    implementation("org.nrg.xdat:core") {
+    implementation("org.nrg.xdat:core:${vXnatAcl}") {
         transitive = false
     }
     implementation("org.nrg:notify") {
