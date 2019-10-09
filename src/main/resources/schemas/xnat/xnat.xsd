@@ -4248,6 +4248,14 @@ rebinning, 6=FORE)</xs:documentation>
 					<xs:element name="rescan" type="xs:string" minOccurs="0"/>
 					<xs:element name="resolvable" type="xs:string" minOccurs="0"/>
 					<xs:element name="retrain" type="xs:string" minOccurs="0"/>
+					<xs:element name="protocol" type="xs:string" minOccurs="0"/>
+					<xs:element name="protocolComments" minOccurs="0">
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="1000"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>

@@ -359,6 +359,8 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 	public String getUsername(){
 		if(this.getInsertUser()!=null){
 			return this.getInsertUser().getLogin();
+		}else if(this.getUser()!=null){
+			return this.getUser().getLogin();
 		}else{
 			return null;
 		}
