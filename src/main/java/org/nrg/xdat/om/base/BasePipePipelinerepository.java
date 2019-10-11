@@ -232,6 +232,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 				pBean.setName(pipelineDescriptor.getName());
 				pBean.setLocation(path);
 				pBean.setDisplaytext(pipelineDescriptor.getName());
+				pBean.setStepid(pipelineDescriptor.getName());
 			//}
 			String customwebpage = pipeline.getCustomwebpage();
 			if (customwebpage != null)
@@ -322,6 +323,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 				pBean.setName(pipelineDescriptor.getName());
 				pBean.setLocation(path);
 				pBean.setDisplaytext(pipelineDescriptor.getName());
+				pBean.setStepid(pipelineDescriptor.getName());
 			//}
 			String customwebpage = pipeline.getCustomwebpage();
 			if (customwebpage != null)
