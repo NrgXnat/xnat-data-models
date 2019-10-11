@@ -940,7 +940,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         for (final XnatAbstractresourceI resource : getResources_resource()) {
-            ((XnatAbstractresource) resource).deleteWithBackup(archive, user, ci);
+            ((XnatAbstractresource) resource).deleteWithBackup(archive, this.getId(), user, ci);
         }
     }
 
@@ -978,7 +978,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                                     ItemI om = BaseElement.GetGeneratedItem(resource);
                                     if (om instanceof XnatAbstractresource) {
                                         XnatAbstractresource resourceA = (XnatAbstractresource) om;
-                                        resourceA.deleteWithBackup(getRootArchivePath(), user, ci);
+                                        resourceA.deleteWithBackup(getRootArchivePath(), this.getId(), user, ci);
                                     }
                                 }
                             }
@@ -1017,7 +1017,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                                     ItemI om = BaseElement.GetGeneratedItem(resource);
                                     if (om instanceof XnatAbstractresource) {
                                         XnatAbstractresource resourceA = (XnatAbstractresource) om;
-                                        resourceA.deleteFromFileSystem(getRootArchivePath());
+                                        resourceA.deleteFromFileSystem(getRootArchivePath(), this.getId());
                                     }
                                 }
                             }

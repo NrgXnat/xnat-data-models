@@ -175,7 +175,7 @@ public class BaseXnatDicomseries extends AutoXnatDicomseries {
             return this.getDescription();
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath, String project, UserI user,EventMetaI ci) throws IOException,Exception{
     	for(XnatDicomseriesImageI img : this.getImageset_image()){
     		((XnatDicomseriesImage)img).moveTo(newSessionDir, existingSessionDir, rootPath, user,ci);
     	}

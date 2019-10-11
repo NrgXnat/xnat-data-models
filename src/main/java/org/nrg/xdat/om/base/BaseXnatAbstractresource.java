@@ -165,18 +165,18 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
         return "";
     }
 
-    public void deleteWithBackup(String rootPath, UserI user, EventMetaI c) throws Exception{
-    	deleteFromFileSystem(rootPath);
+    public void deleteWithBackup(String rootPath, String project, UserI user, EventMetaI c) throws Exception{
+    	deleteFromFileSystem(rootPath, project);
     }
 
-    public void deleteFromFileSystem(String rootPath){
+    public void deleteFromFileSystem(String rootPath, String project){
         Map<File, CatEntryI> files = this.getCorrespondingFilesWithCatEntries(rootPath);
         for(File f : files.keySet()){
             try {
 				FileUtils.MoveToCache(f);
 				CatEntryI entry = files.get(f);
 				if (entry != null) {
-                    CatalogUtils.deleteFile(f, entry.getUri());
+                    CatalogUtils.deleteFile(f, entry.getUri(), project);
                 }
 				if (FileUtils.CountFiles(f.getParentFile(),true) == 0) {
 					FileUtils.DeleteFile(f.getParentFile());
@@ -213,5 +213,6 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
     }
     
     
-    public abstract void moveTo(File newSessionDir, String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws Exception;
+    public abstract void moveTo(File newSessionDir, String existingSessionDir, String rootPath, String project,
+                                UserI user, EventMetaI ci) throws Exception;
 }

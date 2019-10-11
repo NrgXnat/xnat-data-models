@@ -631,8 +631,10 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     }
 
     public void deleteFiles(UserI u, EventMetaI ci) throws Exception{
+        String project = this.getProject();
+        String archivePath = ArcSpecManager.GetInstance().getArchivePathForProject(project);
     	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    		((XnatAbstractresource)abstRes).deleteWithBackup(ArcSpecManager.GetInstance().getArchivePathForProject(this.getProject()), u,ci);
+    		((XnatAbstractresource)abstRes).deleteWithBackup(archivePath, project, u, ci);
     	}
 
     	File dir=this.getSessionDir();

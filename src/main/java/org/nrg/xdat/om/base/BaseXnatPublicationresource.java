@@ -268,7 +268,7 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
             return this.getTitle();
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,EventMetaI c) throws IOException,Exception{
+    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath, String project, UserI user,EventMetaI c) throws IOException,Exception{
     	String uri = this.getUri();
     	
     	String relativePath=null;

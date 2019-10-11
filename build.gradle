@@ -160,7 +160,7 @@ dependencyManagement.imports {
 }
 
 dependencies {
-    implementation("org.nrg.xnat:web:1.7.5.RAD-circ-dep-step2") {
+    implementation("org.nrg.xnat:web:1.7.6.RAD-SNAPSHOT") {
         transitive = false
     }
     implementation("org.nrg.xdat:core:1.7.6.RAD-SNAPSHOT") {

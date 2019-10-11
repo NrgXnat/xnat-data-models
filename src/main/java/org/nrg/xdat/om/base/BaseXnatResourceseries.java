@@ -243,7 +243,7 @@ public class BaseXnatResourceseries extends AutoXnatResourceseries {
     }
 
 
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,final EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath, String project, UserI user,final EventMetaI ci) throws IOException,Exception{
     	String uri = this.getPath();
     	
     	String relativePath=null;

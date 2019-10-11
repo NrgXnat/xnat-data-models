@@ -3098,31 +3098,33 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     }
     
     public void deleteFiles(UserI user, EventMetaI ci) throws Exception{
+        String project = this.getProject();
+        String archivePath = ArcSpecManager.GetInstance().getArchivePathForProject(project);
     	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    		((XnatAbstractresource)abstRes).deleteWithBackup(ArcSpecManager.GetInstance().getArchivePathForProject(this.getProject()), user,ci);
+    		((XnatAbstractresource)abstRes).deleteWithBackup(archivePath, project, user,ci);
     	}
     	
     	String rootPath=ArcSpecManager.GetInstance().getArchivePathForProject(this.getProject());
     	
     	for(final XnatImagescandataI scan: this.getScans_scan()){
         	for(XnatAbstractresourceI abstRes:scan.getFile()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, user, ci);
+        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
         	}
     	}
     	
     	for(XnatReconstructedimagedataI scan: this.getReconstructions_reconstructedimage()){
         	for(XnatAbstractresourceI abstRes:scan.getOut_file()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, user, ci);
+        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
             }
     	}
     	
     	for(XnatImageassessordataI scan: this.getAssessors_assessor()){
         	for(XnatAbstractresourceI abstRes:scan.getResources_resource()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, user, ci);
+        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
             }
         	
         	for(XnatAbstractresourceI abstRes:scan.getOut_file()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, user, ci);
+        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
             }
     	}
     	

@@ -1329,8 +1329,9 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     		FileUtils.MoveToCache(dir);
     	}
 
+    	String projectId = project.getId();
     	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    		((XnatAbstractresource)abstRes).deleteWithBackup(archive,user,ci);
+    		((XnatAbstractresource)abstRes).deleteWithBackup(archive, projectId, user,ci);
     	}
 		} else {
 			logger.warn("User " + user.getUsername() + " tried to delete the files for the primary project for subject " + getLabel() + ", but there was no primary project found.");

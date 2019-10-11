@@ -287,7 +287,7 @@ public class BaseXnatResource extends AutoXnatResource {
         return associatedFiles;
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, String project, UserI user, EventMetaI ci) throws IOException,Exception{
     	String uri = this.getUri();
     	
     	String relativePath=null;
