@@ -32,6 +32,8 @@ import org.nrg.xnat.utils.CatalogUtils;
 import edu.sdsc.grid.io.GeneralFile;
 import edu.sdsc.grid.io.srb.SRBFile;
 
+import javax.annotation.Nullable;
+
 /**
  * @author XDAT
  *
@@ -287,7 +289,8 @@ public class BaseXnatResource extends AutoXnatResource {
         return associatedFiles;
     }
     
-    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, String project, UserI user, EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+                       @Nullable String destinationProject, UserI user, EventMetaI ci) throws IOException, Exception {
     	String uri = this.getUri();
     	
     	String relativePath=null;

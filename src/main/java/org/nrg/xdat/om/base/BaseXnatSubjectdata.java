@@ -1152,29 +1152,33 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     	return generator.generateIdentifier();
     }
 
-    public void moveToProject(final XnatProjectdata newProject, final String newLabel, final UserI user, final EventMetaI ci) throws Exception {
-    	if(!getProject().equals(newProject.getId())) {
-    		if (!MoverMaker.check(this, user)) {
-    			throw new InvalidPermissionException(getXSIType());
-    		}
-
-			final XnatProjectdata currentProject   = getProjectData();
-			final String          existingRootPath = currentProject.getRootArchivePath();
-			final String          currentLabel     = StringUtils.defaultIfBlank(getLabel(), getId());
-			final String          resolved         = StringUtils.defaultIfBlank(newLabel, currentLabel);
-			final File            newSessionDir    = new File(new File(newProject.getRootArchivePath(), "subjects"), resolved);
-
-			for (final XnatAbstractresourceI resource : getResources_resource()) {
-    			final MoverMaker.Mover mover = MoverMaker.moveResource(resource, currentLabel, this, newSessionDir, existingRootPath, user,ci);
-    			mover.setResource((XnatAbstractresource) resource);
-    			mover.call();
-    		}
-
-    		MoverMaker.writeDB(this, newProject, resolved, user,ci);
-    		MoverMaker.setLocal(this, newProject, resolved);
-			XDAT.triggerXftItemEvent(currentProject, UPDATE);
-			XDAT.triggerXftItemEvent(newProject, UPDATE);
+    public void moveToProject(final XnatProjectdata newProject, final String newLabel, final UserI user,
+							  final EventMetaI ci) throws Exception {
+		String destinationProject = newProject.getId();
+    	if(getProject().equals(destinationProject)) {
+			return;
 		}
+		if (!MoverMaker.check(this, user)) {
+			throw new InvalidPermissionException(getXSIType());
+		}
+
+		final XnatProjectdata currentProject   = getProjectData();
+		final String          existingRootPath = currentProject.getRootArchivePath();
+		final String          currentLabel     = StringUtils.defaultIfBlank(getLabel(), getId());
+		final String          resolved         = StringUtils.defaultIfBlank(newLabel, currentLabel);
+		final File            newSessionDir    = new File(new File(newProject.getRootArchivePath(), "subjects"), resolved);
+
+		for (final XnatAbstractresourceI resource : getResources_resource()) {
+			final MoverMaker.Mover mover = MoverMaker.moveResource(resource, currentLabel, this, newSessionDir,
+					existingRootPath, destinationProject, user,ci);
+			mover.setResource((XnatAbstractresource) resource);
+			mover.call();
+		}
+
+		MoverMaker.writeDB(this, newProject, resolved, user,ci);
+		MoverMaker.setLocal(this, newProject, resolved);
+		XDAT.triggerXftItemEvent(currentProject, UPDATE);
+		XDAT.triggerXftItemEvent(newProject, UPDATE);
     }
 
     public boolean hasProject(String proj_id){

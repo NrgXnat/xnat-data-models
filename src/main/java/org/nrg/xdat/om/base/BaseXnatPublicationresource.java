@@ -22,6 +22,7 @@ import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.srb.XNATDirectory;
 import org.nrg.xnat.srb.XNATSrbSearch;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.FilenameFilter;
 import java.io.IOException;
@@ -268,7 +269,8 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
             return this.getTitle();
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath, String project, UserI user,EventMetaI c) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+                       @Nullable String destinationProject, UserI user, EventMetaI ci)  throws IOException, Exception {
     	String uri = this.getUri();
     	
     	String relativePath=null;
@@ -300,6 +302,6 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
     	}
     	
     	this.setUri(newFile.getAbsolutePath());
-    	SaveItemHelper.authorizedSave(this,user, true, false,c);
+    	SaveItemHelper.authorizedSave(this,user, true, false, ci);
     }
 }

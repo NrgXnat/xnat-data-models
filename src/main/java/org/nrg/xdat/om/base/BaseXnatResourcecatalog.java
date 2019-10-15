@@ -33,6 +33,8 @@ import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xnat.utils.CatalogUtils;
 
+import javax.annotation.Nullable;
+
 /**
  * @author XDAT
  *
@@ -265,7 +267,8 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
         return size.longValue();
     }
     
-    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, String project, UserI user, EventMetaI ci) throws IOException, Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+					   @Nullable String destinationProject, UserI user, EventMetaI ci) throws IOException, Exception {
     	String uri = this.getUri();
     	
     	String relativePath=null;
@@ -303,7 +306,8 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
         BaseElement base = reader.parse(fis);
 
         if (base instanceof CatCatalogBean){
-        	moveCatalogEntries((CatCatalogBean)base,catalog.getParent(),newFile.getParent(), project);
+        	moveCatalogEntries((CatCatalogBean) base, catalog.getParent(), newFile.getParent(), currentProject,
+					destinationProject);
         }
         
         try {
@@ -320,15 +324,18 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
     	SaveItemHelper.authorizedSave(this,user, true, false,ci);
     }
     
-    public void moveCatalogEntries(CatCatalogI cat, String existingRootPath, String newRootPath, String project)
+    public void moveCatalogEntries(CatCatalogI cat, String existingRootPath, String newRootPath,
+								   @Nullable String currentProject, @Nullable String destinationProject)
 			throws IOException {
-    	if (project == null && cat instanceof CatCatalogBean) {
-    		project = CatalogUtils.getCatalogProject((CatCatalogBean) cat);
+
+    	if (currentProject == null && cat instanceof CatCatalogBean) {
+    		currentProject = CatalogUtils.getCatalogProject((CatCatalogBean) cat);
 		}
+
     	for (CatEntryI entry : cat.getEntries_entry()) {
 			String uri = entry.getUri().replaceFirst("^file://","");
 			String relativePath = uri;
-    		File existingLocation = CatalogUtils.getFile(entry, existingRootPath, project);
+    		File existingLocation = CatalogUtils.getFile(entry, existingRootPath, currentProject);
     		if (existingLocation == null || !existingLocation.exists()) {
     			logger.error("Unable to retrieve file corresponding to catalog entry URI=" + uri +
 						" in catalog " + newRootPath + "/" + cat.getId());
@@ -365,7 +372,12 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
     	}
     	
     	for(CatCatalogI subset: cat.getSets_entryset()){
-    		moveCatalogEntries(subset, existingRootPath, newRootPath, project);
+    		moveCatalogEntries(subset, existingRootPath, newRootPath, currentProject, destinationProject);
     	}
+
+    	// reset project in catalog
+		if (destinationProject != null && !destinationProject.equals(currentProject) && cat instanceof CatCatalogBean) {
+			CatalogUtils.setCatalogProject((CatCatalogBean) cat, destinationProject);
+		}
     }
 }

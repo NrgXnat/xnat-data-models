@@ -20,6 +20,7 @@ import org.nrg.xft.utils.FileUtils.OldFileHandlerI;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xft.utils.XftStringUtils;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FilenameFilter;
@@ -243,7 +244,9 @@ public class BaseXnatResourceseries extends AutoXnatResourceseries {
     }
 
 
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath, String project, UserI user,final EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+                       @Nullable String destinationProject, UserI user, final EventMetaI ci)
+            throws IOException, Exception {
     	String uri = this.getPath();
     	
     	String relativePath=null;

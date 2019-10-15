@@ -19,6 +19,7 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -175,9 +176,11 @@ public class BaseXnatDicomseries extends AutoXnatDicomseries {
             return this.getDescription();
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath, String project, UserI user,EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+                       @Nullable String destinationProject, UserI user, EventMetaI ci)  throws IOException, Exception {
     	for(XnatDicomseriesImageI img : this.getImageset_image()){
-    		((XnatDicomseriesImage)img).moveTo(newSessionDir, existingSessionDir, rootPath, user,ci);
+    		((XnatDicomseriesImage)img).moveTo(newSessionDir, existingSessionDir, rootPath, currentProject,
+                    destinationProject, user,ci);
     	}
     	SaveItemHelper.authorizedSave(this,user, true, false,ci);
     }

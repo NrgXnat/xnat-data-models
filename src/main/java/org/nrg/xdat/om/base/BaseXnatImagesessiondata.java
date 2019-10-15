@@ -2837,68 +2837,76 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         return Maps.newLinkedHashMap(CUSTOM_SCAN_FIELDS);
     }
 
-    public void moveToProject(final XnatProjectdata newProject, final String label, final UserI user, final EventMetaI c, final List<String> assessorsToMove) throws Exception {
-        if (!StringUtils.equals(getProject(), newProject.getId())) {
-            if (!MoverMaker.check(this, user)) {
-                throw new InvalidPermissionException(getXSIType());
-            }
+    public void moveToProject(final XnatProjectdata newProject, final String label, final UserI user,
+                              final EventMetaI c, final List<String> assessorsToMove) throws Exception {
+        final String destinationProject = newProject.getId();
+        if (StringUtils.equals(getProject(), destinationProject)) {
+            return;
+        }
+        if (!MoverMaker.check(this, user)) {
+            throw new InvalidPermissionException(getXSIType());
+        }
 
-            final File                     rootBackup       = MoverMaker.createPrimaryBackupDirectory("move", getProject(), getId());
-            final String                   existingRootPath = getProjectData().getRootArchivePath();
-            final String                   currentLabel     = StringUtils.defaultIfBlank(getLabel(), getId());
-            final String                   newLabel         = StringUtils.defaultIfBlank(label, currentLabel); //FIXME: Is this correct?
-            final File                     newSessionDir    = new File(new File(newProject.getRootArchivePath(), newProject.getCurrentArc()), newLabel);
-            final BaseXnatImagesessiondata base             = this;
+        final File                     rootBackup       = MoverMaker.createPrimaryBackupDirectory("move", getProject(), getId());
+        final String                   existingRootPath = getProjectData().getRootArchivePath();
+        final String                   currentLabel     = StringUtils.defaultIfBlank(getLabel(), getId());
+        final String                   newLabel         = StringUtils.defaultIfBlank(label, currentLabel); //FIXME: Is this correct?
+        final File                     newSessionDir    = new File(new File(newProject.getRootArchivePath(), newProject.getCurrentArc()), newLabel);
+        final BaseXnatImagesessiondata base             = this;
 
-            final Map<String, File> fs         = new HashMap<>();
-            final File              sessionDir = getSessionDir();
-            if (sessionDir != null) {
-                fs.put("src", sessionDir);
-            }
+        final Map<String, File> fs         = new HashMap<>();
+        final File              sessionDir = getSessionDir();
+        if (sessionDir != null) {
+            fs.put("src", sessionDir);
+        }
 
-            final CopyOp scanOp = new CopyOp(new OperationI<Map<String, File>>() {
-                public void run(final Map<String, File> fs) throws Exception {
-                    new ProjectAnonymizer(base, newProject.getId(), base.getArchivePath(existingRootPath)).call();
-                    for (final XnatImagescandataI scan : getScans_scan()) {
-                        for (final XnatAbstractresourceI abstRes : scan.getFile()) {
-                            final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, currentLabel, base, newSessionDir, existingRootPath, user, c);
-                            mover.setResource((XnatAbstractresource) abstRes);
-                            mover.call();
-                        }
+        final CopyOp scanOp = new CopyOp(new OperationI<Map<String, File>>() {
+            public void run(final Map<String, File> fs) throws Exception {
+                new ProjectAnonymizer(base, newProject.getId(), base.getArchivePath(existingRootPath)).call();
+                for (final XnatImagescandataI scan : getScans_scan()) {
+                    for (final XnatAbstractresourceI abstRes : scan.getFile()) {
+                        final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, currentLabel, base,
+                                newSessionDir, existingRootPath, destinationProject, user, c);
+                        mover.setResource((XnatAbstractresource) abstRes);
+                        mover.call();
                     }
-
-                    for (final XnatReconstructedimagedataI recon : base.getReconstructions_reconstructedimage()) {
-                        for (final XnatAbstractresourceI abstRes : recon.getOut_file()) {
-                            final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, currentLabel, base, newSessionDir, existingRootPath, user, c);
-                            mover.setResource((XnatAbstractresource) abstRes);
-                            mover.call();
-                        }
-                    }
-
-                    for (final XnatImageassessordataI assessor : base.getAssessors_assessor()) {
-                        // assessors need to be updated
-                        if (assessorsToMove != null && assessorsToMove.contains(assessor.getId())) {
-                            final EventDetails event = EventUtils.newEventInstance(EventUtils.CATEGORY.DATA, EventUtils.TYPE.WEB_SERVICE, "Moved assessor to new project.");
-                            XnatImageassessordata.ChangePrimaryProject(user, (XnatImageassessordata) assessor, newProject, null, event, null);
-                        }
-
-                        final Set<XnatAbstractresourceI> resources = new HashSet<>(assessor.getOut_file());
-                        resources.addAll(assessor.getResources_resource());
-                        for (final XnatAbstractresourceI resource : resources) {
-                            final MoverMaker.Mover mover = MoverMaker.moveResource(resource, currentLabel, base, newSessionDir, existingRootPath, user, c);
-                            mover.setResource((XnatAbstractresource) resource);
-                            mover.call();
-                        }
-                    }
-                    BaseXnatImagesessiondata.super.moveToProject(newProject, newLabel, user, c, assessorsToMove);
                 }
-            }, new File(rootBackup, "src_backup"), fs);
 
-            try {
-                Run.runTransaction(scanOp);
-            } catch (TransactionException | RollbackException e) {
-                throw new Exception(e);
+                for (final XnatReconstructedimagedataI recon : base.getReconstructions_reconstructedimage()) {
+                    for (final XnatAbstractresourceI abstRes : recon.getOut_file()) {
+                        final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, currentLabel, base,
+                                newSessionDir, existingRootPath, destinationProject, user, c);
+                        mover.setResource((XnatAbstractresource) abstRes);
+                        mover.call();
+                    }
+                }
+
+                for (final XnatImageassessordataI assessor : base.getAssessors_assessor()) {
+                    // assessors need to be updated
+                    if (assessorsToMove != null && assessorsToMove.contains(assessor.getId())) {
+                        final EventDetails event = EventUtils.newEventInstance(EventUtils.CATEGORY.DATA,
+                                EventUtils.TYPE.WEB_SERVICE, "Moved assessor to new project.");
+                        XnatImageassessordata.ChangePrimaryProject(user, (XnatImageassessordata) assessor,
+                                newProject, null, event, null);
+                    }
+
+                    final Set<XnatAbstractresourceI> resources = new HashSet<>(assessor.getOut_file());
+                    resources.addAll(assessor.getResources_resource());
+                    for (final XnatAbstractresourceI resource : resources) {
+                        final MoverMaker.Mover mover = MoverMaker.moveResource(resource, currentLabel, base,
+                                newSessionDir, existingRootPath, destinationProject, user, c);
+                        mover.setResource((XnatAbstractresource) resource);
+                        mover.call();
+                    }
+                }
+                BaseXnatImagesessiondata.super.moveToProject(newProject, newLabel, user, c, assessorsToMove);
             }
+        }, new File(rootBackup, "src_backup"), fs);
+
+        try {
+            Run.runTransaction(scanOp);
+        } catch (TransactionException | RollbackException e) {
+            throw new Exception(e);
         }
     }
     

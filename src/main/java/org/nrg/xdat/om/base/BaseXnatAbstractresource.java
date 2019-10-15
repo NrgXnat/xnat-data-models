@@ -17,6 +17,7 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xnat.utils.CatalogUtils;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -213,6 +214,7 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
     }
     
     
-    public abstract void moveTo(File newSessionDir, String existingSessionDir, String rootPath, String project,
+    public abstract void moveTo(File newSessionDir, String existingSessionDir, String rootPath,
+                                @Nullable String currentProject, @Nullable String destinationProject,
                                 UserI user, EventMetaI ci) throws Exception;
 }
