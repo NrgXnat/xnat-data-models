@@ -76,7 +76,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version "1.7.6.RAD-SNAPSHOT-PIPELINE"
+version "1.7.6.RAD-SNAPSHOT"
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
