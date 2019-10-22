@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ xnat-data-models: /Users/rherrick/Development/XNAT/1.7/plugins/xnat-data-models/src/main/resources/schemas/xdat/xdat.xsd
+  ~ xnat-data-models: src/main/resources/schemas/xdat/xdat.xsd
   ~ XNAT http://www.xnat.org
-  ~ Copyright (c) 2017, Washington University School of Medicine
+  ~ Copyright (c) 2019, Washington University School of Medicine
   ~ All Rights Reserved
   ~
   ~ Released under the Simplified BSD.
@@ -28,8 +28,8 @@
 	</xs:element>
 	<xs:element name="sqlField">
 		<xs:complexType>
-			<xs:attribute name="name" type="xs:string" use="optional"/>
-			<xs:attribute name="primaryKey" use="optional" default="false">
+			<xs:attribute name="name" type="xs:string"/>
+			<xs:attribute name="primaryKey" default="false">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="true"/>
@@ -37,7 +37,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="type" use="optional" default="VARCHAR">
+			<xs:attribute name="type" default="VARCHAR">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="BIT"/>
@@ -73,7 +73,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="autoIncrement" use="optional" default="false">
+			<xs:attribute name="autoIncrement" default="false">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="true"/>
@@ -81,8 +81,8 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="index" type="xs:string" use="optional"/>
-			<xs:attribute name="key" use="optional">
+			<xs:attribute name="index" type="xs:string"/>
+			<xs:attribute name="key">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="true"/>
@@ -112,10 +112,10 @@
 					</xs:complexType>
 				</xs:element>
 			</xs:sequence>
-			<xs:attribute name="foreignKeyName" type="xs:string" use="optional"/>
-			<xs:attribute name="foreignKeyTable" type="xs:string" use="optional"/>
-			<xs:attribute name="foreignCol" type="xs:string" use="optional"/>
-			<xs:attribute name="onDelete" use="optional" default="none">
+			<xs:attribute name="foreignKeyName" type="xs:string"/>
+			<xs:attribute name="foreignKeyTable" type="xs:string"/>
+			<xs:attribute name="foreignCol" type="xs:string"/>
+			<xs:attribute name="onDelete" default="none">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="cascade"/>
@@ -125,7 +125,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="onUpdate" use="optional" default="none">
+			<xs:attribute name="onUpdate" default="none">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="cascade"/>
@@ -135,10 +135,10 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="relationType" type="xs:string" use="optional"/>
-			<xs:attribute name="uniqueComposite" type="xs:string" use="optional"/>
-			<xs:attribute name="relationName" type="xs:string" use="optional"/>
-			<xs:attribute name="unique" type="xs:boolean" use="optional"/>
+			<xs:attribute name="relationType" type="xs:string"/>
+			<xs:attribute name="uniqueComposite" type="xs:string"/>
+			<xs:attribute name="relationName" type="xs:string"/>
+			<xs:attribute name="unique" type="xs:boolean"/>
 		</xs:complexType>
 	</xs:element>
 	<xs:element name="field">
@@ -148,9 +148,10 @@
 				<xs:element ref="relation" minOccurs="0"/>
 				<xs:element ref="rule" minOccurs="0"/>
 			</xs:all>
-			<xs:attribute name="displayName" type="xs:string" use="optional"/>
-			<xs:attribute name="size" type="xs:int" use="optional"/>
-			<xs:attribute name="expose" use="optional">
+			<xs:attribute name="displayName" type="xs:string"/>
+			<xs:attribute name="filter" type="xs:boolean"/>
+			<xs:attribute name="size" type="xs:int"/>
+			<xs:attribute name="expose">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="single"/>
@@ -158,7 +159,7 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="unique" use="optional">
+			<xs:attribute name="unique">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="true"/>
@@ -166,12 +167,12 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="uniqueComposite" use="optional">
+			<xs:attribute name="uniqueComposite">
 				<xs:simpleType>
 					<xs:restriction base="xs:string"/>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="xmlOnly" use="optional">
+			<xs:attribute name="xmlOnly">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
 						<xs:enumeration value="true"/>
@@ -179,13 +180,13 @@
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:attribute>
-			<xs:attribute name="baseElement" type="xs:string" use="optional"/>
-			<xs:attribute name="baseCol" type="xs:string" use="optional"/>
+			<xs:attribute name="baseElement" type="xs:string"/>
+			<xs:attribute name="baseCol" type="xs:string"/>
 		</xs:complexType>
 	</xs:element>
 	<xs:element name="sqlElement">
 		<xs:complexType>
-			<xs:attribute name="name" type="xs:string" use="optional"/>
+			<xs:attribute name="name" type="xs:string"/>
 		</xs:complexType>
 	</xs:element>
 	<xs:element name="element">
@@ -193,8 +194,11 @@
 			<xs:all>
 				<xs:element ref="sqlElement" minOccurs="0"/>
 			</xs:all>
-			<xs:attribute name="storeHistory" type="xs:boolean" use="optional"/>
-			<xs:attribute name="impliedRef" type="xs:string" use="optional"/>
+			<xs:attribute name="storeHistory" type="xs:boolean"/>
+			<xs:attribute name="impliedRef" type="xs:string"/>
+			<xs:attribute name="displayIdentifiers" type="xs:string"/>
+			<xs:attribute name="matchByValues" type="xs:boolean"/>
+			<xs:attribute name="abstract" type="xs:boolean"/>
 			<xs:attribute name="ignoreWarnings" type="xs:boolean"/>
 		</xs:complexType>
 	</xs:element>
