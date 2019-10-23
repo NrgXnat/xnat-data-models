@@ -26,6 +26,14 @@ buildscript {
             url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
             name "XNAT Snapshot Repository"
         }
+        maven {
+            url "https://maven.radiologics.com/repository/snapshots"
+            name "Radiologics Snapshot Repository"
+        }
+        maven {
+            url "https://maven.radiologics.com/repository/internal"
+            name "Radiologics Release Repository"
+        }
     }
     dependencies {
         classpath "io.franzbecker:gradle-lombok:3.1.0"
@@ -104,6 +112,14 @@ repositories {
         url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
         name "XNAT Snapshot Repository"
     }
+    maven {
+        url "https://maven.radiologics.com/repository/snapshots"
+        name "Radiologics Snapshot Repository"
+    }
+    maven {
+        url "https://maven.radiologics.com/repository/internal"
+        name "Radiologics Release Repository"
+    }
 }
 
 sourceCompatibility = 1.7
@@ -159,11 +175,12 @@ dependencyManagement.imports {
     mavenBom "org.nrg:parent:${vXnat}"
 }
 
+def vXnatDev="1.7.6.RAD-SNAPSHOT"
 dependencies {
-    implementation("org.nrg.xnat:web:1.7.6.RAD-SNAPSHOT") {
+    implementation("org.nrg.xnat:web:${vXnatDev}") {
         transitive = false
     }
-    implementation("org.nrg.xdat:core:1.7.6.RAD-SNAPSHOT") {
+    implementation("org.nrg.xdat:core:${vXnatDev}") {
         transitive = false
     }
     implementation("org.nrg:notify") {
@@ -382,6 +399,20 @@ publishing.repositories {
             url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
         } else {
             url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
+        }
+    }
+    maven {
+        name "Radiologics"
+        credentials {
+            // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
+            // line in the form -PrepoUsername=foo -PrepoPassword=bar.
+            username propertyWithDefault('repoUsername', 'username')
+            password propertyWithDefault('repoPassword', 'password')
+        }
+        if (project.version.endsWith('-SNAPSHOT')) {
+            url "https://maven.radiologics.com/repository/snapshots/"
+        } else {
+            url "https://maven.radiologics.com/repository/internal/"
         }
     }
 }
