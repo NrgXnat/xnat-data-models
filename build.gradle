@@ -10,6 +10,7 @@
 buildscript {
     ext {
         vXnat = "1.7.6-SNAPSHOT"
+        vXnatDev = "1.7.6.RAD-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -84,7 +85,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version "1.7.6.RAD-SNAPSHOT"
+version "${vXnatDev}"
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
@@ -172,15 +173,14 @@ configurations {
 }
 
 dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnat}"
+    mavenBom "org.nrg:parent:${vXnatDev}"
 }
 
-def vXnatDev="1.7.6.RAD-SNAPSHOT"
 dependencies {
-    implementation("org.nrg.xnat:web:${vXnatDev}") {
+    implementation("org.nrg.xnat:web") {
         transitive = false
     }
-    implementation("org.nrg.xdat:core:${vXnatDev}") {
+    implementation("org.nrg.xdat:core") {
         transitive = false
     }
     implementation("org.nrg:notify") {
