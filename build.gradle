@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.5.3"
+        vXnat = "1.7.6-SNAPSHOT"
     }
     repositories {
         mavenLocal()
@@ -28,9 +28,9 @@ buildscript {
         }
     }
     dependencies {
-        classpath "io.franzbecker:gradle-lombok:1.14"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.6.RELEASE"
-        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.5"
+        classpath "io.franzbecker:gradle-lombok:3.1.0"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
+        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.6-SNAPSHOT"
     }
 
     configurations {
@@ -60,6 +60,7 @@ buildscript {
         all*.exclude group: 'javax.servlet', module: 'servlet-api'
         all*.exclude group: 'javax.sql', module: 'jdbc-stdext'
         all*.exclude group: 'javax.transaction', module: 'jta'
+	all*.exclude group: 'javax.xml', module: 'xml'
         all*.exclude group: 'jdbc', module: 'jdbc'
         all*.exclude group: 'jms', module: 'jms'
         all*.exclude group: 'jython', module: 'jython'
@@ -137,6 +138,7 @@ configurations {
         exclude group: 'javax.servlet', module: 'servlet-api'
         exclude group: 'javax.sql', module: 'jdbc-stdext'
         exclude group: 'javax.transaction', module: 'jta'
+	exclude group: 'javax.xml', module: 'xml'
         exclude group: 'jdbc', module: 'jdbc'
         exclude group: 'jms', module: 'jms'
         exclude group: 'jython', module: 'jython'
@@ -145,6 +147,7 @@ configurations {
         exclude group: 'net.sf.saxon', module: 'saxon'
         exclude group: 'stax', module: 'stax-api'
         exclude group: 'xml-apis', module: 'xml-apis'
+        exclude group: 'xerces'
         exclude module: 'commons-beanutils-core'
         exclude module: 'log4j-slf4j-impl'
         exclude module: 'pipelineCNDAXNAT'
@@ -188,6 +191,7 @@ dependencies {
     implementation "org.nrg.xnat:xnatsrb"
 
     implementation "org.springframework:spring-web"
+    implementation "org.springframework:spring-jdbc"
     implementation "org.springframework.security:spring-security-core"
     implementation "org.hibernate:hibernate-core"
     implementation 'io.projectreactor:reactor-bus'
@@ -215,6 +219,8 @@ dependencies {
         transitive = false
     }
 
+    compileOnly "com.google.code.findbugs:jsr305"
+
     testImplementation "junit:junit"
     testImplementation "org.springframework:spring-test"
 
@@ -229,21 +235,39 @@ idea {
     }
 }
 
-if (hasProperty("rt.17.jar")) {
-    // Solution for bootstrap classpath warning and possible issues with compatibility with 1.7 libraries
-    // was taken from this post on discuss.gradle.org: http://bit.ly/24xD9j0
-    def rt17jar = property "rt.17.jar"
-    logger.info "Using ${rt17jar} as the bootstrap class path jar."
-    gradle.projectsEvaluated {
-        tasks.withType(JavaCompile) {
-            options.fork = true
-            options.compilerArgs << "-XDignore.symbol.file"
-            options.bootClasspath = rt17jar
+def javaVersion = JavaVersion.current()
+if (javaVersion.java8Compatible || javaVersion.java9Compatible || javaVersion.java10Compatible) {
+    allprojects {
+        tasks.withType(Javadoc) {
+            options.addStringOption("Xdoclint:none", "-quiet")
         }
     }
-} else {
-    logger.warn "No value was set for the rt.17.jar build property, using the default bootstrap class path. You should consider setting rt.17.jar to indicate a jar file containing the Java 1.7 run-time library:\n"
-    logger.warn "  ./gradlew -Prt.17.jar=rt-1.7.0_45.jar war\n"
+
+    if (hasProperty("rt.17.jar")) {
+        // Solution for bootstrap classpath warning and possible issues with compatibility with 1.7 libraries
+        // was taken from this post on discuss.gradle.org: http://bit.ly/24xD9j0
+        def rt17jar = property "rt.17.jar"
+        logger.info "Using ${rt17jar} as the bootstrap class path jar."
+        gradle.projectsEvaluated {
+            tasks.withType(JavaCompile) {
+                options.fork = true
+                options.compilerArgs << "-XDignore.symbol.file"
+                options.bootstrapClasspath = files(rt17jar as String)
+            }
+        }
+    } else {
+        logger.warn "No value was set for the rt.17.jar build property, but you are using a Java 8- or 9-compatible JDK. You should consider setting rt.17.jar to indicate a jar file containing the Java 1.7 run-time library:\n"
+        logger.warn "\n"
+        logger.warn "  ./gradlew -Prt.17.jar=rt-1.7.0_45.jar war\n"
+        logger.warn "\n"
+        logger.warn "You can also set this property in a gradle.properties file, either in the top level of your build folder or in the folder ~/.gradle/:\n"
+        logger.warn "\n"
+        logger.warn "  rt.17.jar=/home/developer/.gradle/rt.17.jar\n"
+        logger.warn "\n"
+        logger.warn "In some isolated instances, using a bootstrap library from a JDK version later than 1.7 can result in run-time errors.\n"
+    }
+} else if (!javaVersion.java7Compatible) {
+    throw new BuildCancelledException("You are using a JDK version (${javaVersion}) that is not compatible with Java 7. The XNAT build will fail. Please install a JDK version of Java 7 or later.")
 }
 
 idea {

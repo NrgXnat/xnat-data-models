@@ -1,298 +1,277 @@
 /*
  * xnat-data-models: org.nrg.xdat.om.base.BaseArcArchivespecification
  * XNAT http://www.xnat.org
- * Copyright (c) 2017, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
  */
+
 package org.nrg.xdat.om.base;
 
-import org.nrg.xdat.model.ArcPathinfoI;
+import com.google.common.base.Predicate;
+import com.google.common.collect.Iterables;
+import java.nio.file.Paths;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Hashtable;
+import java.util.List;
+import java.util.Map;
+import javax.annotation.Nullable;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.XDAT;
+import org.nrg.xdat.base.BaseElement;
 import org.nrg.xdat.model.ArcProjectI;
+import org.nrg.xdat.om.ArcPathinfo;
 import org.nrg.xdat.om.ArcProject;
 import org.nrg.xdat.om.base.auto.AutoArcArchivespecification;
 import org.nrg.xft.ItemI;
+import org.nrg.xft.exception.ElementNotFoundException;
+import org.nrg.xft.exception.FieldNotFoundException;
+import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xft.security.UserI;
-
-import java.util.Hashtable;
-import java.util.List;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.ResultSetExtractor;
 
 /**
  * @author XDAT
- *
  */
-@SuppressWarnings({"unchecked","rawtypes"})
+@Slf4j
+@SuppressWarnings("unused")
 public abstract class BaseArcArchivespecification extends AutoArcArchivespecification {
-
-	public BaseArcArchivespecification(ItemI item)
-	{
-		super(item);
-	}
-
-	public BaseArcArchivespecification(UserI user)
-	{
-		super(user);
-	}
-
-	/*
-	 * @deprecated Use BaseArcArchivespecification(UserI user)
-	 **/
-	public BaseArcArchivespecification()
-	{}
-
-	public BaseArcArchivespecification(Hashtable properties, UserI user)
-	{
-		super(properties,user);
+    public BaseArcArchivespecification(final ItemI item) {
+        super(item);
+        log.debug("Initializing arc spec with item of type {}", item.getXSIType());
     }
 
-    public  String getGlobalArchivePath(){
-        String path = null;
-        ArcPathinfoI pathInfo= this.getGlobalpaths();
-        if (pathInfo!=null){
-            path=pathInfo.getArchivepath();
-        }
-        if (path==null){
-            path =".";
-        }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    public BaseArcArchivespecification(final UserI user) {
+        super(user);
+        log.debug("Initializing arc spec for user {}", user.getUsername());
     }
 
-    public String getGlobalPrearchivePath(){
-        String path = null;
-            ArcPathinfoI pathInfo= this.getGlobalpaths();
-            if (pathInfo!=null){
-                path=pathInfo.getPrearchivepath();
-            }
-        if (path==null){
-            path =".";
-        }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    /*
+     * @deprecated Use BaseArcArchivespecification(UserI user)
+     **/
+    public BaseArcArchivespecification() {
+        log.debug("Initializing arc spec with default constructor");
     }
 
-    public String getGlobalCachePath(){
-        String path = null;
-            ArcPathinfoI pathInfo= this.getGlobalpaths();
-            if (pathInfo!=null){
-                path=pathInfo.getCachepath();
-            }
-        if (path==null){
-            path =".";
-        }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    public BaseArcArchivespecification(final Hashtable properties, final UserI user) {
+        super(properties, user);
+        log.debug("Initializing arc spec for user {} and properties: {}", user.getUsername(), properties);
     }
 
-    public  String getGlobalBuildPath(){
-        String path = null;
-            ArcPathinfoI pathInfo= this.getGlobalpaths();
-            if (pathInfo!=null){
-                path=pathInfo.getBuildpath();
-            }
-        if (path==null){
-            path =".";
-        }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public <A extends ArcProjectI> List<A> getProjects_project() {
+        //noinspection unchecked
+        return (List<A>) new ArrayList<>(getArcProjects().values());
     }
 
-    private String addEndingSlash(String path){
-    	path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void setProjects_project(final ItemI item) throws Exception {
+        log.debug("Setting the arc projects from an item of type {}", item.getXSIType());
+        _projects.clear();
+        super.setProjects_project(item);
     }
 
-    public String getArchivePathForProject(String id){
-        String path = null;
-            List<ArcProjectI> projects=this.getProjects_project();
-            for (ArcProjectI p : projects){
-                if (p.getId().equals(id)){
-                    ArcPathinfoI pathInfo= p.getPaths();
-                    if (pathInfo!=null){
-                        path=pathInfo.getArchivepath();
-                    }
-                    break;
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public void removeProjects_project(final int index) throws java.lang.IndexOutOfBoundsException {
+        log.debug("Removing the arc project at index {}", index);
+        _projects.clear();
+        super.removeProjects_project(index);
+    }
+
+    public String getGlobalArchivePath() {
+        return getGlobalPath("archivePath");
+    }
+
+    public String getGlobalPrearchivePath() {
+        return getGlobalPath("prearchivePath");
+    }
+
+    public String getGlobalCachePath() {
+        return getGlobalPath("cachePath");
+    }
+
+    public String getGlobalBuildPath() {
+        return getGlobalPath("buildPath");
+    }
+
+    public String getArchivePathForProject(final String id) {
+        return getProjectPath(getProjectArc(id), "archivePath");
+    }
+
+    public String getCachePathForProject(final String id) {
+        return getProjectPath(getProjectArc(id), "cachePath");
+    }
+
+    public Integer getPrearchiveCodeForProject(final String id) {
+        final ArcProject project = getProjectArc(id);
+        if (project == null) {
+            log.warn("Got request for prearchive code for project {}, but couldn't find the arc project for that ID", id);
+            return null;
+        }
+
+        final Integer prearchiveCode = project.getPrearchiveCode();
+        log.debug("Got request for prearchive code for arc project {}, returning value \"{}\"", project.getId(), prearchiveCode);
+        return prearchiveCode;
+    }
+
+    public Integer getAutoQuarantineCodeForProject(final String id) {
+        final ArcProject project = getProjectArc(id);
+        if (project == null) {
+            log.warn("Got request for prearchive code for project {}, but couldn't find the arc project for that ID", id);
+            return null;
+        }
+
+        final Integer quarantineCode = project.getQuarantineCode();
+        log.debug("Got request for quarantine code for arc project {}, returning value \"{}\"", project.getId(), quarantineCode);
+        return quarantineCode;
+    }
+
+    public String getPrearchivePathForProject(final String id) {
+        return getProjectPath(getProjectArc(id), "prearchivePath");
+    }
+
+    public String getBuildPathForProject(final String id) {
+        return getProjectPath(getProjectArc(id), "buildPath");
+    }
+
+    public ArcProject getProjectArc(final String id) {
+        final ArcProject project = (ArcProject) getArcProjects().get(id);
+        log.debug("Got request for ArcProject with ID {}, {}", id, project != null ? "found it" : "didn't find it");
+        return project;
+    }
+
+    public boolean isComplete() {
+        return getGlobalpaths() != null && !StringUtils.isAnyBlank(getSiteId(), getSiteAdminEmail(), getGlobalpaths().getArchivepath(), getGlobalpaths().getPrearchivepath(), getGlobalpaths().getCachepath(), getGlobalpaths().getBuildpath(), getGlobalpaths().getFtppath());
+    }
+
+    private JdbcTemplate getTemplate() {
+        if (_template == null) {
+            _template = XDAT.getJdbcTemplate();
+        }
+        return _template;
+    }
+
+    private Map<String, ArcProjectI> getArcProjects() {
+        log.trace("Got request for list of arc projects");
+        if (!_projects.isEmpty() && Iterables.any(_projects.values(), _isStaleInstance)) {
+            log.info("Found {} projects, but at least one of them is stale (i.e. cached modified date is out of sync with persisted modified date), refreshing", _projects.size());
+            _projects.clear();
+        }
+        if (_projects.isEmpty()) {
+            try {
+                log.debug("No cached arc projects found, initializing");
+                // Call BaseElement.WrapItems() here because the super.getProjects_project() calls that, but it's
+                // difficult to force it to clear its cached list of ArcProject objects.
+                for (final Object object : BaseElement.WrapItems(getChildItems("projects/project"))) {
+                    final ArcProject project = (ArcProject) object;
+                    log.trace("Added arc project for project {} to cache", project.getId());
+                    _projects.put(project.getId(), project);
                 }
+            } catch (XFTInitException | ElementNotFoundException | FieldNotFoundException e) {
+                log.error("An error occurred trying to retrieve the list of arc projects", e);
+                return Collections.emptyMap();
             }
-            if (path==null || path.trim().equals("")){
-                ArcPathinfoI pathInfo= this.getGlobalpaths();
-                if (pathInfo!=null){
-                    path=addEndingSlash(pathInfo.getArchivepath())+id;
-                }
-            }
-        if (path==null){
-            path =addEndingSlash(".")+id;
         }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+
+        log.debug("Returning {} cached arc projects", _projects.size());
+        return _projects;
     }
 
-    public String getCachePathForProject(String id){
-        String path = null;
-            List<ArcProjectI> projects=this.getProjects_project();
-            for (ArcProjectI p : projects){
-                if (p.getId().equals(id)){
-                    ArcPathinfoI pathInfo= p.getPaths();
-                    if (pathInfo!=null){
-                        path=pathInfo.getCachepath();
-                    }
-                    break;
-                }
-            }
-            if (path==null || path.trim().equals("")){
-                ArcPathinfoI pathInfo= this.getGlobalpaths();
-                if (pathInfo!=null){
-                    path=addEndingSlash(pathInfo.getCachepath())+id;
-                }
-            }
-        if (path==null){
-            path =addEndingSlash(".")+id;
-        }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    private String getProjectPath(final ArcProject project, final String path) {
+        final String rawPath  = getRawPathForProject(project, path);
+        final String resolved = StringUtils.isNotBlank(rawPath) ? StringUtils.appendIfMissing(StringUtils.replaceChars(rawPath, '\\', '/'), "/") : null;
+        log.debug("Got request for path \"{}\" from arc project {}, returning value \"{}\"", path, project.getId(), resolved);
+        return resolved;
     }
 
-    public  Integer getPrearchiveCodeForProject(String id){
-        List<ArcProjectI> projects=this.getProjects_project();
-        for (ArcProjectI p : projects){
-            if (p.getId().equals(id)){
-            	return p.getPrearchiveCode();
-            }
-        }
-        return null;
+    private String getGlobalPath(final String path) {
+        final String rawPath  = getRawGlobalPath(path);
+        final String resolved = StringUtils.isNotBlank(rawPath) ? StringUtils.appendIfMissing(StringUtils.replaceChars(rawPath, '\\', '/'), "/") : null;
+        log.debug("Got request for global path \"{}\", returning value \"{}\"", path, resolved);
+        return resolved;
     }
 
-    public  Integer getAutoQuarantineCodeForProject(String id){
-        List<ArcProjectI> projects=this.getProjects_project();
-        for (ArcProjectI p : projects){
-            if (p.getId().equals(id)){
-            	return p.getQuarantineCode();
-            }
+    private String getRawPathForProject(final ArcProject project, final String path) {
+        if (project == null) {
+            log.warn("Got request for path \"{}\" from an arc project but the submitted project is null", path);
+            return null;
         }
-        return null;
+        final String projectPath = getPathInfoProperty(project.getPaths(), path);
+        if (StringUtils.isNotBlank(projectPath)) {
+            log.debug("Got request for path \"{}\" from arc project {}, returning value \"{}\"", path, project.getId(), projectPath);
+            return projectPath;
+        }
+        final String globalPath = getRawGlobalPath(project, path);
+        log.debug("Got request for path \"{}\" from arc project {}, but that wasn't set for the project. Returning global value for this path: \"{}\"", path, project.getId(), globalPath);
+        return globalPath;
     }
 
-    public  String getPrearchivePathForProject(String id){
-        String path = null;
-            List<ArcProjectI> projects=this.getProjects_project();
-            for (ArcProjectI p : projects){
-                if (p.getId().equals(id)){
-                    ArcPathinfoI pathInfo= p.getPaths();
-                    if (pathInfo!=null){
-                        path=pathInfo.getPrearchivepath();
-                    }
-                    break;
-                }
-            }
-            if (path==null || path.trim().equals("")){
-                ArcPathinfoI pathInfo= this.getGlobalpaths();
-                if (pathInfo!=null){
-                    path=addEndingSlash(pathInfo.getPrearchivepath())+id;
-                }
-            }
-        if (path==null){
-            path =addEndingSlash(".")+id;
-        }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    private String getRawGlobalPath(final String path) {
+        return getRawGlobalPath(null, path);
     }
 
-    public String getBuildPathForProject(String id){
-        String path = null;
-            List<ArcProjectI> projects=this.getProjects_project();
-            for (ArcProjectI p : projects){
-                if (p.getId().equals(id)){
-                    ArcPathinfoI pathInfo= p.getPaths();
-                    if (pathInfo!=null){
-                        path=pathInfo.getBuildpath();
-                    }
-                    break;
-                }
-            }
-            if (path==null || path.trim().equals("")){
-                ArcPathinfoI pathInfo= this.getGlobalpaths();
-                if (pathInfo!=null){
-                    path=pathInfo.getBuildpath();
-                }
-            }
-        if (path==null){
-            path =".";
-        }
-        path = path.replace('\\', '/');
-        if (!path.endsWith("/")){
-            path = path +"/";
-        }
-        return path;
+    private String getRawGlobalPath(final @Nullable ArcProject project, final String path) {
+        final String resolved = StringUtils.defaultIfBlank(getPathInfoProperty(getGlobalpaths(), path), ".");
+        return project != null ? Paths.get(resolved, project.getId()).toString() : resolved;
     }
 
-    public  ArcProject getProjectArc(String id){
-            List<ArcProjectI> projects=getProjects_project();
-            for (ArcProjectI p : projects){
-                if (p.getId().equals(id)){
-                    return (ArcProject)p;
-                }
+    private static String getPathInfoProperty(final ArcPathinfo pathInfo, final String path) {
+        if (pathInfo == null || StringUtils.isBlank(path)) {
+            return null;
+        }
+        try {
+            return pathInfo.getStringProperty(path);
+        } catch (ElementNotFoundException | FieldNotFoundException e) {
+            logger.error(e);
+            return null;
+        }
+    }
+
+    private static final String QUERY_ARC_PROJECT_LAST_MODIFIED = "SELECT "
+                                                                  + "    p.id, "
+                                                                  + "    m.last_modified "
+                                                                  + "FROM "
+                                                                  + "    arc_project p "
+                                                                  + "    LEFT JOIN arc_project_meta_data m ON p.project_info = m.meta_data_id";
+
+    private static final ResultSetExtractor<Map<String, Timestamp>> ARC_PROJECT_LAST_MODIFIED = new ResultSetExtractor<Map<String, Timestamp>>() {
+        @Override
+        public Map<String, Timestamp> extractData(final ResultSet results) throws SQLException, DataAccessException {
+            final Map<String, Timestamp> dates = new HashMap<>();
+            while (results.next()) {
+                dates.put(results.getString("id"), results.getTimestamp("last_modified"));
             }
-        return null;
-    }
-
-    public boolean isComplete(){
-        if (this.getSiteId()==null || this.getSiteId().equals("")){
-            return false;
+            return dates;
         }
+    };
 
-        if (this.getSiteAdminEmail()==null || this.getSiteAdminEmail().equals("")){
-            return false;
+    private final Predicate<ArcProjectI> _isStaleInstance = new Predicate<ArcProjectI>() {
+        @Override
+        public boolean apply(final ArcProjectI arcProject) {
+            final String                 id    = arcProject.getId();
+            final Map<String, Timestamp> dates = getTemplate().query(QUERY_ARC_PROJECT_LAST_MODIFIED, ARC_PROJECT_LAST_MODIFIED);
+            return !dates.containsKey(id) || dates.get(id).getTime() > ((ArcProject) arcProject).getItem().getLastModified().getTime();
         }
+    };
 
-        if (this.getGlobalpaths()==null){
-            return false;
-        }
-
-        if (this.getGlobalpaths().getArchivepath()==null || this.getGlobalpaths().getArchivepath().equals("")){
-            return false;
-        }
-
-        if (this.getGlobalpaths().getPrearchivepath()==null || this.getGlobalpaths().getPrearchivepath().equals("")){
-            return false;
-        }
-
-        if (this.getGlobalpaths().getCachepath()==null || this.getGlobalpaths().getCachepath().equals("")){
-            return false;
-        }
-
-        if (this.getGlobalpaths().getBuildpath()==null || this.getGlobalpaths().getBuildpath().equals("")){
-            return false;
-        }
-
-        if (this.getGlobalpaths().getFtppath()==null || this.getGlobalpaths().getFtppath().equals("")){
-            return false;
-        }
-
-        return true;
-    }
+    private final Map<String, ArcProjectI> _projects = new HashMap<>();
+    private       JdbcTemplate             _template;
 }

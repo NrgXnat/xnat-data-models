@@ -2833,14 +2833,11 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                             XnatImageassessordata.ChangePrimaryProject(user, (XnatImageassessordata) assessor, newProject, null, event, null);
                         }
 
-                        for (final XnatAbstractresourceI abstRes : assessor.getOut_file()) {
-                            final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, currentLabel, base, newSessionDir, existingRootPath, user, c);
-                            mover.setResource((XnatAbstractresource) abstRes);
-                            mover.call();
-                        }
-                        for (final XnatAbstractresourceI abstRes : assessor.getResources_resource()) {
-                            final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, currentLabel, base, newSessionDir, existingRootPath, user, c);
-                            mover.setResource((XnatAbstractresource) abstRes);
+                        final Set<XnatAbstractresourceI> resources = new HashSet<>(assessor.getOut_file());
+                        resources.addAll(assessor.getResources_resource());
+                        for (final XnatAbstractresourceI resource : resources) {
+                            final MoverMaker.Mover mover = MoverMaker.moveResource(resource, currentLabel, base, newSessionDir, existingRootPath, user, c);
+                            mover.setResource((XnatAbstractresource) resource);
                             mover.call();
                         }
                     }
