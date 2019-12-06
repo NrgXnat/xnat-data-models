@@ -1,7 +1,7 @@
 /*
  * xnat-data-models: build.gradle
  * XNAT http://www.xnat.org
- * Copyright (c) 2018, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6-SNAPSHOT"
+        vXnat = "1.7.6"
     }
     repositories {
         mavenLocal()
@@ -30,7 +30,7 @@ buildscript {
     dependencies {
         classpath "io.franzbecker:gradle-lombok:3.1.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
-        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.6-SNAPSHOT"
+        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.6"
     }
 
     configurations {
@@ -349,7 +349,7 @@ publishing.publications {
             def root = asNode()
             root.appendNode('name', 'XNAT Data Models')
             root.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
-            root.appendNode('inceptionYear', '2016')
+            root.appendNode('inceptionYear', '2019')
 
             def scm = root.appendNode('scm')
             scm.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
