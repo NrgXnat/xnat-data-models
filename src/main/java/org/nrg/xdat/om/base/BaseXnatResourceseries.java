@@ -15,7 +15,7 @@ import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
-import org.nrg.xft.utils.FileUtils.OldFileHandlerI;
+import org.nrg.xft.utils.FileUtils.FileHandlerI;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xft.utils.XftStringUtils;
 
@@ -258,7 +258,7 @@ public class BaseXnatResourceseries extends AutoXnatResourceseries {
     	}
     	
     	for(File f: this.getCorrespondingFiles(rootPath)){
-    		FileUtils.MoveFile(f, new File(newFile,f.getName()), true, true,new OldFileHandlerI(){
+    		FileUtils.MoveFile(f, new File(newFile,f.getName()), true, true,new FileHandlerI() {
 				@Override
 				public boolean handle(File f) {
 					try {
