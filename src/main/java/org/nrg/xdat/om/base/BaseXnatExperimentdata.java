@@ -8,6 +8,9 @@
  */
 package org.nrg.xdat.om.base;
 
+import com.google.common.base.Optional;
+import com.google.common.base.Predicate;
+import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -50,6 +53,7 @@ import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
 import org.restlet.data.Status;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.sql.SQLException;
 import java.text.DateFormat;
@@ -400,12 +404,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     }
 
     public static synchronized String CreateNewID() throws Exception{
-    	IDGeneratorI generator = IDGeneratorFactory.GetIDGenerator("org.nrg.xnat.turbine.utils.IDGenerator");
-        assert generator != null;
-    	generator.setTable("xnat_experimentData");
-    	generator.setDigits(5);
-    	generator.setColumn("id");
-    	return generator.generateIdentifier();
+        return IDGeneratorFactory.getInstance().getIDGenerator("xnat_experimentData").generateIdentifier();
     }
 
     /**
@@ -858,21 +857,18 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 	}
 
 	public String getResourceCatalogRootPathByLabel(final String label) {
-		String rtn = null;
-        for (final Object file : getResources_resource()) {
-       	    if (file instanceof XnatResourcecatalog) {
-       	    	String tag = ((XnatResourcecatalog)file).getLabel();
-       	    	if (tag != null && tag.equals(label)) {
-       	    		rtn =((XnatResourcecatalog)file).getUri();
-       	    		int index = rtn.lastIndexOf("/");
-       	    		if (index != -1)
-       	    			rtn = rtn.substring(0, index);
-       	    		break;
-       	    	}
-    	    }
-        }
-        return rtn;
-	}
+        return getUriForMatchingCatalog(label, getResources_resource());
+    }
+
+	public static String getUriForMatchingCatalog(final String label, final List<XnatAbstractresourceI> resources) {
+        final Optional<XnatAbstractresourceI> first = Iterables.tryFind(resources, new Predicate<XnatAbstractresourceI>() {
+            @Override
+            public boolean apply(@Nullable final XnatAbstractresourceI resource) {
+                return resource instanceof XnatResourcecatalog && StringUtils.equalsIgnoreCase(label, resource.getLabel()) && StringUtils.contains(((XnatResourcecatalog) resource).getUri(), "/");
+            }
+        });
+        return first.isPresent() ? StringUtils.substringBeforeLast(((XnatResourcecatalog) first.get()).getUri(), "/") : null;
+    }
 
 	public static void SaveSharedProject(XnatExperimentdataShare pp, XnatExperimentdata expt,UserI user,final EventDetails event) throws Exception{
 		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, expt.getItem(),event);
