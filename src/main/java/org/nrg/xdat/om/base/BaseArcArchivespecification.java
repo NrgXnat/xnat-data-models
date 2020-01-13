@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -36,8 +37,9 @@ import org.nrg.xft.exception.FieldNotFoundException;
 import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xft.security.UserI;
 import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.ResultSetExtractor;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 /**
  * @author XDAT
@@ -162,18 +164,42 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return getGlobalpaths() != null && !StringUtils.isAnyBlank(getSiteId(), getSiteAdminEmail(), getGlobalpaths().getArchivepath(), getGlobalpaths().getPrearchivepath(), getGlobalpaths().getCachepath(), getGlobalpaths().getBuildpath(), getGlobalpaths().getFtppath());
     }
 
-    private JdbcTemplate getTemplate() {
+    private NamedParameterJdbcTemplate getTemplate() {
         if (_template == null) {
-            _template = XDAT.getJdbcTemplate();
+            _template = XDAT.getNamedParameterJdbcTemplate();
         }
         return _template;
     }
 
     private Map<String, ArcProjectI> getArcProjects() {
         log.trace("Got request for list of arc projects");
-        if (!_projects.isEmpty() && Iterables.any(_projects.values(), _isStaleInstance)) {
-            log.info("Found {} projects, but at least one of them is stale (i.e. cached modified date is out of sync with persisted modified date), refreshing", _projects.size());
-            _projects.clear();
+        if (!_projects.isEmpty()) {
+            final StaleArcProjectPredicate isStaleInstance = new StaleArcProjectPredicate(getTemplate());
+            final Iterator<ArcProjectI>    staleInstances  = Iterables.filter(_projects.values(), isStaleInstance).iterator();
+            if (staleInstances.hasNext()) {
+                log.info("Found {} projects, but at least one of them is stale (i.e. cached modified date is out of sync with persisted modified date), refreshing", _projects.size());
+                final Map<String, ArcProjectI> updated = new HashMap<>();
+                final List<String>             removed = new ArrayList<>();
+                while (staleInstances.hasNext()) {
+                    final ArcProjectI arcProject   = staleInstances.next();
+                    final String      arcProjectId = arcProject.getId();
+                    if (!arcProjectExists(arcProjectId)) {
+                        removed.add(arcProjectId);
+                    } else {
+                        final ArcProject retrieved = ArcProject.getArcProjectsByArcProjectId(arcProjectId, getUser(), false);
+                        if (retrieved != null) {
+                            updated.put(arcProjectId, retrieved);
+                        } else {
+                            log.error("The arc project with ID {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it as user {} I got null. Adding it to removed projects, but this is weird.", arcProject, getUser().getUsername());
+                            removed.add(arcProjectId);
+                        }
+                    }
+                }
+                for (final String removedId : removed) {
+                    _projects.remove(removedId);
+                }
+                _projects.putAll(updated);
+            }
         }
         if (_projects.isEmpty()) {
             try {
@@ -233,6 +259,10 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return project != null ? Paths.get(resolved, project.getId()).toString() : resolved;
     }
 
+    private boolean arcProjectExists(final String arcProjectId) {
+        return _template.queryForObject(QUERY_ARC_PROJECT_EXISTS, new MapSqlParameterSource("id", arcProjectId), Boolean.class);
+    }
+
     private static String getPathInfoProperty(final ArcPathinfo pathInfo, final String path) {
         if (pathInfo == null || StringUtils.isBlank(path)) {
             return null;
@@ -245,6 +275,25 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         }
     }
 
+    private static class StaleArcProjectPredicate implements Predicate<ArcProjectI> {
+        StaleArcProjectPredicate(final NamedParameterJdbcTemplate template) {
+            _projectDates = template.query(QUERY_ARC_PROJECT_LAST_MODIFIED, ARC_PROJECT_LAST_MODIFIED);
+        }
+
+        @Override
+        public boolean apply(final ArcProjectI arcProject) {
+            final String arcProjectId = arcProject.getId();
+            if (!_projectDates.containsKey(arcProjectId)) {
+                return true;
+            }
+            final Timestamp timestamp = _projectDates.get(arcProjectId);
+            return timestamp == null || timestamp.getTime() > ((ArcProject) arcProject).getItem().getLastModified().getTime();
+        }
+
+        private final Map<String, Timestamp> _projectDates;
+    }
+
+    private static final String QUERY_ARC_PROJECT_EXISTS        = "SELECT EXISTS(SELECT TRUE FROM arc_project WHERE id = :id) AS exists";
     private static final String QUERY_ARC_PROJECT_LAST_MODIFIED = "SELECT "
                                                                   + "    p.id, "
                                                                   + "    m.last_modified "
@@ -263,15 +312,6 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         }
     };
 
-    private final Predicate<ArcProjectI> _isStaleInstance = new Predicate<ArcProjectI>() {
-        @Override
-        public boolean apply(final ArcProjectI arcProject) {
-            final String                 id    = arcProject.getId();
-            final Map<String, Timestamp> dates = getTemplate().query(QUERY_ARC_PROJECT_LAST_MODIFIED, ARC_PROJECT_LAST_MODIFIED);
-            return !dates.containsKey(id) || dates.get(id).getTime() > ((ArcProject) arcProject).getItem().getLastModified().getTime();
-        }
-    };
-
-    private final Map<String, ArcProjectI> _projects = new HashMap<>();
-    private       JdbcTemplate             _template;
+    private final Map<String, ArcProjectI>   _projects = new HashMap<>();
+    private       NamedParameterJdbcTemplate _template;
 }
