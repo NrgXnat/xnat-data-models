@@ -1,7 +1,7 @@
 /*
  * xnat-data-models: build.gradle
  * XNAT http://www.xnat.org
- * Copyright (c) 2018, Washington University School of Medicine
+ * Copyright (c) 2019, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -9,8 +9,8 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6-SNAPSHOT"
-        vXnatDev = "1.7.6.RAD-SNAPSHOT"
+        vXnatDev = "1.7.6.RAD"
+        vXnat = "1.7.6"
     }
     repositories {
         mavenLocal()
@@ -69,6 +69,7 @@ buildscript {
         all*.exclude group: 'javax.servlet', module: 'servlet-api'
         all*.exclude group: 'javax.sql', module: 'jdbc-stdext'
         all*.exclude group: 'javax.transaction', module: 'jta'
+	all*.exclude group: 'javax.xml', module: 'xml'
         all*.exclude group: 'jdbc', module: 'jdbc'
         all*.exclude group: 'jms', module: 'jms'
         all*.exclude group: 'jython', module: 'jython'
@@ -155,6 +156,7 @@ configurations {
         exclude group: 'javax.servlet', module: 'servlet-api'
         exclude group: 'javax.sql', module: 'jdbc-stdext'
         exclude group: 'javax.transaction', module: 'jta'
+	exclude group: 'javax.xml', module: 'xml'
         exclude group: 'jdbc', module: 'jdbc'
         exclude group: 'jms', module: 'jms'
         exclude group: 'jython', module: 'jython'
@@ -208,6 +210,7 @@ dependencies {
     implementation "org.nrg.xnat:xnatsrb"
 
     implementation "org.springframework:spring-web"
+    implementation "org.springframework:spring-jdbc"
     implementation "org.springframework.security:spring-security-core"
     implementation "org.hibernate:hibernate-core"
     implementation 'io.projectreactor:reactor-bus'
@@ -365,7 +368,7 @@ publishing.publications {
             def root = asNode()
             root.appendNode('name', 'XNAT Data Models')
             root.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
-            root.appendNode('inceptionYear', '2016')
+            root.appendNode('inceptionYear', '2019')
 
             def scm = root.appendNode('scm')
             scm.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')

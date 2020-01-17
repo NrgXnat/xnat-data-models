@@ -404,12 +404,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     }
 
     public static synchronized String CreateNewID() throws Exception{
-    	IDGeneratorI generator = IDGeneratorFactory.GetIDGenerator("org.nrg.xnat.turbine.utils.IDGenerator");
-        assert generator != null;
-    	generator.setTable("xnat_experimentData");
-    	generator.setDigits(5);
-    	generator.setColumn("id");
-    	return generator.generateIdentifier();
+        return IDGeneratorFactory.getInstance().getIDGenerator("xnat_experimentData").generateIdentifier();
     }
 
     /**
