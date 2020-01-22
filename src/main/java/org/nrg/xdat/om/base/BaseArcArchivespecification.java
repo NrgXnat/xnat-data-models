@@ -182,16 +182,16 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
                 final List<String>             removed = new ArrayList<>();
                 while (staleInstances.hasNext()) {
                     final ArcProjectI arcProject   = staleInstances.next();
-                    final String      arcProjectId = arcProject.getId();
-                    if (!arcProjectExists(arcProjectId)) {
-                        removed.add(arcProjectId);
+                    final String      projectId = arcProject.getId();
+                    if (!arcProjectExists(projectId)) {
+                        removed.add(projectId);
                     } else {
-                        final ArcProject retrieved = ArcProject.getArcProjectsByArcProjectId(arcProjectId, getUser(), false);
+                        final ArcProject retrieved = ArcProject.getArcProjectsById(projectId, getUser(), false);
                         if (retrieved != null) {
-                            updated.put(arcProjectId, retrieved);
+                            updated.put(projectId, retrieved);
                         } else {
-                            log.error("The arc project with ID {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it as user {} I got null. Adding it to removed projects, but this is weird.", arcProject, getUser().getUsername());
-                            removed.add(arcProjectId);
+                            log.error("The arc project {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it as user {} I got null. Adding it to removed projects, but this is weird.", arcProject, getUser().getUsername());
+                            removed.add(projectId);
                         }
                     }
                 }
