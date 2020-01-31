@@ -439,11 +439,11 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 	public void validate(String expectedPath) throws Exception{
 		
 		if(StringUtils.isBlank(this.getId())){
-			throw new IllegalArgumentException();
+			throw new IllegalArgumentException("No ID specified for the path " + expectedPath + " on scan " + getId() + " (" + StringUtils.defaultIfBlank(getType(), getSeriesDescription()) + ") for session " + getImageSessionId() + " in project " + getProject());
 		}	
 		
 		if(!XftStringUtils.isValidId(getId())){
-			throw new IllegalArgumentException("Identifiers cannot use special characters.");
+			throw new IllegalArgumentException("Identifiers cannot use special characters: " + getId());
 		}
 		
 		for(final XnatAbstractresourceI res: this.getFile()){
