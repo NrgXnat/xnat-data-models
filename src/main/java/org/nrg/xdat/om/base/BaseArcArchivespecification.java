@@ -23,6 +23,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
+import javassist.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.XDAT;
@@ -84,7 +85,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
     @Override
     public void setProjects_project(final ItemI item) throws Exception {
         log.debug("Setting the arc projects from an item of type {}", item.getXSIType());
-        _projects.clear();
+        clearArcProjectCache();
         super.setProjects_project(item);
     }
 
@@ -94,7 +95,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
     @Override
     public void removeProjects_project(final int index) throws java.lang.IndexOutOfBoundsException {
         log.debug("Removing the arc project at index {}", index);
-        _projects.clear();
+        clearArcProjectCache();
         super.removeProjects_project(index);
     }
 
@@ -114,14 +115,17 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return getGlobalPath("buildPath");
     }
 
+    @Nullable
     public String getArchivePathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "archivePath");
     }
 
+    @Nullable
     public String getCachePathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "cachePath");
     }
 
+    @Nullable
     public Integer getPrearchiveCodeForProject(final String id) {
         final ArcProject project = getProjectArc(id);
         if (project == null) {
@@ -134,6 +138,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return prearchiveCode;
     }
 
+    @Nullable
     public Integer getAutoQuarantineCodeForProject(final String id) {
         final ArcProject project = getProjectArc(id);
         if (project == null) {
@@ -146,16 +151,28 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return quarantineCode;
     }
 
+    @Nullable
     public String getPrearchivePathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "prearchivePath");
     }
 
+    @Nullable
     public String getBuildPathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "buildPath");
     }
 
+    @Nullable
     public ArcProject getProjectArc(final String id) {
-        final ArcProject project = (ArcProject) getArcProjects().get(id);
+        ArcProject project = (ArcProject) getArcProjects().get(id);
+        if (project == null) {
+            // clear the cache and try again
+            clearArcProjectCache();
+            project = (ArcProject) getArcProjects().get(id);
+        }
+        if (project == null) {
+            String message = "Unable to find arc project with id " + id;
+            logger.error(message, new NotFoundException(message));
+        }
         log.debug("Got request for ArcProject with ID {}, {}", id, project != null ? "found it" : "didn't find it");
         return project;
     }
@@ -171,7 +188,11 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return _template;
     }
 
-    private Map<String, ArcProjectI> getArcProjects() {
+    private synchronized void clearArcProjectCache() {
+        _projects.clear();
+    }
+
+    private synchronized Map<String, ArcProjectI> getArcProjects() {
         log.trace("Got request for list of arc projects");
         if (!_projects.isEmpty()) {
             final StaleArcProjectPredicate isStaleInstance = new StaleArcProjectPredicate(getTemplate());
@@ -181,8 +202,8 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
                 final Map<String, ArcProjectI> updated = new HashMap<>();
                 final List<String>             removed = new ArrayList<>();
                 while (staleInstances.hasNext()) {
-                    final ArcProjectI arcProject   = staleInstances.next();
-                    final String      projectId = arcProject.getId();
+                    final ArcProjectI arcProject    = staleInstances.next();
+                    final String      projectId     = arcProject.getId();
                     if (!arcProjectExists(projectId)) {
                         removed.add(projectId);
                     } else {
@@ -221,7 +242,11 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return _projects;
     }
 
+    @Nullable
     private String getProjectPath(final ArcProject project, final String path) {
+        if (project == null) {
+            return null;
+        }
         final String rawPath  = getRawPathForProject(project, path);
         final String resolved = StringUtils.isNotBlank(rawPath) ? StringUtils.appendIfMissing(StringUtils.replaceChars(rawPath, '\\', '/'), "/") : null;
         log.debug("Got request for path \"{}\" from arc project {}, returning value \"{}\"", path, project.getId(), resolved);
