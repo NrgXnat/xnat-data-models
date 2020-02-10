@@ -374,7 +374,7 @@
 			<xs:annotation>
 				<xs:appinfo>
 					<xdat:field baseElement="xnat:projectData" baseCol="id" uniqueComposite="PROJ_SUBJ">
-						<xdat:relation onDelete="CASCADE"/>
+						<xdat:relation onDelete="cascade"/>
 						<xdat:sqlField name="project"/>
 					</xdat:field>
 				</xs:appinfo>
@@ -384,7 +384,7 @@
 			<xs:annotation>
 				<xs:appinfo>
 					<xdat:field baseElement="xnat:subjectData" baseCol="id" uniqueComposite="PROJ_SUBJ">
-						<xdat:relation onDelete="CASCADE"/>
+						<xdat:relation onDelete="cascade"/>
 						<xdat:sqlField name="subject_id"/>
 					</xdat:field>
 				</xs:appinfo>
@@ -660,6 +660,50 @@
 				<xs:attribute name="status" type="xs:string" use="optional"/>
                 <xs:attribute name="protocolVersion" type="xs:integer" use="optional"/>
                 <xs:attribute name="protocolId" type="xs:string" use="optional"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="abstractProjectAsset">
+		<xs:annotation>
+			<xs:appinfo>
+				<xdat:element abstract="true" displayIdentifiers="label"/>
+			</xs:appinfo>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:genericData">
+				<xs:sequence>
+					<xs:element name="subjects" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="subject" type="xnat:subjectData" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation relationType="multi" relationName="xnat_projectAsset_subjectData"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="experiments" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="experiment" type="xnat:experimentData" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation relationType="multi" relationName="xnat_projectAsset_experimentData"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>

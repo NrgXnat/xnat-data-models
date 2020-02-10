@@ -336,7 +336,7 @@ publishing {
                 def root = asNode()
                 root.appendNode("name", "XNAT Data Models")
                 root.appendNode("url", "https://bitbucket.org/xnatdev/xnat-data-plugin")
-                root.appendNode("inceptionYear", "2019")
+                root.appendNode("inceptionYear", "2016")
 
                 def scm = root.appendNode("scm")
                 scm.appendNode("url", "https://bitbucket.org/xnatdev/xnat-data-plugin")
