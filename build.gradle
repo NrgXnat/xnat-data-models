@@ -1,7 +1,7 @@
 /*
  * xnat-data-models: build.gradle
- * XNAT http://www.xnat.org
- * Copyright (c) 2018, Washington University School of Medicine
+ * XNAT https://www.xnat.org
+ * Copyright (c) 2020, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -9,101 +9,86 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6-SNAPSHOT"
+        vXnat = "1.7.7-SNAPSHOT"
         vXnatDev = "1.8.0-eventservice-SNAPSHOT"
     }
+
     repositories {
         mavenLocal()
         jcenter()
         mavenCentral()
-        maven {
-            url "https://plugins.gradle.org/m2/"
-        }
-        maven {
-            url "https://nrgxnat.jfrog.io/nrgxnat/libs-release"
-            name "XNAT Release Repository"
-        }
-        maven {
-            url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
-            name "XNAT Snapshot Repository"
-        }
+        maven { url "https://plugins.gradle.org/m2/" }
+        maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
+        maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
     }
+
     dependencies {
-        classpath "io.franzbecker:gradle-lombok:3.1.0"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
-        classpath "org.nrg.xdat.build:xdat-data-builder:1.7.6-SNAPSHOT"
+        classpath "io.franzbecker:gradle-lombok:3.2.0"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
+        classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
 
     configurations {
-        all*.exclude group: 'avalon-framework'
-        all*.exclude group: 'avalon-logkit'
-        all*.exclude group: 'com.metaparadigm'
-        all*.exclude group: 'com.sun.mail'
-        all*.exclude group: 'excalibur-component'
-        all*.exclude group: 'excalibur-instrument'
-        all*.exclude group: 'excalibur-logger'
-        all*.exclude group: 'excalibur-pool'
-        all*.exclude group: 'fop'
-        all*.exclude group: 'fulcrum'
-        all*.exclude group: 'geronimo-spec'
-        all*.exclude group: 'hsqldb'
-        all*.exclude group: 'imagej'
-        all*.exclude group: 'jamon'
-        all*.exclude group: 'jakarta-regexp'
-        all*.exclude group: 'org.apache.geronimo.specs'
-        all*.exclude group: 'velocity'
-        all*.exclude group: 'xmlrpc'
-        all*.exclude group: 'ant', module: 'ant'
-        all*.exclude group: 'commons-email', module: 'commons-email'
-        all*.exclude group: 'edu.ucar', module: 'netcdf'
-        all*.exclude group: 'javax.jms', module: 'jms'
-        all*.exclude group: 'javax.mail', module: 'mail'
-        all*.exclude group: 'javax.servlet', module: 'servlet-api'
-        all*.exclude group: 'javax.sql', module: 'jdbc-stdext'
-        all*.exclude group: 'javax.transaction', module: 'jta'
-        all*.exclude group: 'jdbc', module: 'jdbc'
-        all*.exclude group: 'jms', module: 'jms'
-        all*.exclude group: 'jython', module: 'jython'
-        all*.exclude group: 'org.nrg', module: 'nrg'
-        all*.exclude group: 'net.sf.saxon', module: 'saxon'
-        all*.exclude group: 'stax', module: 'stax-api'
-        all*.exclude group: 'xml-apis', module: 'xml-apis'
-        all*.exclude module: 'commons-beanutils-core'
-        all*.exclude module: 'log4j-slf4j-impl'
-        all*.exclude module: 'pipelineCNDAXNAT'
-        all*.exclude module: 'slf4j-simple'
+        all*.exclude group: "avalon-framework"
+        all*.exclude group: "avalon-logkit"
+        all*.exclude group: "com.metaparadigm"
+        all*.exclude group: "com.sun.mail"
+        all*.exclude group: "excalibur-component"
+        all*.exclude group: "excalibur-instrument"
+        all*.exclude group: "excalibur-logger"
+        all*.exclude group: "excalibur-pool"
+        all*.exclude group: "fop"
+        all*.exclude group: "fulcrum"
+        all*.exclude group: "geronimo-spec"
+        all*.exclude group: "hsqldb"
+        all*.exclude group: "imagej"
+        all*.exclude group: "jamon"
+        all*.exclude group: "jakarta-regexp"
+        all*.exclude group: "org.apache.geronimo.specs"
+        all*.exclude group: "velocity"
+        all*.exclude group: "xmlrpc"
+        all*.exclude group: "ant", module: "ant"
+        all*.exclude group: "commons-email", module: "commons-email"
+        all*.exclude group: "edu.ucar", module: "netcdf"
+        all*.exclude group: "javax.jms", module: "jms"
+        all*.exclude group: "javax.mail", module: "mail"
+        all*.exclude group: "javax.servlet", module: "servlet-api"
+        all*.exclude group: "javax.sql", module: "jdbc-stdext"
+        all*.exclude group: "javax.transaction", module: "jta"
+        all*.exclude group: "javax.xml", module: "xml"
+        all*.exclude group: "jdbc", module: "jdbc"
+        all*.exclude group: "jms", module: "jms"
+        all*.exclude group: "jython", module: "jython"
+        all*.exclude group: "org.nrg", module: "nrg"
+        all*.exclude group: "net.sf.saxon", module: "saxon"
+        all*.exclude group: "stax", module: "stax-api"
+        all*.exclude group: "xml-apis", module: "xml-apis"
+        all*.exclude module: "commons-beanutils-core"
+        all*.exclude module: "log4j-slf4j-impl"
+        all*.exclude module: "pipelineCNDAXNAT"
+        all*.exclude module: "slf4j-simple"
     }
 }
 
 group "org.nrg.xnat"
 version vXnatDev
 
-apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
-apply plugin: "maven"
 apply plugin: "maven-publish"
 apply plugin: "jacoco"
 apply plugin: "idea"
 apply plugin: "eclipse"
 apply plugin: "io.franzbecker.gradle-lombok"
+apply plugin: "io.spring.dependency-management"
 apply plugin: "xdat-data-builder"
 
 repositories {
     mavenLocal()
-    maven {
-        url "http://maven.imagej.net/content/groups/public"
-        name "ImageJ Maven Repository"
-    }
+    maven { url "https://maven.imagej.net/content/groups/public" }
     jcenter()
     mavenCentral()
-    maven {
-        url "https://nrgxnat.jfrog.io/nrgxnat/libs-release"
-        name "XNAT Release Repository"
-    }
-    maven {
-        url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot"
-        name "XNAT Snapshot Repository"
-    }
+    maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
+    maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
 }
 
 sourceCompatibility = 1.8
@@ -113,44 +98,45 @@ configurations {
     javadocCoverage
 
     all {
-        exclude group: 'avalon-framework'
-        exclude group: 'avalon-logkit'
-        exclude group: 'com.metaparadigm'
-        exclude group: 'com.sun.mail'
-        exclude group: 'excalibur-component'
-        exclude group: 'excalibur-instrument'
-        exclude group: 'excalibur-logger'
-        exclude group: 'excalibur-pool'
-        exclude group: 'fop'
-        exclude group: 'geronimo-spec'
-        exclude group: 'hsqldb'
-        exclude group: 'imagej'
-        exclude group: 'jamon'
-        exclude group: 'jakarta-regexp'
-        exclude group: 'org.apache.geronimo.specs'
-        exclude group: 'velocity'
-        exclude group: 'xmlrpc'
-        exclude group: 'ant', module: 'ant'
-        exclude group: 'commons-email', module: 'commons-email'
-        exclude group: 'edu.ucar', module: 'netcdf'
-        exclude group: 'javax.jms', module: 'jms'
-        exclude group: 'javax.mail', module: 'mail'
-        exclude group: 'javax.servlet', module: 'servlet-api'
-        exclude group: 'javax.sql', module: 'jdbc-stdext'
-        exclude group: 'javax.transaction', module: 'jta'
-        exclude group: 'jdbc', module: 'jdbc'
-        exclude group: 'jms', module: 'jms'
-        exclude group: 'jython', module: 'jython'
-        exclude group: 'org.nrg', module: 'nrg'
-        exclude group: 'org.nrg.xdat', module: 'beans'
-        exclude group: 'net.sf.saxon', module: 'saxon'
-        exclude group: 'stax', module: 'stax-api'
-        exclude group: 'xml-apis', module: 'xml-apis'
-        exclude group: 'xerces'
-        exclude module: 'commons-beanutils-core'
-        exclude module: 'log4j-slf4j-impl'
-        exclude module: 'pipelineCNDAXNAT'
-        exclude module: 'slf4j-simple'
+        exclude group: "avalon-framework"
+        exclude group: "avalon-logkit"
+        exclude group: "com.metaparadigm"
+        exclude group: "com.sun.mail"
+        exclude group: "excalibur-component"
+        exclude group: "excalibur-instrument"
+        exclude group: "excalibur-logger"
+        exclude group: "excalibur-pool"
+        exclude group: "fop"
+        exclude group: "geronimo-spec"
+        exclude group: "hsqldb"
+        exclude group: "imagej"
+        exclude group: "jamon"
+        exclude group: "jakarta-regexp"
+        exclude group: "org.apache.geronimo.specs"
+        exclude group: "velocity"
+        exclude group: "xmlrpc"
+        exclude group: "ant", module: "ant"
+        exclude group: "commons-email", module: "commons-email"
+        exclude group: "edu.ucar", module: "netcdf"
+        exclude group: "javax.jms", module: "jms"
+        exclude group: "javax.mail", module: "mail"
+        exclude group: "javax.servlet", module: "servlet-api"
+        exclude group: "javax.sql", module: "jdbc-stdext"
+        exclude group: "javax.transaction", module: "jta"
+	    exclude group: "javax.xml", module: "xml"
+        exclude group: "jdbc", module: "jdbc"
+        exclude group: "jms", module: "jms"
+        exclude group: "jython", module: "jython"
+        exclude group: "org.nrg", module: "nrg"
+        exclude group: "org.nrg.xdat", module: "beans"
+        exclude group: "net.sf.saxon", module: "saxon"
+        exclude group: "stax", module: "stax-api"
+        exclude group: "xml-apis", module: "xml-apis"
+        exclude group: "xerces"
+        exclude module: "commons-beanutils-core"
+        exclude module: "log4j-slf4j-impl"
+        exclude module: "pipelineCNDAXNAT"
+        exclude module: "slf4j-simple"
     }
 }
 
@@ -190,9 +176,10 @@ dependencies {
     implementation "org.nrg.xnat:xnatsrb"
 
     implementation "org.springframework:spring-web"
+    implementation "org.springframework:spring-jdbc"
     implementation "org.springframework.security:spring-security-core"
     implementation "org.hibernate:hibernate-core"
-    implementation 'io.projectreactor:reactor-bus'
+    implementation "io.projectreactor:reactor-bus"
     implementation "org.apache.commons:commons-lang3"
     implementation "org.restlet:org.restlet"
     implementation "org.reflections:reflections"
@@ -205,6 +192,7 @@ dependencies {
         transitive = false
     }
 
+    implementation "org.dspace:jargon"
     implementation "ecs:ecs"
 
     implementation "org.slf4j:slf4j-api"
@@ -212,8 +200,9 @@ dependencies {
     implementation "org.slf4j:jul-to-slf4j"
     implementation "log4j:log4j"
 
-    implementation "org.dspace:jargon"
-    implementation("stratum:stratum") {
+    // For some reason, this dependency requires the version to be specified
+    // explicitly, even though the version is in the BOM.
+    implementation("stratum:stratum:1.0") {
         transitive = false
     }
 
@@ -297,7 +286,7 @@ lombok {
 if (JavaVersion.current().isJava8Compatible()) {
     allprojects {
         tasks.withType(Javadoc) {
-            options.addStringOption('Xdoclint:none', '-quiet')
+            options.addStringOption("Xdoclint:none", "-quiet")
         }
     }
 }
@@ -321,66 +310,67 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
 sourceSets {
     main {
         java {
-            srcDir 'src/main/java'
-            srcDir 'build/xnat-generated/src/main/java'
+            srcDir "src/main/java"
+            srcDir "build/xnat-generated/src/main/java"
         }
         resources {
-            srcDir 'src/main/resources'
-            srcDir 'build/xnat-generated/src/main/resources'
+            srcDir "src/main/resources"
+            srcDir "build/xnat-generated/src/main/resources"
         }
     }
 }
 
-publishing.publications {
-    mavenJava(MavenPublication) {
-        from components.java
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
 
-        artifact sourceJar {
-            classifier "sources"
-        }
+            artifact sourceJar {
+                classifier "sources"
+            }
 
-        artifact javadocJar {
-            classifier "javadoc"
-        }
+            artifact javadocJar {
+                classifier "javadoc"
+            }
 
-        pom.withXml {
-            def root = asNode()
-            root.appendNode('name', 'XNAT Data Models')
-            root.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
-            root.appendNode('inceptionYear', '2016')
+            pom.withXml {
+                def root = asNode()
+                root.appendNode("name", "XNAT Data Models")
+                root.appendNode("url", "https://bitbucket.org/xnatdev/xnat-data-plugin")
+                root.appendNode("inceptionYear", "2016")
 
-            def scm = root.appendNode('scm')
-            scm.appendNode('url', 'https://bitbucket.org/xnatdev/xnat-data-plugin')
-            scm.appendNode('connection', 'scm:https://bitbucket.org/xnatdev/xnat-data-plugin.git')
-            scm.appendNode('developerConnection', 'scm:git://bitbucket.org/xnatdev/xnat-data-plugin.git')
+                def scm = root.appendNode("scm")
+                scm.appendNode("url", "https://bitbucket.org/xnatdev/xnat-data-plugin")
+                scm.appendNode("connection", "scm:https://bitbucket.org/xnatdev/xnat-data-plugin.git")
+                scm.appendNode("developerConnection", "scm:git://bitbucket.org/xnatdev/xnat-data-plugin.git")
 
-            def license = root.appendNode('licenses').appendNode('license')
-            license.appendNode('name', 'Simplified BSD 2-Clause License')
-            license.appendNode('url', 'http://xnat.org/about/license.php')
-            license.appendNode('distribution', 'repo')
+                def license = root.appendNode("licenses").appendNode("license")
+                license.appendNode("name", "Simplified BSD 2-Clause License")
+                license.appendNode("url", "https://xnat.org/about/license.php")
+                license.appendNode("distribution", "repo")
 
-            def developers = root.appendNode('developers')
+                def developers = root.appendNode("developers")
 
-            def tolsen = developers.appendNode('developer')
-            tolsen.appendNode('id', 'timolsen23')
-            tolsen.appendNode('name', 'Tim Olsen')
-            tolsen.appendNode('email', 'tim@deck5consulting.com')
+                def tolsen = developers.appendNode("developer")
+                tolsen.appendNode("id", "timolsen23")
+                tolsen.appendNode("name", "Tim Olsen")
+                tolsen.appendNode("email", "tim@deck5consulting.com")
+            }
         }
     }
-}
-
-publishing.repositories {
-    maven {
-        credentials {
-            // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
-            // line in the form -PrepoUsername=foo -PrepoPassword=bar.
-            username propertyWithDefault('repoUsername', 'username')
-            password propertyWithDefault('repoPassword', 'password')
-        }
-        if (project.version.endsWith('-SNAPSHOT')) {
-            url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
-        } else {
-            url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
+    repositories {
+        maven {
+            credentials {
+                // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
+                // line in the form -PrepoUsername=foo -PrepoPassword=bar.
+                username propertyWithDefault("repoUsername", "username")
+                password propertyWithDefault("repoPassword", "password")
+            }
+            if (project.version.endsWith("-SNAPSHOT")) {
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
+            } else {
+                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
+            }
         }
     }
 }

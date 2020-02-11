@@ -1144,12 +1144,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     }
 
     public static String CreateNewID() throws Exception{
-    	IDGeneratorI generator = IDGeneratorFactory.GetIDGenerator("org.nrg.xnat.turbine.utils.IDGenerator");
-		assert generator != null;
-    	generator.setTable("xnat_subjectData");
-    	generator.setDigits(5);
-    	generator.setColumn("id");
-    	return generator.generateIdentifier();
+		return IDGeneratorFactory.getInstance().getIDGenerator("xnat_subjectData").generateIdentifier();
     }
 
     public void moveToProject(final XnatProjectdata newProject, final String newLabel, final UserI user, final EventMetaI ci) throws Exception {

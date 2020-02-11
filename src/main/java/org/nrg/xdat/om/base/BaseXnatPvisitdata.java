@@ -116,11 +116,7 @@ public class BaseXnatPvisitdata extends AutoXnatPvisitdata implements Comparable
  	}
     
     public static synchronized String CreateNewID() throws Exception{
-    	IDGeneratorI generator = IDGeneratorFactory.GetIDGenerator("org.nrg.xnat.turbine.utils.IDGenerator");
-    	generator.setTable("xnat_pvisitData");
-    	generator.setDigits(5);
-    	generator.setColumn("id");
-    	return generator.generateIdentifier();
+		return IDGeneratorFactory.getInstance().getIDGenerator("xnat_pvisitData").generateIdentifier();
     }
 	
     public String delete(BaseXnatProjectdata proj, UserI user, boolean removeFiles,EventMetaI c){
