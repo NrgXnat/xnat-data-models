@@ -149,6 +149,7 @@
 				<xs:element ref="rule" minOccurs="0"/>
 			</xs:all>
 			<xs:attribute name="displayName" type="xs:string" use="optional"/>
+			<xs:attribute name="filter" type="xs:boolean"/>
 			<xs:attribute name="size" type="xs:int" use="optional"/>
 			<xs:attribute name="expose" use="optional">
 				<xs:simpleType>
@@ -195,6 +196,9 @@
 			</xs:all>
 			<xs:attribute name="storeHistory" type="xs:boolean" use="optional"/>
 			<xs:attribute name="impliedRef" type="xs:string" use="optional"/>
+			<xs:attribute name="displayIdentifiers" type="xs:string"/>
+			<xs:attribute name="matchByValues" type="xs:boolean"/>
+			<xs:attribute name="abstract" type="xs:boolean"/>
 			<xs:attribute name="ignoreWarnings" type="xs:boolean"/>
 		</xs:complexType>
 	</xs:element>
