@@ -172,6 +172,24 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return exptCountsByType;
     }
 
+    public Hashtable<String, Long> getScanCountByXSIType() {
+        final Hashtable<String, Long> scanCountsByType = new Hashtable<>();
+        try {
+            final XFTTable table = XFTTable.Execute("SELECT COUNT(*) AS expt_count,element_name FROM (SELECT DISTINCT project,sharing_share_xnat_imagescandat_xnat_imagescandata_id,extension FROM (SELECT exs.project, sharing_share_xnat_imagescandat_xnat_imagescandata_id,extension FROM xnat_imageScanData_share exs LEFT JOIN xnat_imageScanData ex ON exs.sharing_share_xnat_imagescandat_xnat_imagescandata_id=ex.xnat_imagescandata_id WHERE ex.xnat_imagescandata_id IS NOT NULL UNION SELECT project,xnat_imagescandata_id,extension FROM xnat_imageScanData) SEARCH )SEARCH LEFT JOIN xdat_meta_element ON  SEARCH.extension=xdat_meta_element.xdat_meta_element_id WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
+            table.resetRowCursor();
+            while (table.hasMoreRows()) {
+                final Object[] row      = table.nextRow();
+                final Long     count    = (Long) row[0];
+                final String   elementN = (String) row[1];
+                scanCountsByType.put(elementN, count);
+            }
+        } catch (SQLException | DBPoolException e) {
+            logger.error("An error occurred accessing the database or connection while trying to get an experiment count by data type for the project " + getId(), e);
+        }
+
+        return scanCountsByType;
+    }
+
     public ArrayList<XnatPublicationresourceI> getPublicationsByType(final String type) {
         return Lists.newArrayList(Iterables.filter(getPublications_publication(), new Predicate<XnatPublicationresourceI>() {
             @Override
@@ -521,6 +539,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public ArrayList<XdatStoredSearch> getBundles() {
         final ArrayList<XdatStoredSearch> searches = XdatStoredSearch.GetSearches("xdat:stored_search/tag", getId(), true);
         final Map<String, Long> counts = getExperimentCountByXSIType();
+        counts.putAll(getScanCountByXSIType());
 
         if (needsStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME, searches)) {
             searches.add(getStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME));
@@ -921,7 +940,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         for (final XnatAbstractresourceI resource : getResources_resource()) {
-            ((XnatAbstractresource) resource).deleteWithBackup(archive, user, ci);
+            ((XnatAbstractresource) resource).deleteWithBackup(archive, this.getId(), user, ci);
         }
     }
 
@@ -959,7 +978,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                                     ItemI om = BaseElement.GetGeneratedItem(resource);
                                     if (om instanceof XnatAbstractresource) {
                                         XnatAbstractresource resourceA = (XnatAbstractresource) om;
-                                        resourceA.deleteWithBackup(getRootArchivePath(), user, ci);
+                                        resourceA.deleteWithBackup(getRootArchivePath(), this.getId(), user, ci);
                                     }
                                 }
                             }
@@ -998,7 +1017,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                                     ItemI om = BaseElement.GetGeneratedItem(resource);
                                     if (om instanceof XnatAbstractresource) {
                                         XnatAbstractresource resourceA = (XnatAbstractresource) om;
-                                        resourceA.deleteFromFileSystem(getRootArchivePath());
+                                        resourceA.deleteFromFileSystem(getRootArchivePath(), this.getId());
                                     }
                                 }
                             }
@@ -1314,8 +1333,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         Groups.reloadGroupsForUser(user);
 
         try {
-            final String resolved = StringUtils.defaultIfBlank(accessibility, "protected");
-            if (!resolved.equals("private")) {
+            final String resolved =  StringUtils.defaultIfBlank(accessibility, "protected");
+            if (!resolved.equals("private") && XDAT.getBoolSiteConfigurationProperty("securityAllowNonPrivateProjects", true)) {
                 if (!Permissions.initializeDefaultAccessibility(project.getId(), resolved, true, user, event)) {
                     logger.warn("Something went wrong initializing accessibility for project " + project.getId() + ". Check the logs to find more information.");
                 }

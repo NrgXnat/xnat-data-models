@@ -479,7 +479,7 @@
 				</xs:annotation>
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
-						<xs:maxLength value="1500"/>
+						<xs:maxLength value="2500"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -4195,6 +4195,15 @@ rebinning, 6=FORE)</xs:documentation>
 					<xs:element name="wrap" type="xs:string" minOccurs="0"/>
 					<xs:element name="susceptibility" type="xs:string" minOccurs="0"/>
 					<xs:element name="interpacMotion" type="xs:string" minOccurs="0"/>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="ctQcScanData">
+		<xs:complexContent>
+			<xs:extension base="xnat:qcScanData">
+				<xs:sequence>
+					<xs:element name="ct" type="xs:string" minOccurs="0"/>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>

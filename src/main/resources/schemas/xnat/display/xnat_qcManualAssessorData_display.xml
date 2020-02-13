@@ -9,6 +9,15 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:qcManualAssessorData" full-description="QCManualAssessment" brief-description="QCManualAssessment">
+	<Arc name="ASSESSOR">
+		<CommonField id="EXPT_ID" local-field="EXPT_ID"/>
+		<CommonField id="ASSESSED_EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<Arc name="PARTICIPANT_EXPERIMENT">
+		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
+		<CommonField id="DATE" local-field="DATE"/>
+		<CommonField id="EXPT_ID" local-field="EXPT_ID"/>
+	</Arc>
 	<DisplayField id="EXPT_ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData.ID"/>
 		<HTML-Link>
@@ -17,6 +26,27 @@
 				<InsertValue id="Field1" field="EXPT_ID"/>
 			</Property>
 		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.subject_ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
+				<InsertValue id="Field1" field="SUBJECT_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="SESSION_ID" header="Session" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData.imageSession_ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:imageSessionData','xnat:imageSessionData.ID');">
+				<InsertValue id="Field1" field="SESSION_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="SESSION_DATE" header="Session Date" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.date"/>
 	</DisplayField>
 	<DisplayField id="RPT" header="ID" visible="true" image="true">
 		<Content type="sql">'/@WEBAPP/images/r.gif'::text</Content>
@@ -34,9 +64,9 @@
 		<DisplayFieldElement name="Field1" viewName="XNAT_QCMANUALASSESSORDATA_PROJECTS" viewColumn="PROJECTS"/>
 	</DisplayField>
 	<DisplayField header="Label" id="LABEL" data-type="string">
-	<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData.ID"/>
-	<DisplayFieldElement name="Field2" schema-element="xnat:qcManualAssessorData.label"/>
-	<Content type="sql">COALESCE(@Field2, @Field1)</Content>
+		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData.ID"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:qcManualAssessorData.label"/>
+		<Content type="sql">COALESCE(@Field2, @Field1)</Content>
 		<HTML-Link>
 			<SecureLink elementName="xnat:qcManualAssessorData">
 				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:qcManualAssessorData/sharing/share/project"/>

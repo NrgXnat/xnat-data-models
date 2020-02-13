@@ -9,6 +9,7 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.model.XnatDicomseriesImageI;
 import org.nrg.xdat.om.XnatDicomseriesImage;
 import org.nrg.xdat.om.base.auto.AutoXnatDicomseries;
@@ -18,10 +19,13 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Map;
 
 /**
  * @author XDAT
@@ -70,6 +74,17 @@ public class BaseXnatDicomseries extends AutoXnatDicomseries {
             }
         }
         return files;
+    }
+
+    @Override
+    public Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath) {
+        if (files == null) {
+            getCorrespondingFiles(rootPath);
+        }
+        // This is not a catalogued resource, so cat entries are all null
+        Map<File, CatEntryI> filesMap = new HashMap<>();
+        filesMap.keySet().addAll(files);
+        return filesMap;
     }
 
     /**
@@ -161,9 +176,11 @@ public class BaseXnatDicomseries extends AutoXnatDicomseries {
             return this.getDescription();
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+                       @Nullable String destinationProject, UserI user, EventMetaI ci)  throws IOException, Exception {
     	for(XnatDicomseriesImageI img : this.getImageset_image()){
-    		((XnatDicomseriesImage)img).moveTo(newSessionDir, existingSessionDir, rootPath, user,ci);
+    		((XnatDicomseriesImage)img).moveTo(newSessionDir, existingSessionDir, rootPath, currentProject,
+                    destinationProject, user,ci);
     	}
     	SaveItemHelper.authorizedSave(this,user, true, false,ci);
     }

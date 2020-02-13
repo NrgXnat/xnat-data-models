@@ -412,36 +412,41 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
      * @param newProject    New project to move.
      * @param newLabel      New label to set.
      * @param user          User moving.
+     * @param ci            Event.
+     * @param assessors     Assessors to move.
      * @throws Exception
      */
-     public void moveToProject(XnatProjectdata newProject,String newLabel,UserI user,EventMetaI ci,List<String> assessors) throws Exception{
+    public void moveToProject(XnatProjectdata newProject, String newLabel, UserI user, EventMetaI ci,
+                              List<String> assessors) throws Exception {
+        String destinationProject = newProject.getId();
+        if (this.getProject().equals(destinationProject)) {
+            return;
+        }
 
-    	if(!this.getProject().equals(newProject.getId()))
-    	{
+        if (!MoverMaker.check(this, user)) {
+            throw new InvalidPermissionException(this.getXSIType());
+        }
+        String existingRootPath = this.getProjectData().getRootArchivePath();
 
-    		if (!MoverMaker.check(this, user)) {
-    			throw new InvalidPermissionException(this.getXSIType());
-    		}
-    		String existingRootPath=this.getProjectData().getRootArchivePath();
+        if (newLabel == null) newLabel = this.getLabel();
+        if (newLabel == null) newLabel = this.getId();
 
-    		if(newLabel==null)newLabel = this.getLabel();
-    		if(newLabel==null)newLabel = this.getId();
+        // newSessionDir = /ARCHIVE/proj_x/arc001
+        final File newSessionDir = new File(new File(newProject.getRootArchivePath(), newProject.getCurrentArc()), newLabel);
 
-    		// newSessionDir = /ARCHIVE/proj_x/arc001
-    		final File newSessionDir = new File(new File(newProject.getRootArchivePath(),newProject.getCurrentArc()),newLabel);
+        // Label defaults to this.getId()
+        String current_label = this.getLabel();
+        if (current_label == null) current_label = this.getId();
 
-    		// Label defaults to this.getId()
-    		String current_label=this.getLabel();
-    		if(current_label==null)current_label=this.getId();
+        for (XnatAbstractresourceI abstRes : this.getResources_resource()) {
+            final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, current_label, this, newSessionDir,
+                    existingRootPath, destinationProject, user, ci);
+            mover.setResource((XnatAbstractresource) abstRes);
+            mover.call();
+        }
 
-
-    		for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    			MoverMaker.moveResource(abstRes, current_label, this, newSessionDir, existingRootPath, user,ci);
-    		}
-
-    		MoverMaker.writeDB(this, newProject, newLabel, user,ci);
-    		MoverMaker.setLocal(this, newProject, newLabel);
-    	}
+        MoverMaker.writeDB(this, newProject, newLabel, user, ci);
+        MoverMaker.setLocal(this, newProject, newLabel);
     }
 
     @SuppressWarnings("unused")
@@ -624,8 +629,10 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     }
 
     public void deleteFiles(UserI u, EventMetaI ci) throws Exception{
+        String project = this.getProject();
+        String archivePath = ArcSpecManager.GetInstance().getArchivePathForProject(project);
     	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    		((XnatAbstractresource)abstRes).deleteWithBackup(ArcSpecManager.GetInstance().getArchivePathForProject(this.getProject()), u,ci);
+    		((XnatAbstractresource)abstRes).deleteWithBackup(archivePath, project, u, ci);
     	}
 
     	File dir=this.getSessionDir();

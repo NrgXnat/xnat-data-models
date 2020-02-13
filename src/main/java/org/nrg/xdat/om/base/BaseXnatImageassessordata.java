@@ -114,14 +114,15 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
 	public void deleteFiles(final UserI user, final EventMetaI event) throws Exception {
 		super.deleteFiles(user, event);
 
-		final String rootPath = ArcSpecManager.GetInstance().getArchivePathForProject(getProject());
+		String project = getProject();
+		final String rootPath = ArcSpecManager.GetInstance().getArchivePathForProject(project);
 
 		for (final XnatAbstractresourceI resource : getResources_resource()) {
-			((XnatAbstractresource) resource).deleteWithBackup(rootPath, user, event);
+			((XnatAbstractresource) resource).deleteWithBackup(rootPath, project, user, event);
 		}
 
 		for (final XnatAbstractresourceI resource : getOut_file()) {
-			((XnatAbstractresource) resource).deleteWithBackup(rootPath, user, event);
+			((XnatAbstractresource) resource).deleteWithBackup(rootPath, project, user, event);
 		}
 
 		// XNAT-1382: Delete the root Assessor Directory if it is empty.
@@ -180,4 +181,5 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
 		final String rootPath = super.getResourceCatalogRootPathByLabel(label);
 		return StringUtils.isNotBlank(rootPath) ? rootPath : getUriForMatchingCatalog(label, getOut_file());
 	}
+
 }

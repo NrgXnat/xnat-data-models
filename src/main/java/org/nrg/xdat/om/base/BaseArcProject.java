@@ -94,7 +94,8 @@ public abstract class BaseArcProject extends AutoArcProject {
 			ArrayList<ArcPipelinedataI> rtn = new ArrayList<ArcPipelinedataI>();
 			List<ArcProjectDescendantPipelineI> descendantPipelines = getPipelinesForDescendant(xsiType);
 			for (int i = 0; i < descendantPipelines.size(); i++) {
-				if (descendantPipelines.get(i).getStepid()!=null && descendantPipelines.get(i).getStepid().startsWith(pipelineStep)) {
+				String dStepId = descendantPipelines.get(i).getStepid();
+				if (dStepId !=null && dStepId.startsWith(pipelineStep)) {
 					rtn.add(((ArcProjectDescendantPipeline)descendantPipelines.get(i)).getPipelinedata());
 				}
 			}
@@ -119,9 +120,20 @@ public abstract class BaseArcProject extends AutoArcProject {
 		ArcPipelinedataI rtn = null;
 		List<ArcProjectDescendantPipelineI> descendantPipelines = getPipelinesForDescendant(xsiType);
 		for (int i = 0; i < descendantPipelines.size(); i++) {
-			if (descendantPipelines.get(i).getStepid().equals(pipelineStep)) {
+			String dStepId = descendantPipelines.get(i).getStepid();
+			if (dStepId != null && dStepId.equals(pipelineStep)) {
 				rtn = ((ArcProjectDescendantPipeline)descendantPipelines.get(i)).getPipelinedata();
 				break;
+			}else {
+				if (dStepId.endsWith(".xml")) {
+					int ind = dStepId.indexOf(".xml");
+					if (ind != -1) dStepId = dStepId.substring(0,ind); 
+					if (dStepId.equals(pipelineStep)) {
+						rtn = ((ArcProjectDescendantPipeline)descendantPipelines.get(i)).getPipelinedata();
+						break;
+					}
+				}
+				
 			}
 		}
 		if (rtn == null) throw new PipelineNotFoundException("A Pipeline identified by " + pipelineStep + " could not be found for " + xsiType + " for project " + getId());
@@ -172,9 +184,19 @@ public abstract class BaseArcProject extends AutoArcProject {
 		ArcPipelinedataI rtn = null;
 		List<ArcProjectPipelineI> pipelines =getPipelines_pipeline();
 		for (int i = 0; i < pipelines.size(); i++) {
-			if (pipelines.get(i).getStepid().equals(pipelineStep)) {
+			String dStepId = pipelines.get(i).getStepid();
+			if (dStepId.equals(pipelineStep)) {
 				rtn = ((ArcProjectPipeline)pipelines.get(i)).getPipelinedata();
 				break;
+			}else {
+				if (dStepId.endsWith(".xml")) {
+					int ind = dStepId.indexOf(".xml");
+					if (ind != -1) dStepId = dStepId.substring(0,ind); 
+					if (dStepId.equals(pipelineStep)) {
+						rtn = ((ArcProjectPipeline)pipelines.get(i)).getPipelinedata();
+						break;
+					}
+				}
 			}
 		}
 		if (rtn == null) throw new PipelineNotFoundException("A Pipeline identified by " + pipelineStep + " could not be found for  project " + getId());
@@ -189,8 +211,19 @@ public abstract class BaseArcProject extends AutoArcProject {
 	 */
 	public ArcProjectPipelineI getPipeline(String location, String stepId){
 		for (ArcProjectPipelineI pipe:getPipelines_pipeline()) {
-			if (StringUtils.equals(pipe.getLocation(),location) && StringUtils.equals(pipe.getStepid(),stepId)) {
-				return pipe;
+			String dStepId = pipe.getStepid();
+			if (StringUtils.equals(pipe.getLocation(),location)) {
+					if (StringUtils.equals(dStepId,stepId)) {
+						return pipe;
+					}else {
+						if (dStepId.endsWith(".xml")) {
+							int ind = dStepId.indexOf(".xml");
+							if (ind != -1) dStepId = dStepId.substring(0,ind); 
+							if (StringUtils.equals(dStepId,stepId)) {
+								return pipe;
+							}
+						}
+					}
 			}
 		}
 		
@@ -206,8 +239,19 @@ public abstract class BaseArcProject extends AutoArcProject {
 	 */
 	public ArcProjectDescendantPipelineI getDescendantPipeline(String xsiType, String location, String stepId){
 		for (final ArcProjectDescendantPipelineI pipe: getPipelinesForDescendant(xsiType)) {
-			if (StringUtils.equals(pipe.getLocation(),location) && StringUtils.equals(pipe.getStepid(),stepId)) {
-				return pipe;
+			String dStepId = pipe.getStepid();
+			if (StringUtils.equals(pipe.getLocation(),location)) {
+					if (StringUtils.equals(dStepId,stepId)) {
+						return pipe;
+					}else {
+						if (dStepId.endsWith(".xml")) {
+							int ind = dStepId.indexOf(".xml");
+							if (ind != -1) dStepId = dStepId.substring(0,ind); 
+							if (StringUtils.equals(dStepId,stepId)) {
+								return pipe;
+							}
+						}
+					}
 			}
 		}
 		
@@ -219,8 +263,17 @@ public abstract class BaseArcProject extends AutoArcProject {
 		ArcProjectPipeline rtn = null;
 		List<ArcProjectPipelineI> pipelines =getPipelines_pipeline();
 		for (int i = 0; i < pipelines.size(); i++) {
-			if (pipelines.get(i).getStepid().equals(pipelineStep)) {
+			String dStepId = pipelines.get(i).getStepid();
+			if (dStepId.equals(pipelineStep)) {
 				return ((ArcProjectPipeline)pipelines.get(i));
+			}else {
+				if (dStepId.endsWith(".xml")) {
+					int ind = dStepId.indexOf(".xml");
+					if (ind != -1) dStepId = dStepId.substring(0,ind); 
+					if (StringUtils.equals(dStepId,pipelineStep)) {
+						return ((ArcProjectPipeline)pipelines.get(i));
+					}
+				}
 			}
 		}
 		return null;
