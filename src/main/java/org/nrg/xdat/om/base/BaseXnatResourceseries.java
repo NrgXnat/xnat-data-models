@@ -9,6 +9,7 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.om.base.auto.AutoXnatResourceseries;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.event.EventMetaI;
@@ -19,13 +20,12 @@ import org.nrg.xft.utils.FileUtils.FileHandlerI;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xft.utils.XftStringUtils;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FilenameFilter;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Hashtable;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**
@@ -108,6 +108,17 @@ public class BaseXnatResourceseries extends AutoXnatResourceseries {
             }
         }
         return files;
+    }
+
+    @Override
+    public Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath) {
+        if (files == null) {
+            getCorrespondingFiles(rootPath);
+        }
+        // This is not a catalogued resource, so cat entries are all null
+        Map<File, CatEntryI> filesMap = new HashMap<>();
+        filesMap.keySet().addAll(files);
+        return filesMap;
     }
 
     /**
@@ -233,7 +244,9 @@ public class BaseXnatResourceseries extends AutoXnatResourceseries {
     }
 
 
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,final EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+                       @Nullable String destinationProject, UserI user, final EventMetaI ci)
+            throws IOException, Exception {
     	String uri = this.getPath();
     	
     	String relativePath=null;

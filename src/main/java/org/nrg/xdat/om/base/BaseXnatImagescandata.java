@@ -17,31 +17,33 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.ecs.xhtml.table;
+import org.nrg.action.ServerException;
+import org.nrg.framework.exceptions.NotFoundException;
 import org.nrg.xdat.model.CatCatalogI;
 import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.model.XnatAbstractresourceI;
 import org.nrg.xdat.model.XnatQcscandataI;
 import org.nrg.xdat.model.XnatResourcecatalogI;
-import org.nrg.xdat.om.XnatAbstractresource;
-import org.nrg.xdat.om.XnatDicomseries;
-import org.nrg.xdat.om.XnatImagescandata;
-import org.nrg.xdat.om.XnatImagesessiondata;
-import org.nrg.xdat.om.XnatResource;
-import org.nrg.xdat.om.XnatResourcecatalog;
-import org.nrg.xdat.om.XnatResourceseries;
+import org.nrg.xdat.om.*;
 import org.nrg.xdat.om.base.BaseXnatExperimentdata.UnknownPrimaryProjectException;
 import org.nrg.xdat.om.base.auto.AutoXnatImagescandata;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xft.ItemI;
+import org.nrg.xft.event.EventDetails;
 import org.nrg.xft.event.EventMetaI;
+import org.nrg.xft.event.persist.PersistentWorkflowI;
+import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
+import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.helpers.scanType.ImageScanTypeMapping;
 import org.nrg.xnat.helpers.scanType.ScanTypeMappingI;
 import org.nrg.xnat.utils.CatalogUtils;
+import org.nrg.xnat.utils.WorkflowUtils;
 
 /**
  * @author XDAT
@@ -156,10 +158,12 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 
     public void deleteFilesFromFileSystem(String rootPath,UserI u, EventMetaI ci) throws Exception{
         List<XnatAbstractresourceI> files = this.getFile();
-        if (!files.isEmpty())
-        for (XnatAbstractresourceI resource:files){
-        	((XnatAbstractresource)resource).deleteWithBackup(rootPath, u,ci);
-        }
+        if (!files.isEmpty()) {
+			String project = getProject();
+			for (XnatAbstractresourceI resource : files) {
+				((XnatAbstractresource) resource).deleteWithBackup(rootPath, project, u, ci);
+			}
+		}
     }
 
     public ArrayList<java.io.File> getJavaFiles(String rootPath){
@@ -342,22 +346,29 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 		    String label=ses.getIdentifier(ses.getProject(),false);
 		    String labelImg=label + "_"+this.getId() + "_qc";
 
+		    String project = getProject();
+		    String archivePath = ses.getProjectData().getRootArchivePath();
 		    String path=null;
 		    for(XnatAbstractresourceI res: this.getFile()){
 				if(res.getLabel()!=null && res.getLabel().equalsIgnoreCase("SNAPSHOTS")){
 				    path="/data/experiments/"+ses.getId() + "/scans/"+this.getId() + "/resources/SNAPSHOTS/files/";
 				    if(res instanceof XnatResourcecatalog){
-						final CatCatalogI cat         = ((XnatResourcecatalog)res).getCleanCatalog(ses.getProjectData().getRootArchivePath(), false,null,null);
-                        final List<CatEntryI> entries = cat.getEntries_entry();
-                        if (entries != null) {
-						    for(final CatEntryI entry : entries){
-							    if(entry.getContent().equalsIgnoreCase("THUMBNAIL")){
-							        snapshot.setThumbnail(path + entry.getUri());
-							    }
-							    if(entry.getContent().equalsIgnoreCase("ORIGINAL")){
-							        snapshot.setFull(path + entry.getUri());
-							    }
+						final CatalogUtils.CatalogData catalogData;
+						try {
+							catalogData = CatalogUtils.CatalogData.getOrCreateAndClean(archivePath, (XnatResourcecatalog) res, false, project);
+							final List<CatEntryI> entries = catalogData.catBean.getEntries_entry();
+							if (entries != null) {
+								for(final CatEntryI entry : entries){
+									if(entry.getContent().equalsIgnoreCase("THUMBNAIL")){
+										snapshot.setThumbnail(path + entry.getUri());
+									}
+									if(entry.getContent().equalsIgnoreCase("ORIGINAL")){
+										snapshot.setFull(path + entry.getUri());
+									}
+								}
 							}
+						} catch (ServerException e) {
+							logger.error("Unable to read catalog", e);
 						}
 				    }else{
 					    snapshot.setFull(path + labelImg + ".gif");
@@ -538,14 +549,16 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 	               
 	            if(resource instanceof XnatResourcecatalogI){
 	               // Get the rootPath and FileStats
-	               final String rootPath=CatalogUtils.getCatalogFile(prearcPath, ((XnatResourcecatalogI)resource)).getParentFile().getAbsolutePath();
-	               CatalogUtils.Stats c_stats=CatalogUtils.getFileStats(CatalogUtils.getCleanCatalog(prearcPath, (XnatResourcecatalogI)resource, false), rootPath);
-	               if(null != c_stats){
-	                  totalSize += c_stats.size;
-	                  totalCount += c_stats.count;
-	               }else{
-	                  logger.error("Unable to retrieve file counts.", new Exception("Unable to retrieve CatalogUtils.Stats for the given resource."));
-	               }
+					try {
+						final CatalogUtils.CatalogData catalogData = CatalogUtils.CatalogData.getOrCreateAndClean(prearcPath,
+								(XnatResourcecatalogI) resource, false, this.getProject());
+						CatalogUtils.Stats c_stats = CatalogUtils.getFileStats(catalogData.catBean, catalogData.catPath,
+								catalogData.project);
+						totalSize += c_stats.size;
+						totalCount += c_stats.count;
+					} catch (ServerException e) {
+						logger.error("Unable to read catalog for the given resource", e);
+					}
 	            }else{
 	               logger.error("Unable to retrieve file counts.", new Exception("Prearchive resource is not an instance of XnatResourcecatalogI. Skipping..."));
 	            }
@@ -651,4 +664,25 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
         add("0 B in 0 files");
         add("No files were found associated with this scan. Contact a member or owner of this project to generate the file count data.");
     }};
+
+	public static void SaveSharedProject(XnatImagescandataShare pp, XnatImagescandata scan, UserI user,
+										 final EventDetails event) throws Exception {
+		String sessionId = scan.getImageSessionId();
+		XnatExperimentdata session = XnatExperimentdata.getXnatExperimentdatasById(sessionId, user,
+				false);
+		if (session == null) {
+			throw new NotFoundException("No experiment with ID " + sessionId);
+		}
+		PersistentWorkflowI wrk= WorkflowUtils.buildOpenWorkflow(user, session.getItem(), event);
+		EventMetaI c = wrk.buildEvent();
+		PersistentWorkflowUtils.save(wrk, c);
+		try {
+			SaveItemHelper.authorizedSave(pp, user,false,false, c);
+			PersistentWorkflowUtils.complete(wrk, c);
+		} catch (Exception e) {
+			logger.error("",e);
+			PersistentWorkflowUtils.fail(wrk, c);
+			throw e;
+		}
+	}
 }

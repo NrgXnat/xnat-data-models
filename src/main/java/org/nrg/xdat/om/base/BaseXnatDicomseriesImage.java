@@ -14,6 +14,7 @@ import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.util.Hashtable;
@@ -88,7 +89,10 @@ public class BaseXnatDicomseriesImage extends AutoXnatDicomseriesImage {
         }
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath,
+					   @Nullable String currentProject, @Nullable String destinationProject,
+					   UserI user, EventMetaI ci)  throws IOException, Exception {
+
     	String uri = this.getUri();
     	
     	String relativePath=null;

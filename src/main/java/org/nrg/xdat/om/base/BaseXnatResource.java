@@ -13,21 +13,26 @@ import java.io.FilenameFilter;
 import java.io.IOException;
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.om.base.auto.AutoXnatResource;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
-import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.srb.XNATDirectory;
 import org.nrg.xnat.srb.XNATSrbSearch;
+import org.nrg.xnat.utils.CatalogUtils;
 
 import edu.sdsc.grid.io.GeneralFile;
 import edu.sdsc.grid.io.srb.SRBFile;
+
+import javax.annotation.Nullable;
 
 /**
  * @author XDAT
@@ -78,6 +83,17 @@ public class BaseXnatResource extends AutoXnatResource {
             files = getAssociatedFilesOnLocalFileSystem(fullPath);
         }
         return files;
+    }
+
+    @Override
+    public Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath) {
+        if (files == null) {
+            getCorrespondingFiles(rootPath);
+        }
+        // This is not a catalogued resource, so cat entries are all null
+        Map<File, CatEntryI> filesMap = new HashMap<>();
+        filesMap.keySet().addAll(files);
+        return filesMap;
     }
 
     public ArrayList<File> getCorrespondingFiles()
@@ -218,20 +234,7 @@ public class BaseXnatResource extends AutoXnatResource {
     }
 
     protected File getFileOnLocalFileSystem(String fullPath) {
-        File f = new File(fullPath);
-        if (!f.exists()){
-            if (!fullPath.endsWith(".gz")){
-            	f= new File(fullPath + ".gz");
-            	if (!f.exists()){
-            		logger.debug("Unable to find file:" + fullPath);
-            		return null;
-            	}
-            }else{
-                return null;
-            }
-        }
-        
-        return f;
+        return CatalogUtils.getFileOnLocalFileSystem(fullPath);
     }
 
     protected ArrayList<File> getAssociatedFilesOnLocalFileSystem(String fullPath) {
@@ -286,7 +289,8 @@ public class BaseXnatResource extends AutoXnatResource {
         return associatedFiles;
     }
     
-    public void moveTo(File newSessionDir,String existingSessionDir,String rootPath,UserI user,EventMetaI ci) throws IOException,Exception{
+    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+                       @Nullable String destinationProject, UserI user, EventMetaI ci) throws IOException, Exception {
     	String uri = this.getUri();
     	
     	String relativePath=null;
