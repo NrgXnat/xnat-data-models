@@ -71,7 +71,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version vXnatDev
+version "${vXnat}"
 
 apply plugin: "groovy"
 apply plugin: "maven-publish"

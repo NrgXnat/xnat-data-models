@@ -88,7 +88,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 					    rowEntries[4] = pipelines.get(i).getLocation();
     					rowEntries[5] = pipeline.getAppliesto();
 	    				rowEntries[6] = "";
-		    			rowEntries[7] = pipelines.get(i).getStepid();
+		    			rowEntries[7] = pipelines.get(i).getStepid()==null ? pipelines.get(i).getName() : pipelines.get(i).getStepid();
 			    		_return.add(rowEntries);
                     }
 				}
@@ -108,7 +108,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 						rowEntries[4] = pipelinesDesc.get(j).getLocation();
 						rowEntries[5] = pipeline.getAppliesto();
 						rowEntries[6] = descendants.get(i).getXsitype();
-						rowEntries[7] = pipelinesDesc.get(j).getStepid();
+						rowEntries[7] = pipelinesDesc.get(j).getStepid() == null ? pipelinesDesc.get(j).getName() : pipelinesDesc.get(j).getStepid();
 						_return.add(rowEntries);
 					}
 				}
@@ -117,6 +117,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 		return _return;
 	}
 
+	
 	public XFTTable toTable(ArcProject arcProject) {
 		XFTTable table = new XFTTable();
 		try {
@@ -134,6 +135,8 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 		return table;
 	}
 
+
+	
 	public PipePipelinedetails getPipeline(String path) {
 		PipePipelinedetails rtn = null;
 		List<PipePipelinedetailsI> pipelines = getPipeline();
@@ -180,6 +183,11 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 	public Hashtable<String, ArrayList<ArcPipelinedata>> getPipelinesForProject(XnatProjectdata project) throws Exception {
 		Hashtable<String, ArrayList<ArcPipelinedata>> rtn = new Hashtable<String,ArrayList<ArcPipelinedata>>();
 		if (project == null) return rtn;
+		return getPipelinesForDummyProject();
+	}
+
+	public Hashtable<String, ArrayList<ArcPipelinedata>> getPipelinesForDummyProject() throws Exception {
+		Hashtable<String, ArrayList<ArcPipelinedata>> rtn = new Hashtable<String,ArrayList<ArcPipelinedata>>();
 		Hashtable<String, ArrayList<PipePipelinedetails>> repository = getPipelinesPerDataType();
 		if (repository == null) return rtn;
 		Enumeration<String> keys = repository.keys();
@@ -224,6 +232,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 				pBean.setName(pipelineDescriptor.getName());
 				pBean.setLocation(path);
 				pBean.setDisplaytext(pipelineDescriptor.getName());
+				pBean.setStepid(pipelineDescriptor.getName());
 			//}
 			String customwebpage = pipeline.getCustomwebpage();
 			if (customwebpage != null)
@@ -314,6 +323,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 				pBean.setName(pipelineDescriptor.getName());
 				pBean.setLocation(path);
 				pBean.setDisplaytext(pipelineDescriptor.getName());
+				pBean.setStepid(pipelineDescriptor.getName());
 			//}
 			String customwebpage = pipeline.getCustomwebpage();
 			if (customwebpage != null)
@@ -434,7 +444,13 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 	public ArcProject createNewArcProject(XnatProjectdata proj) throws Exception {
 		ArcProject arcProject = new ArcProject();
 		if (proj == null) return arcProject;
-		Hashtable<String, ArrayList<ArcPipelinedata>>  pipelinesHash = PipelineRepositoryManager.GetInstance().getPipelinesForProject(proj);
+	    return createNewArcProjectForDummyProject();
+	}
+
+	
+	public ArcProject createNewArcProjectForDummyProject() throws Exception {
+		ArcProject arcProject = new ArcProject();
+		Hashtable<String, ArrayList<ArcPipelinedata>>  pipelinesHash = PipelineRepositoryManager.GetInstance().getPipelinesForDummyProject();
 			if (pipelinesHash != null && pipelinesHash.size() > 0) {
 				Enumeration<String> keys = pipelinesHash.keys();
 				while (keys.hasMoreElements()) {
@@ -443,7 +459,9 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
                         ArrayList<ArcPipelinedata> projectPipelines = pipelinesHash.get(XnatProjectdata.SCHEMA_ELEMENT_NAME);
 						if (projectPipelines != null && projectPipelines.size() > 0) {
 							for (int i = 0; i < projectPipelines.size(); i++) {
-								arcProject.setPipelines_pipeline(projectPipelines.get(i));
+								ArcPipelinedata p = projectPipelines.get(i);
+								p.setName(getName(p.getName()));
+								arcProject.setPipelines_pipeline(p);
 							}
 						}
 					}else {
@@ -452,7 +470,9 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 							ArcProjectDescendant arcProjectDesc = new ArcProjectDescendant();
 							arcProjectDesc.setXsitype(dataType);
 							for (int i = 0; i < projectPipelines.size(); i++) {
-								arcProjectDesc.setPipeline(projectPipelines.get(i));
+								ArcPipelinedata p = projectPipelines.get(i);
+								p.setName(getName(p.getName()));
+								arcProjectDesc.setPipeline(p);
 							}
 							arcProject.setPipelines_descendants_descendant(arcProjectDesc);
 						}
@@ -461,6 +481,63 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 			}
 			return arcProject;
 	}
+
+	
+	 private String getName(String path) {
+	    	String rtn = path;
+	    	//int index = path.lastIndexOf(File.separator);
+	    	int index = path.lastIndexOf("/");
+	    	if (index != -1) {
+	    		rtn = path.substring(index + 1);
+	    	}
+        	index = rtn.lastIndexOf(".xml");
+        	if (index != -1) {
+        		rtn = rtn.substring(0, index);
+        	}
+	    	return rtn;
+	    }
+
+	 public ArcProject createNewArcProjectForDummyProject(String xsiType) throws Exception {
+		ArcProject arcProject = new ArcProject();
+		Hashtable<String, ArrayList<ArcPipelinedata>>  pipelinesHash = PipelineRepositoryManager.GetInstance().getPipelinesForDummyProject();
+			if (pipelinesHash != null && pipelinesHash.size() > 0) {
+				Enumeration<String> keys = pipelinesHash.keys();
+				while (keys.hasMoreElements()) {
+					String dataType = keys.nextElement();
+                    if (xsiType.equals(XnatProjectdata.SCHEMA_ELEMENT_NAME)) {
+                    	if (dataType.equals(XnatProjectdata.SCHEMA_ELEMENT_NAME)) {
+	                        ArrayList<ArcPipelinedata> projectPipelines = pipelinesHash.get(XnatProjectdata.SCHEMA_ELEMENT_NAME);
+							if (projectPipelines != null && projectPipelines.size() > 0) {
+								for (int i = 0; i < projectPipelines.size(); i++) {
+									ArcPipelinedata p = projectPipelines.get(i);
+									p.setName(getName(p.getName()));
+									arcProject.setPipelines_pipeline(p);
+								}
+							}
+                    	}
+					}else {
+						if (dataType.equals(xsiType) || dataType.equals("All Datatypes")){
+							ArrayList<ArcPipelinedata> projectPipelines = pipelinesHash.get(dataType);
+							if (projectPipelines != null && projectPipelines.size() > 0) {
+								ArcProjectDescendant arcProjectDesc = new ArcProjectDescendant();
+								arcProjectDesc.setXsitype(dataType);
+								for (int i = 0; i < projectPipelines.size(); i++) {
+									ArcPipelinedata p = projectPipelines.get(i);
+									p.setName(getName(p.getName()));
+									arcProjectDesc.setPipeline(p);
+								}
+								arcProject.setPipelines_descendants_descendant(arcProjectDesc);
+							}
+						}
+					}
+				}
+			}
+			return arcProject;
+	}
+
+	
+	
+	
 
 	public ArcProject getAdditionalPipelines(XnatProjectdata project) throws Exception{
 		//ArcProject arcProject = new ArcProject();
