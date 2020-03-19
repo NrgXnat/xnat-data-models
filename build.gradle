@@ -143,11 +143,18 @@ configurations {
     }
 }
 
-dependencyManagement.imports {
-    mavenBom "org.nrg:parent:${vXnat}"
+dependencyManagement {
+    imports {
+        mavenBom "org.nrg:parent:${vXnat}"
+    }
+    generatedPomCustomization {
+        enabled = false
+    }
 }
 
 dependencies {
+    implementation platform("org.nrg:parent:${vXnat}")
+
     implementation("org.nrg.xnat:web") {
         transitive = false
     }
@@ -202,12 +209,6 @@ dependencies {
     implementation "org.slf4j:slf4j-log4j12"
     implementation "org.slf4j:jul-to-slf4j"
     implementation "log4j:log4j"
-
-    // For some reason, this dependency requires the version to be specified
-    // explicitly, even though the version is in the BOM.
-    implementation("stratum:stratum:1.0") {
-        transitive = false
-    }
 
     compileOnly "com.google.code.findbugs:jsr305"
 
