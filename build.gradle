@@ -23,7 +23,7 @@ buildscript {
     }
 
     dependencies {
-        classpath "io.franzbecker:gradle-lombok:3.2.0"
+        classpath "io.franzbecker:gradle-lombok:3.3.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
@@ -142,7 +142,7 @@ configurations {
 
 dependencyManagement {
     imports {
-        mavenBom "org.nrg:parent:${vXnat}"
+        mavenBom "org.nrg:parent:${vXnatDev}"
     }
     generatedPomCustomization {
         enabled = false
@@ -150,7 +150,7 @@ dependencyManagement {
 }
 
 dependencies {
-    implementation platform("org.nrg:parent:${vXnat}")
+    implementation platform("org.nrg:parent:${vXnatDev}")
 
     implementation("org.nrg.xnat:web") {
         transitive = false
