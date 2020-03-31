@@ -31,6 +31,9 @@ import org.nrg.xdat.model.ArcProjectI;
 import org.nrg.xdat.om.ArcPathinfo;
 import org.nrg.xdat.om.ArcProject;
 import org.nrg.xdat.om.base.auto.AutoArcArchivespecification;
+import org.nrg.xdat.security.helpers.Users;
+import org.nrg.xdat.security.user.exceptions.UserInitException;
+import org.nrg.xdat.security.user.exceptions.UserNotFoundException;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.FieldNotFoundException;
@@ -40,6 +43,9 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
  * @author XDAT
@@ -182,17 +188,30 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
                 final List<String>             removed = new ArrayList<>();
                 while (staleInstances.hasNext()) {
                     final ArcProjectI arcProject   = staleInstances.next();
-                    final String      arcProjectId = arcProject.getId();
-                    if (!arcProjectExists(arcProjectId)) {
-                        removed.add(arcProjectId);
-                    } else {
-                        final ArcProject retrieved = ArcProject.getArcProjectsByArcProjectId(arcProjectId, getUser(), false);
-                        if (retrieved != null) {
-                            updated.put(arcProjectId, retrieved);
+                    if (arcProject != null) {
+                        final String arcProjectId = arcProject.getId();
+                        if (StringUtils.isNotBlank(arcProjectId)) {
+                            if (!arcProjectExists(arcProjectId)) {
+                                removed.add(arcProjectId);
+                            } else {
+                                final UserI user = getUserWithFallback();
+                                final ArcProject retrieved = ArcProject.getArcProjectsByArcProjectId(arcProjectId, user, false);
+                                if (retrieved != null) {
+                                    updated.put(arcProjectId, retrieved);
+                                } else {
+                                    if (user != null) {
+                                        log.error("The arc project with ID {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it as user {} I got null. Adding it to removed projects, but this is weird.", arcProjectId, user.getUsername());
+                                    } else {
+                                        log.error("The arc project with ID {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it with a null user I got null. Adding it to removed projects, but this is weird.", arcProjectId);
+                                    }
+                                    removed.add(arcProjectId);
+                                }
+                            }
                         } else {
-                            log.error("The arc project with ID {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it as user {} I got null. Adding it to removed projects, but this is weird.", arcProject, getUser().getUsername());
-                            removed.add(arcProjectId);
+                            log.warn("I got a non-null instance in a list of stale arc projects but the arc-project ID is blank. I'm ignoring it for now but this could indicate an issue with project and/or arc project configuration: {}", arcProject);
                         }
+                    } else {
+                        log.warn("I got a null instance in a list of stale arc projects. I'm ignoring it for now but this could indicate an issue with project and/or arc project configuration.");
                     }
                 }
                 for (final String removedId : removed) {
@@ -219,6 +238,56 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
 
         log.debug("Returning {} cached arc projects", _projects.size());
         return _projects;
+    }
+
+    private UserI getUserWithFallback() {
+        final UserI user = getUser();
+        if (user != null) {
+            return user;
+        }
+        final UserI insertUser = getInsertUser();
+        if (insertUser != null) {
+            log.info("The primary user for the arc-spec instance is null, tried insert user, which is not null: {}", insertUser.getUsername());
+            return insertUser;
+        }
+        final UserI adminUser = Users.getAdminUser();
+        if (adminUser != null) {
+            log.info("The primary and insert users for the arc-spec instance are null, tried admin user, which is not null: {}", adminUser.getUsername());
+            return adminUser;
+        }
+        final SecurityContext context = SecurityContextHolder.getContext();
+        if (context != null) {
+            final Authentication authentication = context.getAuthentication();
+            if (authentication != null) {
+                final Object principal = authentication.getPrincipal();
+                if (principal != null) {
+                    if (principal instanceof UserI) {
+                        log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Found user in security context: {}", ((UserI) principal).getUsername());
+                        return (UserI) principal;
+                    } else if (principal instanceof String) {
+                        log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Found a principal as a string in security context, will try to retrieve that: {}", principal);
+                        try {
+                            final UserI retrieved = Users.getUser((String) principal);
+                            if (retrieved != null) {
+                                log.info("Retrieved user: {}", retrieved.getUsername());
+                                return retrieved;
+                            }
+                        } catch (UserInitException | UserNotFoundException e) {
+                            log.error("Tried to retrieve user, but got an error: {}", principal, e);
+                        }
+                    }
+                    log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Returning null.");
+                    return null;
+                } else {
+                    log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Tried to retrieve user from security context, but the authentication object has no principal object. Returning null.");
+                }
+            } else {
+                log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Tried to retrieve user from security context, but the security context has no authentication object. Returning null.");
+            }
+        } else {
+            log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Tried to retrieve user from security context, but there is no security context. Returning null.");
+        }
+        return null;
     }
 
     private String getProjectPath(final ArcProject project, final String path) {
@@ -281,7 +350,11 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         }
 
         @Override
-        public boolean apply(final ArcProjectI arcProject) {
+        public boolean apply(@Nullable final ArcProjectI arcProject) {
+            if (arcProject == null) {
+                log.warn("Found a null arc-project instance while trying to filter stale instances. I can't tell you much more because it's null.");
+                return false;
+            }
             final String arcProjectId = arcProject.getId();
             if (!_projectDates.containsKey(arcProjectId)) {
                 return true;
