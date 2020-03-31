@@ -9,14 +9,14 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.6"
+        vXnat = "1.7.6.1"
     }
     repositories {
         mavenLocal()
         jcenter()
         mavenCentral()
         maven {
-            url "https://plugins.gradle.org/m2/"
+            url "https://plugins.gradle.org/m2"
         }
         maven {
             url "https://nrgxnat.jfrog.io/nrgxnat/libs-release"
@@ -28,8 +28,8 @@ buildscript {
         }
     }
     dependencies {
-        classpath "io.franzbecker:gradle-lombok:3.1.0"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.8.RELEASE"
+        classpath "io.franzbecker:gradle-lombok:3.3.0"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:1.7.6"
     }
 
@@ -60,7 +60,7 @@ buildscript {
         all*.exclude group: 'javax.servlet', module: 'servlet-api'
         all*.exclude group: 'javax.sql', module: 'jdbc-stdext'
         all*.exclude group: 'javax.transaction', module: 'jta'
-	all*.exclude group: 'javax.xml', module: 'xml'
+        all*.exclude group: 'javax.xml', module: 'xml'
         all*.exclude group: 'jdbc', module: 'jdbc'
         all*.exclude group: 'jms', module: 'jms'
         all*.exclude group: 'jython', module: 'jython'
@@ -138,7 +138,7 @@ configurations {
         exclude group: 'javax.servlet', module: 'servlet-api'
         exclude group: 'javax.sql', module: 'jdbc-stdext'
         exclude group: 'javax.transaction', module: 'jta'
-	exclude group: 'javax.xml', module: 'xml'
+        exclude group: 'javax.xml', module: 'xml'
         exclude group: 'jdbc', module: 'jdbc'
         exclude group: 'jms', module: 'jms'
         exclude group: 'jython', module: 'jython'
