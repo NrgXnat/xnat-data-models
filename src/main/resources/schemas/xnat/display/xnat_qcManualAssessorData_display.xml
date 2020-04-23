@@ -117,7 +117,7 @@
 			<MappingColumn schemaField="xnat:qcManualAssessorData.ID" queryField="expt_id"/>
 		</MappingColumns>
 	</DisplayField>
-	<DisplayField id="RATER" header="rater" visible="true" searchable="true">
+	<DisplayField id="RATER" header="Reviewer" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/rater"/>
 	</DisplayField>
 	<DisplayField id="STEREOTACTICMARKER" header="stereotacticMarker" visible="true" searchable="true">
@@ -126,11 +126,15 @@
 	<DisplayField id="INCIDENTALFINDINGS" header="incidentalFindings" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/incidentalFindings"/>
 	</DisplayField>
-	<DisplayField id="COMMENTS" header="comments" visible="true" searchable="true">
+	<DisplayField id="COMMENTS" header="Comments" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/comments"/>
 	</DisplayField>
-	<DisplayField id="PASS" header="pass" visible="true" searchable="true">
+	<DisplayField id="PASSABLE" header="Pass/Fail" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/pass"/>
+	</DisplayField>
+	<DisplayField id="PASS" header="Pass/Fail" visible="true" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/pass"/>
+		<Content type="sql">CASE @Field1 WHEN '1' THEN 'Pass' WHEN '0' THEN 'Fail' WHEN '2' THEN 'Good' WHEN '3' THEN 'Fair' WHEN '4' THEN 'Unusable' ELSE @Field1 END</Content>
 	</DisplayField>
 	<DisplayField id="PAYABLE" header="payable" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/payable"/>
@@ -140,12 +144,15 @@
 	</DisplayField>
 	<DisplayField id="RESOLVABLE" header="resolvable" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/resolvable"/>
+		<Content type="sql">CASE @Field1 WHEN '1' THEN 'Yes' WHEN '0' THEN 'No' ELSE @Field1 END</Content>
 	</DisplayField>
 	<DisplayField id="RETRAIN" header="retrain" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:qcManualAssessorData/retrain"/>
+		<Content type="sql">CASE @Field1 WHEN '1' THEN 'Yes' WHEN '0' THEN 'No' ELSE @Field1 END</Content>
 	</DisplayField>
 	<DisplayVersion versionName="listing" default-order-by="DATE" default-sort-order="DESC" brief-description="QCManualAssessment" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="RPT"/>
+		<DisplayFieldRef id="PROJECT"/>
 		<DisplayFieldRef id="LABEL"/>
 		<DisplayFieldRef id="DATE"/>
 		<DisplayFieldRef id="RATER"/>
@@ -159,6 +166,7 @@
 		<DisplayFieldRef id="RETRAIN"/>
 	</DisplayVersion>
 	<DisplayVersion versionName="listing_csv" default-order-by="DATE" default-sort-order="DESC" brief-description="QCManualAssessment" dark-color="9999CC" light-color="CCCCFF">
+		<DisplayFieldRef id="PROJECT"/>
 		<DisplayFieldRef id="LABEL"/>
 		<DisplayFieldRef id="DATE"/>
 		<DisplayFieldRef id="RATER"/>
