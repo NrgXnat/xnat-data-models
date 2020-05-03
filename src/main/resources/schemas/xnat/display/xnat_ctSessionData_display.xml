@@ -121,6 +121,52 @@
 	<DisplayField id="UID" header="UID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctSessionData/UID"/>
 	</DisplayField>
+	<DisplayField id="CT_SCAN_COUNT_AGG" header="Scans" searchable="true" data-type="string">
+		<DisplayFieldElement name="Field1" viewName="CT_SCAN_COUNT_AGG" viewColumn="TYPE_COUNT"/>
+		<description>Aggregated Scan Counts</description>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_TYPE" header="Scan Count By Type" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(type)=LOWER('@WHERE') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:ctSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_DESC" header="Scan Count By Series Description" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_description)=LOWER('@WHERE') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:ctSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_CLASS" header="Scan Count By Series Classification" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_class)=LOWER('@WHERE') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:ctSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_L_TYPE" header="Scan Count Like Type" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(type) LIKE LOWER('%@WHERE%') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:ctSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_L_DESC" header="Scan Count Like Series Description" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_description) LIKE LOWER('%@WHERE%') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:ctSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
+	<DisplayField id="SCAN_COUNT_L_CLASS" header="Scan Count Like Series Classification" visible="true" searchable="true" data-type="integer" xsi:type="SubQueryField">
+		<Content type="sql">TYPE_COUNT</Content>
+		<SubQuery>SELECT image_session_id,COUNT(*) AS TYPE_COUNT FROM xnat_imagescandata scan WHERE LOWER(series_class) LIKE LOWER('%@WHERE%') GROUP BY image_session_id</SubQuery>
+		<MappingColumns>
+			<MappingColumn schemaField="xnat:ctSessionData.ID" queryField="image_session_id"/>
+		</MappingColumns>
+	</DisplayField>
 	<DisplayVersion versionName="listing" default-order-by="DATE" default-sort-order="DESC" brief-description="CTSession" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="RPT"/>
 		<DisplayFieldRef id="LABEL"/>
@@ -132,6 +178,7 @@
 		<DisplayFieldRef id="DCMPATIENTID"/>
 		<DisplayFieldRef id="DCMPATIENTNAME"/>
 		<DisplayFieldRef id="UID"/>
+		<DisplayFieldRef id="CT_SCAN_COUNT_AGG"/>
 	</DisplayVersion>
 	<DisplayVersion versionName="listing_csv" default-order-by="DATE" default-sort-order="DESC" brief-description="CTSession" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="LABEL"/>
@@ -142,6 +189,7 @@
 		<DisplayFieldRef id="DCMPATIENTID"/>
 		<DisplayFieldRef id="DCMPATIENTNAME"/>
 		<DisplayFieldRef id="UID"/>
+		<DisplayFieldRef id="CT_SCAN_COUNT_AGG"/>
 	</DisplayVersion>
 	<DisplayVersion versionName="full" default-order-by="DATE" default-sort-order="DESC" brief-description="CTSession" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="EXPT_ID"/>
@@ -152,6 +200,7 @@
 		<DisplayFieldRef id="DCMPATIENTID"/>
 		<DisplayFieldRef id="DCMPATIENTNAME"/>
 		<DisplayFieldRef id="UID"/>
+		<DisplayFieldRef id="CT_SCAN_COUNT_AGG"/>
 	</DisplayVersion>
 	<DisplayVersion versionName="detailed" default-order-by="DATE" default-sort-order="DESC" brief-description="CTSession" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="DCMACCESSIONNUMBER"/>
@@ -168,11 +217,18 @@
 		<DisplayFieldRef id="DCMPATIENTID"/>
 		<DisplayFieldRef id="DCMPATIENTNAME"/>
 		<DisplayFieldRef id="UID"/>
+		<DisplayFieldRef id="CT_SCAN_COUNT_AGG"/>
 	</DisplayVersion>
 	<ViewLink alias="XNAT_CTSESSIONDATA_PROJECTS">
 		<Mapping TableName="XNAT_CTSESSIONDATA_PROJECTS">
 			<MappingColumn rootElement="xnat:ctSessionData" fieldElement="xnat:ctSessionData.ID" mapsTo="id"/>
 		</Mapping>
 	</ViewLink>
+	<ViewLink alias="CT_SCAN_COUNT_AGG">
+		<Mapping TableName="CT_SCAN_COUNT_AGG">
+			<MappingColumn rootElement="xnat:ctSessionData" fieldElement="xnat:ctSessionData.ID" mapsTo="image_session_id"/>
+		</Mapping>
+	</ViewLink>
+	<SQLView name="ct_scan_count_agg" sql="SELECT image_session_id, TRIM(', ' FROM xs_a_concat(TYPE_COUNT || ', ')) AS TYPE_COUNT FROM (SELECT image_session_id, (TYPE || '(' || COUNT(id) || ')') AS TYPE_COUNT FROM xnat_imageScanData GROUP BY image_session_id,TYPE ORDER BY image_session_id,TYPE) _TYPES GROUP BY image_session_id"/>
 	<SQLView name="XNAT_CTSESSIONDATA_PROJECTS" sql="SELECT id, '&lt;' || expt.project || '&gt;' || xs_a_concat(',&lt;' || shared.project || '&gt;') AS projects FROM xnat_experimentData expt LEFT JOIN xnat_experimentData_share shared ON expt.id=shared.sharing_share_xnat_experimentda_id LEFT JOIN xdat_meta_element xme ON expt.extension = xme.xdat_meta_element_id WHERE element_name='xnat:ctSessionData' GROUP BY expt.id,expt.project"/>
 </Displays>

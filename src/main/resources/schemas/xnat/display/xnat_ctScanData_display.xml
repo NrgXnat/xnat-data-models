@@ -9,9 +9,38 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:ctScanData" full-description="CTScan" brief-description="CTScan">
-	<DisplayField id="IMAGE_SESSION_ID" header="image_session_ID" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/image_session_ID"/>
+
+	<DisplayField id="IMAGE_SCANDATA_ID" header="imagescandata_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/xnat_imagescandata_id"/>
+		<Content type="sql">CAST(@Field1 AS VARCHAR)</Content>
 	</DisplayField>
+	<DisplayField id="SESSION_ID" header="image_session_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/image_session_id"/>
+	</DisplayField>
+	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctSessionData.subject_ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
+				<InsertValue id="Field1" field="SUBJECT_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="CT_DATE" header="CT Date" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctSessionData.date"/>
+	</DisplayField>
+	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/project"/>
+		<HTML-Link>
+			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:projectData/search_field/xnat:projectData.ID">
+				<InsertValue id="Field1" field="PROJECT"/>
+			</Property>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:projectData','xnat:projectData.ID');">
+				<InsertValue id="Field1" field="PROJECT"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+
 	<DisplayField id="NOTE" header="note" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/note"/>
 	</DisplayField>
@@ -56,9 +85,6 @@
 	</DisplayField>
 	<DisplayField id="UID" header="UID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/UID"/>
-	</DisplayField>
-	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/project"/>
 	</DisplayField>
 	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData.meta.insert_date"/>
@@ -174,12 +200,29 @@
 	<DisplayField id="DCMVALIDATION_STATUS" header="status" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/dcmValidation/status"/>
 	</DisplayField>
-	<DisplayVersion versionName="listing" default-order-by="IMAGE_SESSION_ID" default-sort-order="DESC" brief-description="CTScan" dark-color="9999CC" light-color="CCCCFF">
-		<DisplayFieldRef id="IMAGE_SESSION_ID"/>
+
+	<DisplayField id="REQUESTEDPROCEDUREDESCRIPTION" header="requestedProcedureDescription" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/requestedProcedureDescription"/>
+	</DisplayField>
+	<DisplayField id="PROTOCOLNAME" header="protocolName" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/protocolName"/>
+	</DisplayField>
+	<DisplayField id="BODYPARTEXAMINED" header="bodyPartExamined" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/bodyPartExamined"/>
+	</DisplayField>
+
+
+	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="CTScan" dark-color="9999CC" light-color="CCCCFF">
+		<DisplayFieldRef id="PROJECT"/>
+		<DisplayFieldRef id="LABEL" element_name="xnat:ctSessionData"/>
+		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
 		<DisplayFieldRef id="CONDITION"/>
 		<DisplayFieldRef id="SERIES_DESCRIPTION"/>
+		<DisplayFieldRef id="BODYPARTEXAMINED"/>
+		<DisplayFieldRef id="REQUESTEDPROCEDUREDESCRIPTION"/>
+		<DisplayFieldRef id="PROTOCOLNAME"/>
 		<DisplayFieldRef id="DOCUMENTATION"/>
 		<DisplayFieldRef id="SCANNER"/>
 		<DisplayFieldRef id="SCANNER_MANUFACTURER"/>
@@ -188,10 +231,8 @@
 		<DisplayFieldRef id="FRAMES"/>
 		<DisplayFieldRef id="OPERATOR"/>
 		<DisplayFieldRef id="STARTTIME"/>
-		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="TYPE"/>
 		<DisplayFieldRef id="UID"/>
-		<DisplayFieldRef id="PROJECT"/>
 		<DisplayFieldRef id="PARAMETERS_VOXELRES_UNITS"/>
 		<DisplayFieldRef id="PARAMETERS_VOXELRES_X"/>
 		<DisplayFieldRef id="PARAMETERS_VOXELRES_Y"/>
@@ -229,12 +270,17 @@
 		<DisplayFieldRef id="DCMVALIDATION"/>
 		<DisplayFieldRef id="DCMVALIDATION_STATUS"/>
 	</DisplayVersion>
-	<DisplayVersion versionName="full" default-order-by="IMAGE_SESSION_ID" default-sort-order="DESC" brief-description="CTScan" dark-color="9999CC" light-color="CCCCFF">
-		<DisplayFieldRef id="IMAGE_SESSION_ID"/>
+	<DisplayVersion versionName="full" default-order-by="LABEL" default-sort-order="DESC" brief-description="CTScan" dark-color="9999CC" light-color="CCCCFF">
+		<DisplayFieldRef id="PROJECT"/>
+		<DisplayFieldRef id="LABEL" element_name="xnat:ctSessionData"/>
+		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
 		<DisplayFieldRef id="CONDITION"/>
 		<DisplayFieldRef id="SERIES_DESCRIPTION"/>
+		<DisplayFieldRef id="BODYPARTEXAMINED"/>
+		<DisplayFieldRef id="REQUESTEDPROCEDUREDESCRIPTION"/>
+		<DisplayFieldRef id="PROTOCOLNAME"/>
 		<DisplayFieldRef id="DOCUMENTATION"/>
 		<DisplayFieldRef id="SCANNER"/>
 		<DisplayFieldRef id="SCANNER_MANUFACTURER"/>
@@ -243,10 +289,8 @@
 		<DisplayFieldRef id="FRAMES"/>
 		<DisplayFieldRef id="OPERATOR"/>
 		<DisplayFieldRef id="STARTTIME"/>
-		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="TYPE"/>
 		<DisplayFieldRef id="UID"/>
-		<DisplayFieldRef id="PROJECT"/>
 		<DisplayFieldRef id="PARAMETERS_VOXELRES_UNITS"/>
 		<DisplayFieldRef id="PARAMETERS_VOXELRES_X"/>
 		<DisplayFieldRef id="PARAMETERS_VOXELRES_Y"/>
