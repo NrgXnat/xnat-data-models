@@ -9,7 +9,15 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:ctScanData" full-description="CTScan" brief-description="CTScan">
-
+	<Arc name="CT_ASSESSOR">
+		<CommonField id="EXPT_ID" local-field="IMAGE_SCANDATA_ID"/>
+		<CommonField id="ASSESSED_EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<Arc name="PARTICIPANT_EXPERIMENT">
+		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
+		<CommonField id="DATE" local-field="CT_DATE"/>
+		<CommonField id="EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
 	<DisplayField id="IMAGE_SCANDATA_ID" header="imagescandata_id" visible="false" searchable="false">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/xnat_imagescandata_id"/>
 		<Content type="sql">CAST(@Field1 AS VARCHAR)</Content>

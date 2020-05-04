@@ -9,7 +9,16 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:dxScanData" full-description="DXScan" brief-description="DXScan">
-		<DisplayField id="IMAGE_SCANDATA_ID" header="imagescandata_id" visible="false" searchable="false">
+	<Arc name="DX_ASSESSOR">
+		<CommonField id="EXPT_ID" local-field="IMAGE_SCANDATA_ID"/>
+		<CommonField id="ASSESSED_EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<Arc name="PARTICIPANT_EXPERIMENT">
+		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
+		<CommonField id="DATE" local-field="DX_DATE"/>
+		<CommonField id="EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<DisplayField id="IMAGE_SCANDATA_ID" header="imagescandata_id" visible="false" searchable="false">
 		<DisplayFieldElement name="Field1" schema-element="xnat:dxScanData/xnat_imagescandata_id"/>
 		<Content type="sql">CAST(@Field1 AS VARCHAR)</Content>
 	</DisplayField>
@@ -25,7 +34,7 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
-	<DisplayField id="CT_DATE" header="CT Date" visible="true" searchable="true">
+	<DisplayField id="DX_DATE" header="CT Date" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:dxSessionData.date"/>
 	</DisplayField>
 	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
