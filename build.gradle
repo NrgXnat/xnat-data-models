@@ -19,6 +19,8 @@ buildscript {
         maven { url "https://plugins.gradle.org/m2/" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
+        maven { url "https://maven.radiologics.com/repository/snapshots" }
+        maven { url "https://maven.radiologics.com/repository/internal" }
     }
 
     dependencies {
@@ -70,7 +72,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version "${vXnat}"
+version vXnat
 
 apply plugin: "groovy"
 apply plugin: "maven-publish"
@@ -88,6 +90,8 @@ repositories {
     mavenCentral()
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
+    maven { url "https://maven.radiologics.com/repository/snapshots" }
+    maven { url "https://maven.radiologics.com/repository/internal" }
 }
 
 sourceCompatibility = 1.7
@@ -371,6 +375,16 @@ publishing {
             } else {
                 url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
             }
+        }
+        maven {
+            name "Radiologics"
+            credentials {
+                // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
+                // line in the form -PrepoUsername=foo -PrepoPassword=bar.
+                username propertyWithDefault('repoUsername', 'username')
+                password propertyWithDefault('repoPassword', 'password')
+            }
+            url project.version.endsWith("-SNAPSHOT") ? "https://maven.radiologics.com/repository/snapshots/" : "https://maven.radiologics.com/repository/internal/"
         }
     }
 }

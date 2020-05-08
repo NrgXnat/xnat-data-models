@@ -955,4 +955,8 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 		return projects;
 		
 	}
+
+	public XnatPvisitdata getVisitData() {
+        return XnatPvisitdata.getXnatPvisitdatasById(this.getVisit(), null, false);
+    }
 }
