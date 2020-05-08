@@ -9,6 +9,11 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:mrsScanData" full-description="MRSScan" brief-description="MRSScan">
+	<DisplayField id="URI" header="URI" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData.ID"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:mrsScanData.image_session_id"/>
+		<Content type="sql">'/archive/experiments/' || @Field2 || '/scans/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="IMAGE_SESSION_ID" header="image_session_ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData/image_session_ID"/>
 	</DisplayField>

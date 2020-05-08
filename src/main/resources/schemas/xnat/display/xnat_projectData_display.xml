@@ -25,6 +25,10 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
+	<DisplayField id="URI" header="uri" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:projectData.ID"/>
+		<Content type="sql">'/archive/projects/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="NAME" header="Title" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:projectData/name"/>
 		<HTML-Link>

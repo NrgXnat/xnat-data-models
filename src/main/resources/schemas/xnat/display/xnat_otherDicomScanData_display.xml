@@ -9,6 +9,50 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:otherDicomScanData" full-description="OtherDicomScan" brief-description="OtherDicomScan">
+	<Arc name="OTHERDICOM_ASSESSOR">
+		<CommonField id="EXPT_ID" local-field="IMAGE_SCANDATA_ID"/>
+		<CommonField id="ASSESSED_EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<Arc name="PARTICIPANT_EXPERIMENT">
+		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
+		<CommonField id="DATE" local-field="OTHERDICOM_DATE"/>
+		<CommonField id="EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<DisplayField id="IMAGE_SCANDATA_ID" header="imagescandata_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData/xnat_imagescandata_id"/>
+		<Content type="sql">CAST(@Field1 AS VARCHAR)</Content>
+	</DisplayField>
+	<DisplayField id="SESSION_ID" header="image_session_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData/image_session_id"/>
+	</DisplayField>
+	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomSessionData.subject_ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
+				<InsertValue id="Field1" field="SUBJECT_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="OTHERDICOM_DATE" header="CT Date" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomSessionData.date"/>
+	</DisplayField>
+	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData/project"/>
+		<HTML-Link>
+			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:projectData/search_field/xnat:projectData.ID">
+				<InsertValue id="Field1" field="PROJECT"/>
+			</Property>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:projectData','xnat:projectData.ID');">
+				<InsertValue id="Field1" field="PROJECT"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="URI" header="URI" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData.ID"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:otherDicomScanData.image_session_id"/>
+		<Content type="sql">'/archive/experiments/' || @Field2 || '/scans/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="IMAGE_SESSION_ID" header="image_session_ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData/image_session_ID"/>
 	</DisplayField>
@@ -56,9 +100,6 @@
 	</DisplayField>
 	<DisplayField id="UID" header="UID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData/UID"/>
-	</DisplayField>
-	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData/project"/>
 	</DisplayField>
 	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:otherDicomScanData.meta.insert_date"/>

@@ -9,6 +9,11 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:scScanData" full-description="SCScan" brief-description="SCScan">
+	<DisplayField id="URI" header="URI" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData.ID"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:scScanData.image_session_id"/>
+		<Content type="sql">'/archive/experiments/' || @Field2 || '/scans/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="IMAGE_SESSION_ID" header="image_session_ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData/image_session_ID"/>
 	</DisplayField>
@@ -56,9 +61,6 @@
 	</DisplayField>
 	<DisplayField id="UID" header="UID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData/UID"/>
-	</DisplayField>
-	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData/project"/>
 	</DisplayField>
 	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData.meta.insert_date"/>

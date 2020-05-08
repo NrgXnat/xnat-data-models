@@ -43,11 +43,15 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
+	<DisplayField id="URI" header="uri" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.ID"/>
+		<Content type="sql">'/archive/experiments/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="SUBJECT_ID" header="Subject" visible="false" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.subject_ID"/>
 		<description>Subject Accession Number</description>
 	</DisplayField>
-	<DisplayField id="SUBJECT_LABEL" header="Subject Label" data-type="String" searchable="true">
+	<DisplayField id="SUBJECT_LABEL" header="Subject Label" data-type="string" searchable="true">
 		<DisplayFieldElement name="Field1" viewName="SUBJECT_LABEL" viewColumn="SUBJECT_LABEL"/>
 	</DisplayField>
 	<DisplayField id="RPT" header="" visible="true" image="true">

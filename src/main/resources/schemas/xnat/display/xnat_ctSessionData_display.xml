@@ -18,7 +18,7 @@
 	<Arc name="PARTICIPANT_EXPERIMENT">
 		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
 		<CommonField id="DATE" local-field="DATE"/>
-		<CommonField id="EXPT_ID" local-field="EXPT_ID"/>
+		<CommonField id="EXPT_ID" local-field="SESSION_ID"/>
 	</Arc>
 	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctSessionData.subject_ID"/>
@@ -41,6 +41,10 @@
 			</Property>
 		</HTML-Link>
 		<description>CT Session Accession Number</description>
+	</DisplayField>
+	<DisplayField id="URI" header="uri" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctSessionData.ID"/>
+		<Content type="sql">'/archive/experiments/' || @Field1</Content>
 	</DisplayField>
 	<DisplayField id="EXPT_ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctSessionData.ID"/>

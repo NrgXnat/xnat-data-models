@@ -9,6 +9,13 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:rfSessionData" full-description="RFSession" brief-description="RFSession">
+	<Arc-Definition Id="RF_ASSESSOR">
+		<CommonField id="EXPT_ID" type="STRING"/>
+		<CommonField id="ASSESSED_EXPT_ID" type="STRING"/>
+		<Bridge-Element name="xnat:rfSessionData" field="EXPT_ID"/>
+		<Filter field="EXPT_ID" filterType="distinct"/>
+		<Filter field="ASSESSED_EXPT_ID" filterType="equals"/>
+	</Arc-Definition>
 	<Arc name="PARTICIPANT_EXPERIMENT">
 		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
 		<CommonField id="DATE" local-field="DATE"/>
@@ -22,6 +29,10 @@
 				<InsertValue id="Field1" field="SUBJECT_ID"/>
 			</Property>
 		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="URI" header="uri" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:rfSessionData.ID"/>
+		<Content type="sql">'/archive/experiments/' || @Field1</Content>
 	</DisplayField>
 	<DisplayField id="EXPT_ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:rfSessionData.ID"/>

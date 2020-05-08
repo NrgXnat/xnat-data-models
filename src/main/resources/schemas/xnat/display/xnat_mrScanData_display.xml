@@ -34,6 +34,11 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
+	<DisplayField id="URI" header="URI" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData.ID"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:mrScanData.image_session_id"/>
+		<Content type="sql">'/archive/experiments/' || @Field2 || '/scans/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="MR_DATE" header="MR Date" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.date"/>
 	</DisplayField>

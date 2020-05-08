@@ -9,6 +9,13 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:smSessionData" full-description="SMSession" brief-description="SMSession">
+	<Arc-Definition Id="SM_ASSESSOR">
+		<CommonField id="EXPT_ID" type="STRING"/>
+		<CommonField id="ASSESSED_EXPT_ID" type="STRING"/>
+		<Bridge-Element name="xnat:smSessionData" field="EXPT_ID"/>
+		<Filter field="EXPT_ID" filterType="distinct"/>
+		<Filter field="ASSESSED_EXPT_ID" filterType="equals"/>
+	</Arc-Definition>
 	<Arc name="PARTICIPANT_EXPERIMENT">
 		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
 		<CommonField id="DATE" local-field="DATE"/>
@@ -23,11 +30,15 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
+	<DisplayField id="URI" header="uri" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:smSessionData.ID"/>
+		<Content type="sql">'/archive/experiments/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="EXPT_ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:smSessionData.ID"/>
 		<HTML-Link>
 			<Property name="HREF" value="none"/>
-			<Property name="ONCLICK" value="return rpt('@Field1','xnat:smSessionData','xnat:smSessionData.ID');">
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:smSessionData','xnat:.ID');">
 				<InsertValue id="Field1" field="EXPT_ID"/>
 			</Property>
 		</HTML-Link>

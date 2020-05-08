@@ -37,6 +37,11 @@
 	<DisplayField id="CT_DATE" header="CT Date" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctSessionData.date"/>
 	</DisplayField>
+	<DisplayField id="URI" header="URI" visible="true" searchable="false" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData.ID"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:ctScanData.image_session_id"/>
+		<Content type="sql">'/archive/experiments/' || @Field2 || '/scans/' || @Field1</Content>
+	</DisplayField>
 	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:ctScanData/project"/>
 		<HTML-Link>
