@@ -201,7 +201,16 @@
 	<DisplayField id="DCMVALIDATION_STATUS" header="status" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData/dcmValidation/status"/>
 	</DisplayField>
-	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="MRScan" dark-color="9999CC" light-color="CCCCFF">
+    <DisplayField id="REQUESTEDPROCEDUREDESCRIPTION" header="requestedProcedureDescription" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData/requestedProcedureDescription"/>
+	</DisplayField>
+	<DisplayField id="PROTOCOLNAME" header="protocolName" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData/protocolName"/>
+	</DisplayField>
+	<DisplayField id="BODYPARTEXAMINED" header="bodyPartExamined" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrScanData/bodyPartExamined"/>
+	</DisplayField>	
+<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="MRScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
 		<DisplayFieldRef id="LABEL" element_name="xnat:mrSessionData"/>
 		<DisplayFieldRef id="ID"/>
@@ -209,6 +218,9 @@
 		<DisplayFieldRef id="QUALITY"/>
 		<DisplayFieldRef id="CONDITION"/>
 		<DisplayFieldRef id="SERIES_DESCRIPTION"/>
+		<DisplayFieldRef id="BODYPARTEXAMINED"/>
+		<DisplayFieldRef id="REQUESTEDPROCEDUREDESCRIPTION"/>
+		<DisplayFieldRef id="PROTOCOLNAME"/>
 		<DisplayFieldRef id="DOCUMENTATION"/>
 		<DisplayFieldRef id="SCANNER"/>
 		<DisplayFieldRef id="SCANNER_MANUFACTURER"/>
@@ -262,6 +274,9 @@
 		<DisplayFieldRef id="QUALITY"/>
 		<DisplayFieldRef id="CONDITION"/>
 		<DisplayFieldRef id="SERIES_DESCRIPTION"/>
+		<DisplayFieldRef id="BODYPARTEXAMINED"/>
+		<DisplayFieldRef id="REQUESTEDPROCEDUREDESCRIPTION"/>
+		<DisplayFieldRef id="PROTOCOLNAME"/>
 		<DisplayFieldRef id="DOCUMENTATION"/>
 		<DisplayFieldRef id="SCANNER"/>
 		<DisplayFieldRef id="SCANNER_MANUFACTURER"/>

@@ -3308,6 +3308,21 @@ rebinning, 6=FORE)</xs:documentation>
 				        <xs:documentation>Date the scan started</xs:documentation>
 				</xs:annotation>
 			</xs:element>
+			<xs:element name="requestedProcedureDescription" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Institution-generated administrative description or classification of Requested Procedure</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="protocolName" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>User-defined description of the conditions under which the Series was performed</xs:documentation>
+				</xs:annotation>
+			</xs:element>
+			<xs:element name="bodyPartExamined" type="xs:string" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Text description of the part of the body examined</xs:documentation>
+				</xs:annotation>
+			</xs:element>
 		</xs:sequence>
 		<xs:attribute name="ID" type="xs:string" use="required">
 			<xs:annotation>
