@@ -30,6 +30,19 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
+	<DisplayField id="SESSION_ID" header="Session" visible="true" searchable="true" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:dx3DCraniofacialSessionData.ID"/>
+		<HTML-Link>
+			<SecureLink elementName="xnat:ctSessionData">
+				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:dx3DCraniofacialSessionData/sharing/share/project"/>
+			</SecureLink>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:dx3DCraniofacialSessionData','xnat:dx3DCraniofacialSessionData.ID');">
+				<InsertValue id="Field1" field="SESSION_ID"/>
+			</Property>
+		</HTML-Link>
+		<description>CT Session Accession Number</description>
+	</DisplayField>
 	<DisplayField id="URI" header="uri" visible="true" searchable="false" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:dx3DCraniofacialSessionData.ID"/>
 		<Content type="sql">'/archive/experiments/' || @Field1</Content>
