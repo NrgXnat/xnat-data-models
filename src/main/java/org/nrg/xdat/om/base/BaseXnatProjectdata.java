@@ -1660,7 +1660,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         working.setProperty("arc:project/paths/prearchivePath", ArcSpecManager.GetInstance().getGlobalPrearchivePath() + getId() + "/");
         working.setProperty("arc:project/paths/cachePath", ArcSpecManager.GetInstance().getGlobalCachePath() + getId() + "/");
         working.setProperty("arc:project/paths/buildPath", ArcSpecManager.GetInstance().getGlobalBuildPath() + getId() + "/");
-        working.setPrearchiveCode(4);
+        working.setPrearchiveCode(XDAT.getIntSiteConfigurationProperty("defaultPrearchiveCode",4));
 
         SaveItemHelper.authorizedSave(working, user, true, false, eventMeta);
         ArcSpecManager.Reset();
