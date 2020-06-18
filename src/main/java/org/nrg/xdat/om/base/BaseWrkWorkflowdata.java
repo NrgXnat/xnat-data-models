@@ -8,6 +8,7 @@
  */
 package org.nrg.xdat.om.base;
 
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.pipeline.XnatPipelineLauncher;
@@ -40,6 +41,7 @@ import org.restlet.resource.ResourceException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import javax.annotation.Nullable;
 import java.io.File;
 import java.io.Serializable;
 import java.util.*;
@@ -377,15 +379,22 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 			return null;
 		}
 	}
-	
+
+	@Nullable
 	public String getUsername(){
-		if(this.getInsertUser()!=null){
-			return this.getInsertUser().getLogin();
-		}else if(this.getUser()!=null){
-			return this.getUser().getLogin();
-		}else{
-			return null;
-		}
+		UserI user = getWorkflowUser();
+		return user == null ? null : user.getLogin();
+	}
+
+	@Nullable
+	public Integer getUserId(){
+		UserI user = getWorkflowUser();
+		return user == null ? null : user.getID();
+	}
+
+	@Nullable
+	private UserI getWorkflowUser(){
+		return ObjectUtils.firstNonNull(this.getInsertUser(), this.getUser());
 	}
 
 	@Override
