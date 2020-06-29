@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.7-ACTIVE-SNAPSHOT"
+        vXnat = "1.7.7-SNAPSHOT"
     }
 
     repositories {
@@ -24,7 +24,7 @@ buildscript {
     }
 
     dependencies {
-        classpath "io.franzbecker:gradle-lombok:3.2.0"
+        classpath "io.franzbecker:gradle-lombok:4.0.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
