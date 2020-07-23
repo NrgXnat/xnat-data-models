@@ -2589,12 +2589,14 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		for (final XnatImagescandataI scan : this.getScans_scan()){
 		    final XnatImagescandata otherScan = other.getScanById(scan.getId());
 		    if (null != otherScan){
-			if (null != otherScan.getType())
-				((XnatImagescandata)scan).setType(otherScan.getType());
-			if (null != otherScan.getQuality())
-				((XnatImagescandata)scan).setQuality(otherScan.getQuality());
-			if (null != otherScan.getNote())
-				((XnatImagescandata)scan).setNote(otherScan.getNote());
+                if (null != otherScan.getType())
+                    ((XnatImagescandata)scan).setType(otherScan.getType());
+                if (null != otherScan.getQuality())
+                    ((XnatImagescandata)scan).setQuality(otherScan.getQuality());
+                if (null != otherScan.getNote())
+                    ((XnatImagescandata)scan).setNote(otherScan.getNote());
+                if (null != this.getProject())
+                    ((XnatImagescandata)scan).setProject(this.getProject());
 		    }
 		    scancounter++;
 		}
@@ -2870,6 +2872,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                         mover.setResource((XnatAbstractresource) abstRes);
                         mover.call();
                     }
+                    scan.setProject(newProject.getId());
                 }
 
                 for (final XnatReconstructedimagedataI recon : base.getReconstructions_reconstructedimage()) {
@@ -3216,7 +3219,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		for(final XnatImagescandataI scan:this.getScans_scan()){
 			((XnatImagescandata)scan).setImageSessionData((XnatImagesessiondata)this);
 			((XnatImagescandata)scan).validate(expectedPath);
-		
+			scan.setProject(this.getProject());
 		}
 
 		for(final XnatReconstructedimagedataI recon:this.getReconstructions_reconstructedimage()){
