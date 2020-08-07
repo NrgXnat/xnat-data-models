@@ -289,8 +289,8 @@ publishing {
             from components.java
 
             artifacts {
-                sourceJar
-                javadocJar
+                artifact sourceJar
+                artifact javadocJar
             }
 
             pom.withXml {
