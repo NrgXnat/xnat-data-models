@@ -9,20 +9,7 @@
 
 package org.nrg.xdat.om.base;
 
-import com.google.common.base.Predicate;
-import com.google.common.collect.Iterables;
-import java.nio.file.Paths;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import javax.annotation.Nullable;
+import javassist.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.XDAT;
@@ -31,9 +18,6 @@ import org.nrg.xdat.model.ArcProjectI;
 import org.nrg.xdat.om.ArcPathinfo;
 import org.nrg.xdat.om.ArcProject;
 import org.nrg.xdat.om.base.auto.AutoArcArchivespecification;
-import org.nrg.xdat.security.helpers.Users;
-import org.nrg.xdat.security.user.exceptions.UserInitException;
-import org.nrg.xdat.security.user.exceptions.UserNotFoundException;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.FieldNotFoundException;
@@ -43,9 +27,12 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
+
+import javax.annotation.Nullable;
+import java.nio.file.Paths;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.*;
 
 /**
  * @author XDAT
@@ -90,7 +77,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
     @Override
     public void setProjects_project(final ItemI item) throws Exception {
         log.debug("Setting the arc projects from an item of type {}", item.getXSIType());
-        _projects.clear();
+        clearArcProjectCache();
         super.setProjects_project(item);
     }
 
@@ -100,7 +87,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
     @Override
     public void removeProjects_project(final int index) throws java.lang.IndexOutOfBoundsException {
         log.debug("Removing the arc project at index {}", index);
-        _projects.clear();
+        clearArcProjectCache();
         super.removeProjects_project(index);
     }
 
@@ -120,14 +107,17 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return getGlobalPath("buildPath");
     }
 
+    @Nullable
     public String getArchivePathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "archivePath");
     }
 
+    @Nullable
     public String getCachePathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "cachePath");
     }
 
+    @Nullable
     public Integer getPrearchiveCodeForProject(final String id) {
         final ArcProject project = getProjectArc(id);
         if (project == null) {
@@ -140,6 +130,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return prearchiveCode;
     }
 
+    @Nullable
     public Integer getAutoQuarantineCodeForProject(final String id) {
         final ArcProject project = getProjectArc(id);
         if (project == null) {
@@ -152,16 +143,28 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return quarantineCode;
     }
 
+    @Nullable
     public String getPrearchivePathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "prearchivePath");
     }
 
+    @Nullable
     public String getBuildPathForProject(final String id) {
         return getProjectPath(getProjectArc(id), "buildPath");
     }
 
+    @Nullable
     public ArcProject getProjectArc(final String id) {
-        final ArcProject project = (ArcProject) getArcProjects().get(id);
+        ArcProject project = (ArcProject) getArcProjects().get(id);
+        if (project == null) {
+            // clear the cache and try again
+            clearArcProjectCache();
+            project = (ArcProject) getArcProjects().get(id);
+        }
+        if (project == null) {
+            String message = "Unable to find arc project with id " + id;
+            logger.error(message, new NotFoundException(message));
+        }
         log.debug("Got request for ArcProject with ID {}, {}", id, project != null ? "found it" : "didn't find it");
         return project;
     }
@@ -177,47 +180,35 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return _template;
     }
 
-    private Map<String, ArcProjectI> getArcProjects() {
+    private synchronized void clearArcProjectCache() {
+        _projects.clear();
+    }
+
+    private synchronized Map<String, ArcProjectI> getArcProjects() {
         log.trace("Got request for list of arc projects");
         if (!_projects.isEmpty()) {
-            final StaleArcProjectPredicate isStaleInstance = new StaleArcProjectPredicate(getTemplate());
-            final Iterator<ArcProjectI>    staleInstances  = Iterables.filter(_projects.values(), isStaleInstance).iterator();
-            if (staleInstances.hasNext()) {
-                log.info("Found {} projects, but at least one of them is stale (i.e. cached modified date is out of sync with persisted modified date), refreshing", _projects.size());
-                final Map<String, ArcProjectI> updated = new HashMap<>();
-                final List<String>             removed = new ArrayList<>();
-                while (staleInstances.hasNext()) {
-                    final ArcProjectI arcProject   = staleInstances.next();
-                    if (arcProject != null) {
-                        final String arcProjectId = arcProject.getId();
-                        if (StringUtils.isNotBlank(arcProjectId)) {
-                            if (!arcProjectExists(arcProjectId)) {
-                                removed.add(arcProjectId);
-                            } else {
-                                final UserI user = getUserWithFallback();
-                                final ArcProject retrieved = ArcProject.getArcProjectsByArcProjectId(arcProjectId, user, false);
-                                if (retrieved != null) {
-                                    updated.put(arcProjectId, retrieved);
-                                } else {
-                                    if (user != null) {
-                                        log.error("The arc project with ID {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it as user {} I got null. Adding it to removed projects, but this is weird.", arcProjectId, user.getUsername());
-                                    } else {
-                                        log.error("The arc project with ID {} seems to exist (I looked up its ID in the database) but when I tried to retrieve it with a null user I got null. Adding it to removed projects, but this is weird.", arcProjectId);
-                                    }
-                                    removed.add(arcProjectId);
-                                }
-                            }
-                        } else {
-                            log.warn("I got a non-null instance in a list of stale arc projects but the arc-project ID is blank. I'm ignoring it for now but this could indicate an issue with project and/or arc project configuration: {}", arcProject);
-                        }
-                    } else {
-                        log.warn("I got a null instance in a list of stale arc projects. I'm ignoring it for now but this could indicate an issue with project and/or arc project configuration.");
-                    }
+            // Get all current arc projects with last modified date as timestamp.
+            final Map<String, Long> projectDates = getTemplate().query(QUERY_ARC_PROJECT_LAST_MODIFIED, ARC_PROJECT_LAST_MODIFIED);
+            log.debug("Comparing {} cached arc projects against {} current arc projects", _projects.size(), projectDates.size());
+
+            // Find all current arc projects where cache doesn't contain project ID or timestamp is out of sync. Insert or replace those entries.
+            for (final Map.Entry<String, Long> entry : projectDates.entrySet()) {
+                if (isCachedArcProjectStale(entry)) {
+                    final String projectId = entry.getKey();
+                    _projects.put(projectId, ArcProject.getArcProjectsById(projectId, getUser(), false));
                 }
-                for (final String removedId : removed) {
-                    _projects.remove(removedId);
+            }
+            // Get all IDs from the cache.
+            final Set<String> removed = new HashSet<>(_projects.keySet());
+            // Remove all of the current arc project IDs.
+            removed.removeAll(projectDates.keySet());
+            // If we found any IDs in the cache that aren't in the current arc projects...
+            if (!removed.isEmpty()) {
+                log.debug("Found {} project IDs in the arc project cache that have been removed, clearing from cache: {}", removed.size(), removed);
+                // Remove those: the projects have been deleted.
+                for (final String projectId : removed) {
+                    _projects.remove(projectId);
                 }
-                _projects.putAll(updated);
             }
         }
         if (_projects.isEmpty()) {
@@ -240,57 +231,20 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         return _projects;
     }
 
-    private UserI getUserWithFallback() {
-        final UserI user = getUser();
-        if (user != null) {
-            return user;
-        }
-        final UserI insertUser = getInsertUser();
-        if (insertUser != null) {
-            log.info("The primary user for the arc-spec instance is null, tried insert user, which is not null: {}", insertUser.getUsername());
-            return insertUser;
-        }
-        final UserI adminUser = Users.getAdminUser();
-        if (adminUser != null) {
-            log.info("The primary and insert users for the arc-spec instance are null, tried admin user, which is not null: {}", adminUser.getUsername());
-            return adminUser;
-        }
-        final SecurityContext context = SecurityContextHolder.getContext();
-        if (context != null) {
-            final Authentication authentication = context.getAuthentication();
-            if (authentication != null) {
-                final Object principal = authentication.getPrincipal();
-                if (principal != null) {
-                    if (principal instanceof UserI) {
-                        log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Found user in security context: {}", ((UserI) principal).getUsername());
-                        return (UserI) principal;
-                    } else if (principal instanceof String) {
-                        log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Found a principal as a string in security context, will try to retrieve that: {}", principal);
-                        try {
-                            final UserI retrieved = Users.getUser((String) principal);
-                            if (retrieved != null) {
-                                log.info("Retrieved user: {}", retrieved.getUsername());
-                                return retrieved;
-                            }
-                        } catch (UserInitException | UserNotFoundException e) {
-                            log.error("Tried to retrieve user, but got an error: {}", principal, e);
-                        }
-                    }
-                    log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Returning null.");
-                    return null;
-                } else {
-                    log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Tried to retrieve user from security context, but the authentication object has no principal object. Returning null.");
-                }
-            } else {
-                log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Tried to retrieve user from security context, but the security context has no authentication object. Returning null.");
-            }
-        } else {
-            log.warn("The primary and insert users for the arc-spec instance are null, as is the primary admin user (through Users.getAdminUser()), which is also null. Tried to retrieve user from security context, but there is no security context. Returning null.");
-        }
-        return null;
+    private boolean isCachedArcProjectStale(final Map.Entry<String, Long> projectDate) {
+        final String  projectId   = projectDate.getKey();
+        final Long    projectTime = projectDate.getValue();
+        final long    cachedTime  = ((ArcProject) _projects.get(projectId)).getItem().getLastModified().getTime();
+        final boolean isStale     = !_projects.containsKey(projectId) || projectTime == null || projectTime != cachedTime;
+        log.info("Testing cached arc project entry for ID {} with time {} against current time {}, entry {} stale", projectId, cachedTime, projectTime, isStale ? "is" : "is not");
+        return isStale;
     }
 
+    @Nullable
     private String getProjectPath(final ArcProject project, final String path) {
+        if (project == null) {
+            return null;
+        }
         final String rawPath  = getRawPathForProject(project, path);
         final String resolved = StringUtils.isNotBlank(rawPath) ? StringUtils.appendIfMissing(StringUtils.replaceChars(rawPath, '\\', '/'), "/") : null;
         log.debug("Got request for path \"{}\" from arc project {}, returning value \"{}\"", path, project.getId(), resolved);
@@ -344,28 +298,6 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         }
     }
 
-    private static class StaleArcProjectPredicate implements Predicate<ArcProjectI> {
-        StaleArcProjectPredicate(final NamedParameterJdbcTemplate template) {
-            _projectDates = template.query(QUERY_ARC_PROJECT_LAST_MODIFIED, ARC_PROJECT_LAST_MODIFIED);
-        }
-
-        @Override
-        public boolean apply(@Nullable final ArcProjectI arcProject) {
-            if (arcProject == null) {
-                log.warn("Found a null arc-project instance while trying to filter stale instances. I can't tell you much more because it's null.");
-                return false;
-            }
-            final String arcProjectId = arcProject.getId();
-            if (!_projectDates.containsKey(arcProjectId)) {
-                return true;
-            }
-            final Timestamp timestamp = _projectDates.get(arcProjectId);
-            return timestamp == null || timestamp.getTime() > ((ArcProject) arcProject).getItem().getLastModified().getTime();
-        }
-
-        private final Map<String, Timestamp> _projectDates;
-    }
-
     private static final String QUERY_ARC_PROJECT_EXISTS        = "SELECT EXISTS(SELECT TRUE FROM arc_project WHERE id = :id) AS exists";
     private static final String QUERY_ARC_PROJECT_LAST_MODIFIED = "SELECT "
                                                                   + "    p.id, "
@@ -374,12 +306,12 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
                                                                   + "    arc_project p "
                                                                   + "    LEFT JOIN arc_project_meta_data m ON p.project_info = m.meta_data_id";
 
-    private static final ResultSetExtractor<Map<String, Timestamp>> ARC_PROJECT_LAST_MODIFIED = new ResultSetExtractor<Map<String, Timestamp>>() {
+    private static final ResultSetExtractor<Map<String, Long>> ARC_PROJECT_LAST_MODIFIED = new ResultSetExtractor<Map<String, Long>>() {
         @Override
-        public Map<String, Timestamp> extractData(final ResultSet results) throws SQLException, DataAccessException {
-            final Map<String, Timestamp> dates = new HashMap<>();
+        public Map<String, Long> extractData(final ResultSet results) throws SQLException, DataAccessException {
+            final Map<String, Long> dates = new HashMap<>();
             while (results.next()) {
-                dates.put(results.getString("id"), results.getTimestamp("last_modified"));
+                dates.put(results.getString("id"), results.getTimestamp("last_modified").getTime());
             }
             return dates;
         }

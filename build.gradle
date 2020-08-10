@@ -76,7 +76,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version vXnat
+version "${vXnat}-1"
 
 apply plugin: "io.spring.dependency-management"
 apply plugin: "groovy"
