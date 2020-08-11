@@ -19,6 +19,7 @@ import org.nrg.xdat.om.ArcPathinfo;
 import org.nrg.xdat.om.ArcProject;
 import org.nrg.xdat.om.base.auto.AutoArcArchivespecification;
 import org.nrg.xft.ItemI;
+import org.nrg.xft.XFTItem;
 import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.FieldNotFoundException;
 import org.nrg.xft.exception.XFTInitException;
