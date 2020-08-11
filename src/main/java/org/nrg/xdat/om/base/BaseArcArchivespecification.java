@@ -226,10 +226,28 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
 
     private boolean isCachedArcProjectStale(final Map.Entry<String, Long> projectDate) {
         final String  projectId   = projectDate.getKey();
+        if (!_projects.containsKey(projectId)) {
+            log.debug("No arc-project cache entry found for project {}, marking stale", projectId);
+            return true;
+        }
         final Long    projectTime = projectDate.getValue();
-        final long    cachedTime  = ((ArcProject) _projects.get(projectId)).getItem().getLastModified().getTime();
-        final boolean isStale     = !_projects.containsKey(projectId) || projectTime == null || projectTime != cachedTime;
-        log.info("Testing cached arc project entry for ID {} with time {} against current time {}, entry {} stale", projectId, cachedTime, projectTime, isStale ? "is" : "is not");
+        if (projectTime == null) {
+            log.debug("The arc-project cache entry for project {} has no associated timestamp, marking stale", projectId);
+            return true;
+        }
+        final ArcProject arcProject = (ArcProject) _projects.get(projectId);
+        if (arcProject == null) {
+            log.warn("The arc-project cache entry for project ID {} is null. Regenerating but this is weird and I thought you should know.", projectId);
+            return true;
+        }
+        final XFTItem item = arcProject.getItem();
+        if (item == null) {
+            log.warn("The XFT item associated with the arc-project cache entry for project ID {} is null. Regenerating but this is weird and I thought you should know.", projectId);
+            return true;
+        }
+        final long    cachedTime = item.getLastModified().getTime();
+        final boolean isStale    = projectTime != cachedTime;
+        log.debug("Testing cached arc project entry for ID {} with time {} against current time {}, entry {} stale", projectId, cachedTime, projectTime, isStale ? "is" : "is not");
         return isStale;
     }
 
