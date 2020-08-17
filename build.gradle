@@ -16,7 +16,7 @@ buildscript {
         mavenLocal()
         jcenter()
         mavenCentral()
-        maven { url "https://plugins.gradle.org/m2/" }
+        maven { url "https://plugins.gradle.org/m2" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
     }
@@ -248,12 +248,8 @@ lombok {
     sha256 = dependencyManagement.importedProperties["lombok.checksum"] as String
 }
 
-if (JavaVersion.current().isJava8Compatible()) {
-    allprojects {
-        tasks.withType(Javadoc) {
-            options.addStringOption("Xdoclint:none", "-quiet")
-        }
-    }
+tasks.withType(Javadoc) {
+    options.addStringOption("Xdoclint:none", "-quiet")
 }
 
 task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
@@ -266,10 +262,12 @@ task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
 
 task sourceJar(type: Jar, dependsOn: classes) {
     from sourceSets.main.allSource
+    classifier "sources"
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
     from javadoc.destinationDir
+    classifier "javadoc"
 }
 
 sourceSets {
@@ -290,12 +288,9 @@ publishing {
         mavenJava(MavenPublication) {
             from components.java
 
-            artifact sourceJar {
-                classifier "sources"
-            }
-
-            artifact javadocJar {
-                classifier "javadoc"
+            artifacts {
+                artifact sourceJar
+                artifact javadocJar
             }
 
             pom.withXml {
@@ -320,6 +315,21 @@ publishing {
                 tolsen.appendNode("id", "timolsen23")
                 tolsen.appendNode("name", "Tim Olsen")
                 tolsen.appendNode("email", "tim@deck5consulting.com")
+
+                def rherrick = developers.appendNode("developer")
+                rherrick.appendNode("id", "rherrick")
+                rherrick.appendNode("name", "Rick Herrick")
+                rherrick.appendNode("email", "jrherrick@wustl.edu")
+
+                def mfmckay = developers.appendNode("developer")
+                mfmckay.appendNode("id", "mfmckay")
+                mfmckay.appendNode("name", "Mike McKay")
+                mfmckay.appendNode("email", "mfmckay@wustl.edu")
+
+                def kalpert = developers.appendNode("developer")
+                kalpert.appendNode("id", "kalpert")
+                kalpert.appendNode("name", "Kate Alpert")
+                kalpert.appendNode("email", "kate@radiologics.com")
             }
         }
     }
