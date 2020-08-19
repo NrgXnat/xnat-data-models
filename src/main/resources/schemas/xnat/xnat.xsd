@@ -3252,7 +3252,13 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:appinfo>
 				</xs:annotation>
 			</xs:element>
-			<xs:element name="note" type="xs:string" minOccurs="0"/>
+			<xs:element name="note" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="2500"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 			<xs:element name="quality" type="xs:string" minOccurs="0"/>
 			<xs:element name="condition" type="xs:string" minOccurs="0"/>
 			<xs:element name="series_description" type="xs:string" minOccurs="0"/>
