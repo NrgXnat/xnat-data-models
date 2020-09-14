@@ -744,6 +744,19 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     }
 
     /**
+     * @param label    The label of the assessor to retrieve.
+     * @return The requested image assessor data object.
+     */
+    public XnatImageassessordata getAssessorByLabel(String label) {
+        for(XnatImageassessordataI assessor : getAssessors()){
+            if (assessor.getLabel().equalsIgnoreCase(label)) {
+                return (XnatImageassessordata) assessor;
+            }
+        }
+        return null;
+    }
+
+    /**
      * @param type
      * @return ArrayList of org.nrg.xdat.om.XnatReconstructedimagedata
      */
