@@ -28,7 +28,7 @@ import java.util.Map;
  * @author XDAT
  *
  */
-@SuppressWarnings({"unchecked", "rawtypes", "unused"})
+@SuppressWarnings({"rawtypes", "unused"})
 public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource {
 
 	public BaseXnatAbstractresource(ItemI item)
@@ -166,7 +166,33 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
         return "";
     }
 
-    public void deleteWithBackup(String rootPath, String project, UserI user, EventMetaI c) throws Exception{
+    /**
+     * Deletes the folder for this resource catalog, saving a backup copy in the cache.
+     *
+     * @param rootPath The root path of the archive file system.
+     * @param user     The user requesting the delete operation.
+     * @param c        The event data
+     *
+     * @throws Exception When an error occurs.
+     *
+     * @deprecated Call {@link #deleteWithBackup(String, String, UserI, EventMetaI)} instead. This will be removed in future releases.
+     */
+    @Deprecated
+    public void deleteWithBackup(final String rootPath, final UserI user, final EventMetaI c) throws Exception {
+        deleteWithBackup(rootPath, null, user, c);
+    }
+
+    /**
+     * Deletes the folder for this resource catalog, saving a backup copy in the cache.
+     *
+     * @param rootPath The root path of the archive file system.
+     * @param project  The project that contains the abstract resource.
+     * @param user     The user requesting the delete operation.
+     * @param c        The event data
+     *
+     * @throws Exception When an error occurs.
+     */
+    public void deleteWithBackup(final String rootPath, final String project, final UserI user, final EventMetaI c) throws Exception{
     	deleteFromFileSystem(rootPath, project);
     }
 

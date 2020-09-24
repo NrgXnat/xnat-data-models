@@ -8,16 +8,8 @@
  */
 package org.nrg.xdat.om.base;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.*;
-import java.util.zip.GZIPInputStream;
-
 import org.nrg.action.ServerException;
+import org.nrg.framework.generics.GenericUtils;
 import org.nrg.xdat.bean.CatCatalogBean;
 import org.nrg.xdat.bean.CatEntryBean;
 import org.nrg.xdat.bean.base.BaseElement;
@@ -32,8 +24,17 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
 import org.nrg.xnat.utils.CatalogUtils;
+import org.xml.sax.SAXException;
 
 import javax.annotation.Nullable;
+import java.io.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Hashtable;
+import java.util.Map;
+import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.zip.GZIPInputStream;
 
 /**
  * @author XDAT
@@ -67,9 +68,9 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 
     /**
      * Returns ArrayList of java.io.File objects
-     * @return
+     * @return A list for files for this catalog.
      */
-    public ArrayList getCorrespondingFiles(String rootPath)
+    public ArrayList getCorrespondingFiles(final String rootPath)
     {
         if (files==null)
         {
@@ -106,25 +107,18 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 
     /**
      * Returns ArrayList of java.lang.String objects
-     * @return
+     * @return A list for file names for this catalog.
      */
-    public ArrayList getCorrespondingFileNames(String rootPath)
-    {
-        if (fileNames==null)
-        {
-            fileNames = new ArrayList();
-            ArrayList files = getCorrespondingFiles(rootPath);
-            for (int i=0;i<files.size();i++){
-                File f = (File)files.get(i);
-                fileNames.add(f.getName());
-            }
-        }
-        return fileNames;
+    public ArrayList getCorrespondingFileNames(String rootPath) {
+		if (fileNames == null) {
+			fileNames = GenericUtils.convertToTypedList(getCorrespondingFiles(rootPath), File.class).stream().map(File::getName).collect(Collectors.toCollection((Supplier<ArrayList>) ArrayList::new));
+		}
+		return fileNames;
     }
 
     /**
      * Appends this path to the enclosed URI or path variables.
-     * @param root
+     * @param root The root path to add.
      */
     public void prependPathsWith(String root){
         if (!FileUtils.IsAbsolutePath(this.getUri())){
@@ -151,8 +145,7 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 		return CatalogUtils.getCatalog(rootPath, this, project);
 	}
 
-    public static void backupEntry(CatalogUtils.CatalogData catalogData, UserI user, EventMetaI c, String timestamp)
-			throws FileNotFoundException, IOException{
+    public static void backupEntry(CatalogUtils.CatalogData catalogData, UserI user, EventMetaI c, String timestamp) throws IOException {
 		for(CatEntryI entry: catalogData.catBean.getEntries_entry()){
 			final File f = CatalogUtils.getFile(entry, catalogData.catPath, catalogData.project);
 			if (f == null) {
@@ -166,7 +159,7 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 			}
 
 			if(c!=null && c.getEventId()!=null){
-				entry.setModifiedeventid(Integer.valueOf(c.getEventId().intValue()));
+				entry.setModifiedeventid(c.getEventId().intValue());
 			}
 		}
     }
@@ -180,18 +173,25 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 		backupEntry(catalogData, user, c, timestamp);
 		CatalogUtils.writeCatalogToFile(historyCatalogData);
     }
-    
 
-
+	/**
+	 * Deletes the folder for this resource catalog, saving a backup copy in the cache.
+	 *
+	 * @param rootPath The root path of the archive file system.
+	 * @param project  The project that contains the resource catalog.
+	 * @param user     The user requesting the delete operation.
+	 * @param c        The event data
+	 *
+	 * @throws Exception When an error occurs.
+	 */
     public void deleteWithBackup(String rootPath, String project, UserI user, EventMetaI c) throws Exception{
     	if(CatalogUtils.maintainFileHistory()){
     		backupToHistory(rootPath, project, user, c);
     	}
-			
-    	deleteFromFileSystem(rootPath, project);
+    	super.deleteWithBackup(rootPath, project, user, c);
     }
 
-    public void deleteFromFileSystem(String rootPath, String project){
+    public void deleteFromFileSystem(String rootPath, String project) {
     	super.deleteFromFileSystem(rootPath, project);
     	
     	final File f = this.getCatalogFile(rootPath);	
@@ -202,8 +202,6 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
     			if(FileUtils.CountFiles(f.getParentFile(),true)==0){
     				FileUtils.DeleteFile(f.getParentFile());
     			}
-    		} catch (FileNotFoundException e) {
-    			logger.error("",e);
     		} catch (IOException e) {
     			logger.error("",e);
     		}
@@ -221,7 +219,8 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
     	return CatalogUtils.getCleanCatalog(project, rootPath, this, includeFullPaths,user,c);
     }
     
-    public void clearCountAndSize() {
+    @SuppressWarnings("unused")
+	public void clearCountAndSize() {
     	count = null;
     	size = null;
     }
@@ -231,18 +230,17 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
         if (count ==null){
             long sizeI = 0;
             int countI = 0;
-            Iterator files = this.getCorrespondingFiles(rootPath).iterator();
-            while (files.hasNext()){
-                File f = (File)files.next();
-               
-                if (f!=null && f.exists() && !f.getName().endsWith("catalog.xml")){
-                    countI++;
-                    sizeI+=f.length();
-                }
-            }
+			for (final Object o : this.getCorrespondingFiles(rootPath)) {
+				File f = (File) o;
 
-            size = new Long(sizeI);
-            count = new Integer(countI);
+				if (f != null && f.exists() && !f.getName().endsWith("catalog.xml")) {
+					countI++;
+					sizeI += f.length();
+				}
+			}
+
+            size = sizeI;
+            count = countI;
         }
         return count;
     }
@@ -252,48 +250,43 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
         if (size ==null){
             long sizeI = 0;
             int countI = 0;
-            Iterator files = this.getCorrespondingFiles(rootPath).iterator();
-            while (files.hasNext()){
-                File f = (File)files.next();
-                if (!f.getName().endsWith("catalog.xml")){
-                    countI++;
-                    sizeI+=f.length();
-                }
-            }
+			for (final File f : GenericUtils.convertToTypedList(getCorrespondingFiles(rootPath), File.class)) {
+				if (!f.getName().endsWith("catalog.xml")) {
+					countI++;
+					sizeI += f.length();
+				}
+			}
 
-            size = new Long(sizeI);
-            count = new Integer(countI);
+            size = sizeI;
+            count = countI;
         }
-        return size.longValue();
+        return size;
     }
     
-    public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
-					   @Nullable String destinationProject, UserI user, EventMetaI ci) throws IOException, Exception {
-    	String uri = this.getUri();
-    	
-    	String relativePath=null;
-    	if(existingSessionDir!=null && uri.startsWith(existingSessionDir)){
-    		relativePath=uri.substring(existingSessionDir.length());
-    	}else{
-    		if(FileUtils.IsAbsolutePath(uri)){
-    			if(uri.indexOf("/")>0){
-    				relativePath=uri.substring(uri.indexOf("/")+1);
-    			}else if(uri.indexOf("\\")>0){
-    				relativePath=uri.substring(uri.indexOf("\\")+1);
-    			}else{
-    				relativePath=uri;
-    			} 
-    		}else{
-    			relativePath=uri;
-    		}
-    	}
-    	
+    @SuppressWarnings("DuplicateThrows")
+	public void moveTo(File newSessionDir, String existingSessionDir, String rootPath, @Nullable String currentProject,
+					   @Nullable String destinationProject, UserI user, EventMetaI ci) throws IOException, SAXException, Exception {
+    	final String uri = this.getUri();
+    	final String relativePath;
+		if (existingSessionDir != null && uri.startsWith(existingSessionDir)) {
+			relativePath = uri.substring(existingSessionDir.length());
+		} else if (FileUtils.IsAbsolutePath(uri)) {
+			if (uri.contains("/")) {
+				relativePath = uri.substring(uri.indexOf("/") + 1);
+			} else if (uri.contains("\\")) {
+				relativePath = uri.substring(uri.indexOf("\\") + 1);
+			} else {
+				relativePath = uri;
+			}
+		} else {
+			relativePath = uri;
+		}
+
     	File newFile = new File(newSessionDir,relativePath);
     	File parentDir=newFile.getParentFile();
-    	if(!parentDir.exists())
-    	{
-    		parentDir.mkdirs();
-    	}
+		if (!parentDir.exists()) {
+			parentDir.mkdirs();
+		}
 
     	File catalog =this.getCatalogFile(rootPath);
     	
