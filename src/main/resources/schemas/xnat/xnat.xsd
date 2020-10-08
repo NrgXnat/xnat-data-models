@@ -1395,13 +1395,13 @@
 			<xs:appinfo>
 				<xdat:element displayIdentifiers="lastname"/>
 			</xs:appinfo>
-			<xs:documentation>An indivudal who maintains authority over experimental data</xs:documentation>
+			<xs:documentation>An individual who maintains authority over experimental data</xs:documentation>
 		</xs:annotation>
 		<xs:sequence>
 			<xs:element name="title" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
-						<xs:maxLength value="10"/>
+						<xs:maxLength value="64"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
