@@ -467,17 +467,17 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 				continue;
 			}
 			
-			FileUtils.ValidateUriAgainstRoot(uri,expectedPath,"URI references data outside of the project:" + uri);
+			FileUtils.ValidateUriAgainstRoot(uri, expectedPath,"URI references data outside of the project: " + uri + ", expected path is: " + expectedPath);
 		}
 	}
-	
-	
+
 	public static List<XnatImagescandata> getScansByIdORType(final String scanID,
 			final XnatImagesessiondata session,UserI user, boolean preLoad) {
 		final CriteriaCollection cc = new CriteriaCollection("OR");
 		CriteriaCollection subcc = new CriteriaCollection("AND");
 		subcc.addClause("xnat:imageScanData/image_session_ID", session.getId());
-		if (!(scanID.equals("*") || scanID.equals("ALL")) && !scanID.contains(",")) {
+		final boolean isSingleNonWildcard = !StringUtils.equalsAny(scanID, "*", "ALL") && !StringUtils.contains(scanID, ",");
+		if (isSingleNonWildcard) {
 			subcc.addClause("xnat:imageScanData/ID", scanID);
 		} else {
 			final CriteriaCollection subsubcc = new CriteriaCollection("OR");
@@ -491,7 +491,7 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
 
 		subcc = new CriteriaCollection("AND");
 		subcc.addClause("xnat:imageScanData/image_session_ID", session.getId());
-        if (!(scanID.equals("*") || scanID.equals("ALL")) && !scanID.contains(",")) {
+        if (isSingleNonWildcard) {
 			if (scanID.equals("NULL")) {
 				CriteriaCollection subsubcc = new CriteriaCollection("OR");
 				subsubcc.addClause("xnat:imageScanData/type", "", " IS NULL ",

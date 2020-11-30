@@ -24,7 +24,6 @@ import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.FieldNotFoundException;
 import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xft.security.UserI;
-import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -193,12 +192,10 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
             log.debug("Comparing {} cached arc projects against {} current arc projects", _projects.size(), projectDates.size());
 
             // Find all current arc projects where cache doesn't contain project ID or timestamp is out of sync. Insert or replace those entries.
-            for (final Map.Entry<String, Long> entry : projectDates.entrySet()) {
-                if (isCachedArcProjectStale(entry)) {
-                    final String projectId = entry.getKey();
-                    _projects.put(projectId, ArcProject.getArcProjectsById(projectId, getUser(), false));
-                }
-            }
+            projectDates.entrySet().stream()
+                        .filter(this::isCachedArcProjectStale)
+                        .map(Map.Entry::getKey)
+                        .forEach(projectId -> _projects.put(projectId, ArcProject.getArcProjectsById(projectId, getUser(), false)));
             // Get all IDs from the cache.
             final Set<String> removed = new HashSet<>(_projects.keySet());
             // Remove all of the current arc project IDs.
@@ -207,9 +204,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
             if (!removed.isEmpty()) {
                 log.debug("Found {} project IDs in the arc project cache that have been removed, clearing from cache: {}", removed.size(), removed);
                 // Remove those: the projects have been deleted.
-                for (final String projectId : removed) {
-                    _projects.remove(projectId);
-                }
+                removed.forEach(_projects::remove);
             }
         }
         if (_projects.isEmpty()) {
@@ -325,15 +320,12 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
                                                                   + "    arc_project p "
                                                                   + "    LEFT JOIN arc_project_meta_data m ON p.project_info = m.meta_data_id";
 
-    private static final ResultSetExtractor<Map<String, Long>> ARC_PROJECT_LAST_MODIFIED = new ResultSetExtractor<Map<String, Long>>() {
-        @Override
-        public Map<String, Long> extractData(final ResultSet results) throws SQLException, DataAccessException {
-            final Map<String, Long> dates = new HashMap<>();
-            while (results.next()) {
-                dates.put(results.getString("id"), results.getTimestamp("last_modified").getTime());
-            }
-            return dates;
+    private static final ResultSetExtractor<Map<String, Long>> ARC_PROJECT_LAST_MODIFIED = results -> {
+        final Map<String, Long> dates = new HashMap<>();
+        while (results.next()) {
+            dates.put(results.getString("id"), results.getTimestamp("last_modified").getTime());
         }
+        return dates;
     };
 
     private final Map<String, ArcProjectI>   _projects = new HashMap<>();

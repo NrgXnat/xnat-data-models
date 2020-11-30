@@ -6,7 +6,16 @@
  *
  * Released under the Simplified BSD.
  */
+
 package org.nrg.xdat.om.base;
+
+import static org.nrg.xft.event.XftItemEventI.CREATE;
+import static org.nrg.xft.event.XftItemEventI.DELETE;
+import static org.nrg.xft.event.XftItemLifecyclePhase.Initialization;
+import static org.nrg.xft.event.XftItemLifecyclePhase.InitializeAccessibility;
+import static org.nrg.xft.event.XftItemLifecyclePhase.InitializeArcProject;
+import static org.nrg.xft.event.XftItemLifecyclePhase.InitializeGroups;
+import static org.nrg.xft.event.XftItemLifecyclePhase.Save;
 
 import com.google.common.base.Function;
 import com.google.common.base.Joiner;
@@ -14,6 +23,26 @@ import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import java.io.File;
+import java.nio.file.Paths;
+import java.sql.SQLException;
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Hashtable;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import javax.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
@@ -30,8 +59,37 @@ import org.nrg.xdat.XDAT;
 import org.nrg.xdat.base.BaseElement;
 import org.nrg.xdat.display.DisplayField;
 import org.nrg.xdat.display.DisplayManager;
-import org.nrg.xdat.model.*;
-import org.nrg.xdat.om.*;
+import org.nrg.xdat.model.ArcPathinfoI;
+import org.nrg.xdat.model.XnatAbstractprotocolI;
+import org.nrg.xdat.model.XnatAbstractresourceI;
+import org.nrg.xdat.model.XnatExperimentdataShareI;
+import org.nrg.xdat.model.XnatFielddefinitiongroupFieldI;
+import org.nrg.xdat.model.XnatFielddefinitiongroupI;
+import org.nrg.xdat.model.XnatInvestigatordataI;
+import org.nrg.xdat.model.XnatProjectdataAliasI;
+import org.nrg.xdat.model.XnatProjectdataFieldI;
+import org.nrg.xdat.model.XnatProjectparticipantI;
+import org.nrg.xdat.model.XnatPublicationresourceI;
+import org.nrg.xdat.model.XnatSubjectassessordataI;
+import org.nrg.xdat.om.ArcPathinfo;
+import org.nrg.xdat.om.ArcProject;
+import org.nrg.xdat.om.XdatFieldMapping;
+import org.nrg.xdat.om.XdatSearchField;
+import org.nrg.xdat.om.XdatUser;
+import org.nrg.xdat.om.XdatUsergroup;
+import org.nrg.xdat.om.XnatAbstractprotocol;
+import org.nrg.xdat.om.XnatAbstractresource;
+import org.nrg.xdat.om.XnatDatatypeprotocol;
+import org.nrg.xdat.om.XnatExperimentdata;
+import org.nrg.xdat.om.XnatExperimentdataShare;
+import org.nrg.xdat.om.XnatImageassessordata;
+import org.nrg.xdat.om.XnatImagesessiondata;
+import org.nrg.xdat.om.XnatInvestigatordata;
+import org.nrg.xdat.om.XnatProjectdata;
+import org.nrg.xdat.om.XnatProjectdataField;
+import org.nrg.xdat.om.XnatProjectparticipant;
+import org.nrg.xdat.om.XnatSubjectassessordata;
+import org.nrg.xdat.om.XnatSubjectdata;
 import org.nrg.xdat.om.base.auto.AutoXnatProjectdata;
 import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.search.CriteriaCollection;
@@ -58,7 +116,16 @@ import org.nrg.xft.event.XftItemEventI;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils.EventRequirementAbsent;
-import org.nrg.xft.exception.*;
+import org.nrg.xft.exception.DBPoolException;
+import org.nrg.xft.exception.ElementNotFoundException;
+import org.nrg.xft.exception.FieldNotFoundException;
+import org.nrg.xft.exception.InvalidPermissionException;
+import org.nrg.xft.exception.InvalidValueException;
+import org.nrg.xft.exception.MetaDataException;
+import org.nrg.xft.exception.ValidationException;
+import org.nrg.xft.exception.XFTInitException;
+import org.nrg.xft.exception.XftItemException;
+import org.nrg.xft.exception.XftItemLifecycleException;
 import org.nrg.xft.schema.Wrappers.GenericWrapper.GenericWrapperElement;
 import org.nrg.xft.search.ItemSearch;
 import org.nrg.xft.search.TableSearch;
@@ -73,18 +140,6 @@ import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
 import org.restlet.data.Status;
-
-import javax.annotation.Nullable;
-import java.io.File;
-import java.nio.file.Paths;
-import java.sql.SQLException;
-import java.text.NumberFormat;
-import java.util.*;
-import java.util.regex.Pattern;
-
-import static org.nrg.xft.event.XftItemEventI.CREATE;
-import static org.nrg.xft.event.XftItemEventI.DELETE;
-import static org.nrg.xft.event.XftItemLifecyclePhase.*;
 
 /**
  * @author XDAT
@@ -114,7 +169,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public int getSubjectCount() {
         try {
             final XFTTable table = XFTTable.Execute("SELECT COUNT(*) FROM (SELECT DISTINCT subject_id,project FROM (SELECT pp.subject_id,pp.project FROM xnat_projectparticipant pp LEFT JOIN xnat_subjectData sub ON pp.subject_id=sub.id WHERE sub.id IS NOT NULL UNION SELECT ID,project FROM xnat_subjectdata )SEARCH )SEARCH WHERE project='" + getId() + "';", getDBName(), null);
-            final Long count = (Long) table.getFirstObject();
+            final Long     count = (Long) table.getFirstObject();
             if (count != null) {
                 return count.intValue();
             }
@@ -130,8 +185,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             final XFTTable table = XFTTable.Execute("SELECT COUNT(*) AS expt_count,element_name FROM (SELECT DISTINCT project,sharing_share_xnat_experimentda_id,extension FROM (SELECT exs.project, sharing_share_xnat_experimentda_id,extension FROM xnat_experimentdata_share exs LEFT JOIN xnat_experimentData ex ON exs.sharing_share_xnat_experimentda_id=ex.id WHERE ex.id IS NOT NULL UNION SELECT project,ID,extension FROM xnat_experimentdata) SEARCH )SEARCH LEFT JOIN xdat_meta_element ON  SEARCH.extension=xdat_meta_element.xdat_meta_element_id WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
             table.resetRowCursor();
             while (table.hasMoreRows()) {
-                final Object[] row      = table.nextRow();
-                final Long     count    = (Long) row[0];
+                final Object[] row     = table.nextRow();
+                final Long     count   = (Long) row[0];
                 final String   initial = (String) row[1];
                 try {
                     final SchemaElement schemaElement = SchemaElement.GetElement(initial);
@@ -538,17 +593,25 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     public ArrayList<XdatStoredSearch> getBundles() {
         final ArrayList<XdatStoredSearch> searches = XdatStoredSearch.GetSearches("xdat:stored_search/tag", getId(), true);
-        final Map<String, Long> counts = getExperimentCountByXSIType();
+        final Map<String, Long>           counts   = getExperimentCountByXSIType();
         counts.putAll(getScanCountByXSIType());
 
         if (needsStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME, searches)) {
             searches.add(getStoredSearchForDataType(XnatSubjectdata.SCHEMA_ELEMENT_NAME));
         }
 
+        if (log.isDebugEnabled()) {
+            log.debug("Found counts for data types: {}", String.join(", ", counts.keySet()));
+            log.debug("Found searches for data types: {}", searches.stream().map(XdatStoredSearch::getId).collect(Collectors.joining(", ")));
+        }
+
         for (final String key : counts.keySet()) {
+            log.debug("Checking if stored search needed for {}", key);
             if (needsStoredSearchForDataType(key, searches)) {
+                log.info("Stored search for {}", key);
                 final XdatStoredSearch search = getStoredSearchForDataType(key);
                 if (search != null) {
+                    log.debug("I got a stored search for {}: {}", key, search.getId());
                     searches.add(search);
                 } else {
                     log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
@@ -715,7 +778,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         if (ownerGroup == null) {
             // If there is no owner group, then this must be a new project. Projects are secured.  Thus, you can't just create a project. In order to create
             // a project, you have to be an owner of the project. So, before we actually save the project, we create the owner group and add the user to it.
-            final UserGroupI group = Groups.createOrUpdateGroup(groupId,"Owners", true, true, true, true, true, true, getSecuredElements(), getId(), getUser(), Collections.singletonList(user));
+            final UserGroupI group = Groups.createOrUpdateGroup(groupId, "Owners", true, true, true, true, true, true, getSecuredElements(), getId(), getUser(), Collections.singletonList(user));
             if (group == null) {
                 logger.warn("Tried to create or update the group " + groupId + " but didn't get a return value from the method. Please check the log for errors.");
             }
@@ -833,7 +896,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                         try {
                             protocol.setProperty("ID", value);
                         } catch (InvalidValueException e) {
-                            logger.error("Got an invalid value exception trying to set the " + element.getName() + " ID property to "+ value, e);
+                            logger.error("Got an invalid value exception trying to set the " + element.getName() + " ID property to " + value, e);
                         }
                     }
                     if (protocol.getProperty("name") == null) {
@@ -1333,7 +1396,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         Groups.reloadGroupsForUser(user);
 
         try {
-            final String resolved =  StringUtils.defaultIfBlank(accessibility, "protected");
+            final String resolved = StringUtils.defaultIfBlank(accessibility, "protected");
             if (!resolved.equals("private") && XDAT.getBoolSiteConfigurationProperty("securityAllowNonPrivateProjects", true)) {
                 if (!Permissions.initializeDefaultAccessibility(project.getId(), resolved, true, user, event)) {
                     logger.warn("Something went wrong initializing accessibility for project " + project.getId() + ". Check the logs to find more information.");
@@ -1415,8 +1478,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         // Trim excess white space from each alias
         for (final XnatProjectdataAliasI alias : getAliases_alias()) {
-            final String value = alias.getAlias();
-            final String trimmed  = value.trim();
+            final String value   = alias.getAlias();
+            final String trimmed = value.trim();
             if (!trimmed.equals(value)) {
                 alias.setAlias(trimmed);
             }
@@ -1556,7 +1619,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * @return - List of Alias Strings
      */
     public Collection<String> getNewProjectAliasStrings() {
-        return Lists.transform(getAliases_alias(), new Function<XnatProjectdataAliasI, String> () {
+        return Lists.transform(getAliases_alias(), new Function<XnatProjectdataAliasI, String>() {
             @Override
             public String apply(final XnatProjectdataAliasI alias) {
                 return TurbineUtils.escapeParam(alias.getAlias().toLowerCase());
@@ -1622,30 +1685,35 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     private boolean needsStoredSearchForDataType(final String xsiType, final Collection<XdatStoredSearch> searches) {
-        final String displayName = DisplayManager.GetInstance().getPluralDisplayNameForElement(xsiType);
-        return !Iterables.any(searches, new Predicate<XdatStoredSearch>() {
-            @Override
-            public boolean apply(@Nullable final XdatStoredSearch search) {
-                return search != null &&
-                       StringUtils.equalsIgnoreCase(search.getRootElementName(), xsiType) &&
-                       StringUtils.equalsIgnoreCase(search.getBriefDescription(), displayName);
+        try {
+            if (!ElementSecurity.IsBrowseableElement(xsiType)) {
+                log.info("The data type {} isn't browseable, so no stored search needed", xsiType);
+                return false;
             }
-        });
+        } catch (Exception e) {
+            log.warn("Got an error trying to test whether the data type '{}' in project '{}' is browseable, presuming this error means no", xsiType, getId(), e);
+            return false;
+        }
+        final String displayName = DisplayManager.GetInstance().getPluralDisplayNameForElement(xsiType);
+        return searches.stream().filter(Objects::nonNull).noneMatch(search -> StringUtils.equalsIgnoreCase(search.getRootElementName(), xsiType) &&
+                                                                              StringUtils.equalsIgnoreCase(search.getBriefDescription(), displayName));
     }
 
     @Nullable
     private XdatStoredSearch getStoredSearchForDataType(final String xsiType) {
-        final XnatAbstractprotocol protocol = getProtocolByDataType(xsiType);
         try {
-            if (ElementSecurity.IsBrowseableElement(xsiType)) {
-                final XdatStoredSearch xss = protocol != null ? protocol.getDefaultSearch((XnatProjectdata) this) : getDefaultSearch(xsiType);
-                xss.setId("@" + xsiType);
-                return xss;
+            if (!ElementSecurity.IsBrowseableElement(xsiType)) {
+                log.info("The data type {} isn't browseable, so no stored search exists", xsiType);
+                return null;
             }
         } catch (Exception e) {
-            log.error("Error while trying to create stored search for data type '{}' in project '{}'.", xsiType, getId(), e);
+            log.error("Error while trying to test whether the data type '{}' in project '{}' is browseable, presuming this error means no.", xsiType, getId(), e);
+            return null;
         }
-        return null;
+        final XnatAbstractprotocol protocol = getProtocolByDataType(xsiType);
+        final XdatStoredSearch     xss      = protocol != null ? protocol.getDefaultSearch((XnatProjectdata) this) : getDefaultSearch(xsiType);
+        xss.setId("@" + xsiType);
+        return xss;
     }
 
     protected void initArcProjectImpl(final UserI user, final EventMetaI eventMeta) throws Exception {
@@ -1687,9 +1755,9 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return _cache;
     }
 
-    private static final String INVALID_CHAR_REGEX = "[" + Pattern.quote("`~!@#$%^&*()+=|\\{[}]:;\"'<>?,./") + "]";
-    private static final Object _cacheMutex        = new Object();
-    public static final Function<XdatStoredSearch, String> STORED_SEARCH_TO_STRING_FUNCTION = new Function<XdatStoredSearch, String>() {
+    private static final String                             INVALID_CHAR_REGEX               = "[" + Pattern.quote("`~!@#$%^&*()+=|\\{[}]:;\"'<>?,./") + "]";
+    private static final Object                             _cacheMutex                      = new Object();
+    public static final  Function<XdatStoredSearch, String> STORED_SEARCH_TO_STRING_FUNCTION = new Function<XdatStoredSearch, String>() {
         @Override
         public String apply(final XdatStoredSearch search) {
             return search.getId() + ": " + search.getTag();

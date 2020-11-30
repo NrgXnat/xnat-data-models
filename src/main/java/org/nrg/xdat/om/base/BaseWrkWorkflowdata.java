@@ -30,6 +30,7 @@ import org.nrg.xft.event.EventUtils.TYPE;
 import org.nrg.xft.event.entities.WorkflowStatusEvent;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.exception.ElementNotFoundException;
+import org.nrg.xft.exception.FieldNotFoundException;
 import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xft.schema.Wrappers.GenericWrapper.GenericWrapperElement;
 import org.nrg.xft.search.CriteriaCollection;
@@ -388,8 +389,21 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 
 	@Nullable
 	public Integer getUserId(){
-		UserI user = getWorkflowUser();
-		return user == null ? null : user.getID();
+		//XNAT-6568: No need to instanciate a new user object to get this most of the time.
+		Integer i= null;
+		try {
+			i = (Integer)this.getItem().getMeta().getProperty("insert_user_xdat_user_id");
+		} catch (XFTInitException e) {
+			logger.error("",e);
+		} catch (ElementNotFoundException e) {
+			logger.error("",e);
+		} catch (FieldNotFoundException e) {
+			logger.error("",e);
+		}
+		if(i==null){
+			i= this.getUser().getID();
+		}
+		return i;
 	}
 
 	@Nullable

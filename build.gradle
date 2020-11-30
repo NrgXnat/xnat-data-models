@@ -9,21 +9,21 @@
 
 buildscript {
     ext {
-        vXnat = "1.7.7-INTERNAL"
+        vXnat = "1.8.0-TIP-RC1"
     }
 
     repositories {
         mavenLocal()
         jcenter()
         mavenCentral()
-        maven { url "https://plugins.gradle.org/m2/" }
+        maven { url "https://plugins.gradle.org/m2" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
     }
 
     dependencies {
         classpath "io.franzbecker:gradle-lombok:4.0.0"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.9.RELEASE"
+        classpath "io.spring.gradle:dependency-management-plugin:1.0.10.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
     }
 
@@ -70,7 +70,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version "1.7.7.1-INTERNAL"
+version vXnat
 
 apply plugin: "groovy"
 apply plugin: "maven-publish"
@@ -90,8 +90,8 @@ repositories {
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
 }
 
-sourceCompatibility = 1.7
-targetCompatibility = 1.7
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
 
 configurations {
     javadocCoverage
@@ -222,41 +222,6 @@ idea {
     }
 }
 
-def javaVersion = JavaVersion.current()
-if (javaVersion.java8Compatible || javaVersion.java9Compatible || javaVersion.java10Compatible) {
-    allprojects {
-        tasks.withType(Javadoc) {
-            options.addStringOption("Xdoclint:none", "-quiet")
-        }
-    }
-
-    if (hasProperty("rt.17.jar")) {
-        // Solution for bootstrap classpath warning and possible issues with compatibility with 1.7 libraries
-        // was taken from this post on discuss.gradle.org: http://bit.ly/24xD9j0
-        def rt17jar = property "rt.17.jar"
-        logger.info "Using ${rt17jar} as the bootstrap class path jar."
-        gradle.projectsEvaluated {
-            tasks.withType(JavaCompile) {
-                options.fork = true
-                options.compilerArgs << "-XDignore.symbol.file"
-                options.bootstrapClasspath = files(rt17jar as String)
-            }
-        }
-    } else {
-        logger.warn "No value was set for the rt.17.jar build property, but you are using a Java 8- or 9-compatible JDK. You should consider setting rt.17.jar to indicate a jar file containing the Java 1.7 run-time library:\n"
-        logger.warn "\n"
-        logger.warn "  ./gradlew -Prt.17.jar=rt-1.7.0_45.jar war\n"
-        logger.warn "\n"
-        logger.warn "You can also set this property in a gradle.properties file, either in the top level of your build folder or in the folder ~/.gradle/:\n"
-        logger.warn "\n"
-        logger.warn "  rt.17.jar=/home/developer/.gradle/rt.17.jar\n"
-        logger.warn "\n"
-        logger.warn "In some isolated instances, using a bootstrap library from a JDK version later than 1.7 can result in run-time errors.\n"
-    }
-} else if (!javaVersion.java7Compatible) {
-    throw new BuildCancelledException("You are using a JDK version (${javaVersion}) that is not compatible with Java 7. The XNAT build will fail. Please install a JDK version of Java 7 or later.")
-}
-
 idea {
     module {
         inheritOutputDirs = false
@@ -283,12 +248,8 @@ lombok {
     sha256 = dependencyManagement.importedProperties["lombok.checksum"] as String
 }
 
-if (JavaVersion.current().isJava8Compatible()) {
-    allprojects {
-        tasks.withType(Javadoc) {
-            options.addStringOption("Xdoclint:none", "-quiet")
-        }
-    }
+tasks.withType(Javadoc) {
+    options.addStringOption("Xdoclint:none", "-quiet")
 }
 
 task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
@@ -301,10 +262,12 @@ task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
 
 task sourceJar(type: Jar, dependsOn: classes) {
     from sourceSets.main.allSource
+    classifier "sources"
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
     from javadoc.destinationDir
+    classifier "javadoc"
 }
 
 sourceSets {
@@ -325,12 +288,9 @@ publishing {
         mavenJava(MavenPublication) {
             from components.java
 
-            artifact sourceJar {
-                classifier "sources"
-            }
-
-            artifact javadocJar {
-                classifier "javadoc"
+            artifacts {
+                artifact sourceJar
+                artifact javadocJar
             }
 
             pom.withXml {
@@ -355,6 +315,21 @@ publishing {
                 tolsen.appendNode("id", "timolsen23")
                 tolsen.appendNode("name", "Tim Olsen")
                 tolsen.appendNode("email", "tim@deck5consulting.com")
+
+                def rherrick = developers.appendNode("developer")
+                rherrick.appendNode("id", "rherrick")
+                rherrick.appendNode("name", "Rick Herrick")
+                rherrick.appendNode("email", "jrherrick@wustl.edu")
+
+                def mfmckay = developers.appendNode("developer")
+                mfmckay.appendNode("id", "mfmckay")
+                mfmckay.appendNode("name", "Mike McKay")
+                mfmckay.appendNode("email", "mfmckay@wustl.edu")
+
+                def kalpert = developers.appendNode("developer")
+                kalpert.appendNode("id", "kalpert")
+                kalpert.appendNode("name", "Kate Alpert")
+                kalpert.appendNode("email", "kate@radiologics.com")
             }
         }
     }

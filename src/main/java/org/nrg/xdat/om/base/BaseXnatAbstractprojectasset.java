@@ -9,14 +9,22 @@
 
 package org.nrg.xdat.om.base;
 
+import com.google.common.base.Function;
+import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.Hashtable;
 import java.util.List;
+import org.apache.commons.lang3.StringUtils;
+import org.nrg.xdat.XDAT;
+import org.nrg.xdat.model.XnatExperimentdataI;
+import org.nrg.xdat.model.XnatSubjectdataI;
 import org.nrg.xdat.om.XnatExperimentdata;
 import org.nrg.xdat.om.XnatSubjectdata;
 import org.nrg.xdat.om.base.auto.AutoXnatAbstractprojectasset;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.security.UserI;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 /**
  * This class and the clara:abstractProjectAsset data type are based on an implementation in the
@@ -24,6 +32,7 @@ import org.nrg.xft.security.UserI;
  * the main <b>develop</b> branch, this should be removed and the <b>clara:trainConfig</b> data
  * type should be migrated to extend the <b>xnat:abstractProjectAsset</b> data type instead.
  */
+@SuppressWarnings("unused")
 public abstract class BaseXnatAbstractprojectasset extends AutoXnatAbstractprojectasset {
     public BaseXnatAbstractprojectasset(final ItemI item) {
         super(item);
@@ -51,28 +60,18 @@ public abstract class BaseXnatAbstractprojectasset extends AutoXnatAbstractproje
      *
      * @return A list of IDs of subjects associated with this assessor or an empty list if no subjects are associated with the assessor.
      */
-    @SuppressWarnings("unused")
     public List<String> getSubjectIds() {
-		/*
-		final XFTTable table = XFTTable.Execute("SELECT id FROM xnat_subjectdata WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
-		table.resetRowCursor();
-		while (table.hasMoreRows()) {
-			final Object[] row      = table.nextRow();
-			final Long     count    = (Long) row[0];
-			final String   initial = (String) row[1];
-			try {
-				final SchemaElement schemaElement = SchemaElement.GetElement(initial);
-				hash.put(schemaElement.getProperName(), count);
-			} catch (XFTInitException e) {
-				logger.error("An error occurred accessing XFT while trying to create a new element security entry for an item of type {}" + SCHEMA_ELEMENT_NAME, e);
-				hash.put(initial, count);
-			} catch (ElementNotFoundException e) {
-				logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new element security entry for an item of type " + SCHEMA_ELEMENT_NAME, e);
-				hash.put(initial, count);
-			}
-		}
-    	*/
-        return Collections.emptyList();
+        final NamedParameterJdbcTemplate template = XDAT.getNamedParameterJdbcTemplate();
+        if (StringUtils.isBlank(getId()) || template == null) {
+            final List<XnatSubjectdataI> subjects = getSubjects_subject();
+            return subjects == null || subjects.isEmpty() ? Collections.emptyList() : Lists.transform(subjects, new Function<XnatSubjectdataI, String>() {
+                @Override
+                public String apply(final XnatSubjectdataI subject) {
+                    return subject.getId();
+                }
+            });
+        }
+        return template.queryForList(QUERY_ASSET_SUBJECTS, new MapSqlParameterSource("experiment", getId()), String.class);
     }
 
     /**
@@ -82,27 +81,20 @@ public abstract class BaseXnatAbstractprojectasset extends AutoXnatAbstractproje
      *
      * @return A list of IDs of experiments associated with this assessor or an empty list if no experiments are associated with the assessor.
      */
-    @SuppressWarnings("unused")
     public List<String> getExperimentIds() {
-		/*
-		final XFTTable table = XFTTable.Execute("SELECT id FROM xnat_subjectdata WHERE project='" + getId() + "' GROUP BY element_name;", getDBName(), null);
-		table.resetRowCursor();
-		while (table.hasMoreRows()) {
-			final Object[] row      = table.nextRow();
-			final Long     count    = (Long) row[0];
-			final String   initial = (String) row[1];
-			try {
-				final SchemaElement schemaElement = SchemaElement.GetElement(initial);
-				hash.put(schemaElement.getProperName(), count);
-			} catch (XFTInitException e) {
-				logger.error("An error occurred accessing XFT while trying to create a new element security entry for an item of type {}" + SCHEMA_ELEMENT_NAME, e);
-				hash.put(initial, count);
-			} catch (ElementNotFoundException e) {
-				logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new element security entry for an item of type " + SCHEMA_ELEMENT_NAME, e);
-				hash.put(initial, count);
-			}
-		}
-    	*/
-        return Collections.emptyList();
+        final NamedParameterJdbcTemplate template = XDAT.getNamedParameterJdbcTemplate();
+        if (StringUtils.isBlank(getId()) || template == null) {
+            final List<XnatExperimentdataI> experiments = getExperiments_experiment();
+            return experiments == null || experiments.isEmpty() ? Collections.emptyList() : Lists.transform(experiments, new Function<XnatExperimentdataI, String>() {
+                @Override
+                public String apply(final XnatExperimentdataI experiment) {
+                    return experiment.getId();
+                }
+            });
+        }
+        return template.queryForList(QUERY_ASSET_EXPERIMENTS, new MapSqlParameterSource("experiment", getId()), String.class);
     }
+
+    private static final String QUERY_ASSET_SUBJECTS    = "SELECT s.id FROM xnat_abstractprojectasset apa LEFT JOIN xnat_projectasset_subjectdata apas ON apa.id = apas.xnat_abstractprojectasset_id LEFT JOIN xnat_subjectdata s ON apas.xnat_subjectdata_id = s.id WHERE apa.id = :experiment";
+    private static final String QUERY_ASSET_EXPERIMENTS = "SELECT e.id FROM xnat_abstractprojectasset apa LEFT JOIN xnat_projectasset_experimentdata apae ON apa.id = apae.xnat_abstractprojectasset_id LEFT JOIN xnat_experimentdata e ON apae.xnat_experimentdata_id = e.id WHERE apa.id = :experiment";
 }

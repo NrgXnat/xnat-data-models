@@ -1395,13 +1395,13 @@
 			<xs:appinfo>
 				<xdat:element displayIdentifiers="lastname"/>
 			</xs:appinfo>
-			<xs:documentation>An indivudal who maintains authority over experimental data</xs:documentation>
+			<xs:documentation>An individual who maintains authority over experimental data</xs:documentation>
 		</xs:annotation>
 		<xs:sequence>
 			<xs:element name="title" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
-						<xs:maxLength value="10"/>
+						<xs:maxLength value="64"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
@@ -3252,7 +3252,13 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:appinfo>
 				</xs:annotation>
 			</xs:element>
-			<xs:element name="note" type="xs:string" minOccurs="0"/>
+			<xs:element name="note" minOccurs="0">
+				<xs:simpleType>
+					<xs:restriction base="xs:string">
+						<xs:maxLength value="2500"/>
+					</xs:restriction>
+				</xs:simpleType>
+			</xs:element>
 			<xs:element name="quality" type="xs:string" minOccurs="0"/>
 			<xs:element name="condition" type="xs:string" minOccurs="0"/>
 			<xs:element name="series_description" type="xs:string" minOccurs="0"/>
