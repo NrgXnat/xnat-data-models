@@ -4154,7 +4154,7 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:element name="comments" minOccurs="0">
 				<xs:simpleType>
 					<xs:restriction base="xs:string">
-						<xs:maxLength value="1000"/>
+						<xs:maxLength value="10000"/>
 					</xs:restriction>
 				</xs:simpleType>
 			</xs:element>
