@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.0-TIP-RC1"
+        vXnat = "1.8.0-SNAPSHOT"
     }
 
     repositories {
