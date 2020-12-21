@@ -66,6 +66,13 @@
 				</xs:appinfo>
 			</xs:annotation>
 		</xs:attribute>
+		<xs:attribute name="scan_id" type="xs:string" default="">
+			<xs:annotation>
+				<xs:appinfo>
+					<xdat:field uniqueComposite="true"/>
+				</xs:appinfo>
+			</xs:annotation>
+		</xs:attribute>
 		<xs:attribute name="ExternalID" type="xs:string" use="optional"/>
 		<xs:attribute name="current_step_launch_time" type="xs:dateTime" use="optional"/>
 		<xs:attribute name="current_step_id" type="xs:string" use="optional"/>
