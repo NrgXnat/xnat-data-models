@@ -9,12 +9,11 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.0-RC-SNAPSHOT"
+        vXnat = "1.8.0"
     }
 
     repositories {
         mavenLocal()
-        jcenter()
         mavenCentral()
         maven { url "https://plugins.gradle.org/m2" }
         maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
@@ -84,7 +83,6 @@ apply plugin: "xdat-data-builder"
 repositories {
     mavenLocal()
     maven { url "https://maven.imagej.net/content/groups/public" }
-    jcenter()
     mavenCentral()
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
