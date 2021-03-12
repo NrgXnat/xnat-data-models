@@ -12,8 +12,8 @@ import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.base.BaseElement;
@@ -39,7 +39,6 @@ import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.InvalidPermissionException;
 import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xft.identifier.IDGeneratorFactory;
-import org.nrg.xft.identifier.IDGeneratorI;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
@@ -628,20 +627,11 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     	return null;
     }
 
-    public void deleteFiles(UserI u, EventMetaI ci) throws Exception{
-        String project = this.getProject();
-        String archivePath = ArcSpecManager.GetInstance().getArchivePathForProject(project);
-    	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    		((XnatAbstractresource)abstRes).deleteWithBackup(archivePath, project, u, ci);
-    	}
-
-    	File dir=this.getSessionDir();
-    	if(dir!=null){
-    		FileUtils.MoveToCache(dir);
-    	}
+    public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
+        final String projectId = getProject();
+        final String rootPath  = ArcSpecManager.GetInstance().getArchivePathForProject(projectId);
+        OmUtils.deleteResourceFiles(user, rootPath, projectId, getSessionDir(), getResources_resource(), ci);
     }
-
-
 
     public static String cleanValue(String v){
     	v= StringUtils.replace(v, " ", "_");

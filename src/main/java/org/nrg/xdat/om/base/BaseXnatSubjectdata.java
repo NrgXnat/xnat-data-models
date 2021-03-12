@@ -8,6 +8,8 @@
  */
 package org.nrg.xdat.om.base;
 
+import static org.nrg.xft.event.XftItemEventI.UPDATE;
+
 import com.google.common.collect.ImmutableMap;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
@@ -20,6 +22,7 @@ import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.security.SecurityValues;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
+import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
@@ -32,7 +35,6 @@ import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.exception.*;
 import org.nrg.xft.identifier.IDGeneratorFactory;
-import org.nrg.xft.identifier.IDGeneratorI;
 import org.nrg.xft.search.CriteriaCollection;
 import org.nrg.xft.search.TableSearch;
 import org.nrg.xft.security.UserI;
@@ -46,12 +48,11 @@ import org.nrg.xnat.utils.WorkflowUtils;
 import org.restlet.data.Status;
 
 import java.io.File;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.util.*;
-
-import static org.nrg.xft.event.XftItemEventI.UPDATE;
 
 /**
  * @author XDAT
@@ -1319,23 +1320,17 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     	return null;
     }
 
-    public void deleteFiles(UserI user, EventMetaI ci) throws Exception{
-    	final XnatProjectdata project = this.getPrimaryProject(false);
-		if (project != null) {
-			String archive=project.getRootArchivePath();
-    	File dir=new File(archive,"subjects/"+ this.getArchiveDirectoryName());
-    	if(dir.exists()){
-    		FileUtils.MoveToCache(dir);
-    	}
-
-    	String projectId = project.getId();
-    	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    		((XnatAbstractresource)abstRes).deleteWithBackup(archive, projectId, user,ci);
-    	}
-		} else {
+	public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
+		final XnatProjectdata project = getPrimaryProject(false);
+		if (project == null) {
 			logger.warn("User " + user.getUsername() + " tried to delete the files for the primary project for subject " + getLabel() + ", but there was no primary project found.");
+			return;
 		}
-    }
+
+		final String rootPath    = project.getRootArchivePath();
+		final File   archivePath = Paths.get(rootPath, "subjects", getArchiveDirectoryName()).toFile();
+		OmUtils.deleteResourceFiles(user, rootPath, project.getId(), archivePath, getResources_resource(), ci);
+	}
 
     public int getAssessmentCount(String project){
     	int count=0;

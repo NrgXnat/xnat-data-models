@@ -8,8 +8,8 @@
  */
 package org.nrg.xdat.om.base;
 
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.model.CatEntryI;
-import org.nrg.xdat.model.XnatAbstractresourceTagI;
 import org.nrg.xdat.om.base.auto.AutoXnatAbstractresource;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.event.EventMetaI;
@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * @author XDAT
@@ -196,49 +197,56 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
     	deleteFromFileSystem(rootPath, project);
     }
 
-    public void deleteFromFileSystem(String rootPath, String project){
-        Map<File, CatEntryI> files = this.getCorrespondingFilesWithCatEntries(rootPath);
-        for(File f : files.keySet()){
+    /**
+     * Deletes the folder for this resource catalog, saving a backup copy in the cache.
+     *
+     * @param rootPath  The root path of the archive file system.
+     * @param project   The project that contains the abstract resource.
+     * @param user      The user requesting the delete operation.
+     * @param c         The event data
+     * @param timestamp The timestamp for the delete operation. This allows multiple delete operations to be grouped in the same DELETED folder when backups are on.
+     *
+     * @throws Exception When an error occurs.
+     */
+    public void deleteWithBackup(final String rootPath, final String project, final UserI user, final EventMetaI c, final String timestamp) throws Exception{
+    	deleteFromFileSystem(rootPath, project, timestamp);
+    }
+
+    public void deleteFromFileSystem(final String rootPath, final String project) {
+        deleteFromFileSystem(rootPath, project, FileUtils.getMsTimestamp());
+    }
+
+    public void deleteFromFileSystem(final String rootPath, final String project, final String timestamp) {
+        final Map<File, CatEntryI> files = getCorrespondingFilesWithCatEntries(rootPath);
+        for (final File file : files.keySet()) {
             try {
-				FileUtils.MoveToCache(f);
-				CatEntryI entry = files.get(f);
-				if (entry != null) {
-                    CatalogUtils.deleteFile(f, entry.getUri(), project);
+                FileUtils.MoveToCache(file, timestamp);
+                CatEntryI entry = files.get(file);
+                if (entry != null) {
+                    CatalogUtils.deleteFile(file, entry.getUri(), project);
                 }
-				if (FileUtils.CountFiles(f.getParentFile(),true) == 0) {
-					FileUtils.DeleteFile(f.getParentFile());
-				}
-		    } catch (IOException e) {
-		    	e.printStackTrace();
-		    }
+                if (FileUtils.CountFiles(file.getParentFile(), true) == 0) {
+                    FileUtils.DeleteFile(file.getParentFile());
+                }
+            } catch (IOException e) {
+                logger.error("An error occurred try to delete the file and corresponding catalog entry " + file, e);
+            }
         }
     }
-    
-    public String getTagString(){
-    	StringBuilder sb =new StringBuilder();
-    	for(XnatAbstractresourceTagI tag:this.getTags_tag()){
-    		if(sb.length()>0){
-    			sb.append(",");
-    		}
-    		if(tag.getName()!=null){
-    			sb.append(tag.getName()).append("=");
-    		}
-    		sb.append(tag.getTag());
-    	}
-    	
-    	return sb.toString();
+
+    public String getTagString() {
+        return getTags_tag().stream().map(tag -> (StringUtils.isNotBlank(tag.getName()) ? tag.getName() + "=" : "") + tag.getTag()).collect(Collectors.joining(","));
     }
     
     private String base_URI=null;
-    public String getBaseURI(){return base_URI;}
-    public void setBaseURI(String b){
-    	if(b.startsWith("/REST") || b.startsWith("/data")){
-    		this.base_URI=b;
-    	}else{
-    		this.base_URI="/data" +b;
-    	}
+
+    public String getBaseURI() {
+        return base_URI;
     }
-    
+
+    public void setBaseURI(final String b) {
+        base_URI = StringUtils.startsWithAny(b, "/REST", "/data") ? b : "/data" + b;
+    }
     
     public abstract void moveTo(File newSessionDir, String existingSessionDir, String rootPath,
                                 @Nullable String currentProject, @Nullable String destinationProject,

@@ -153,15 +153,13 @@ public class BaseXnatImagescandata extends AutoXnatImagescandata {
         return hasRAW;
     }
 
-
-
-
     public void deleteFilesFromFileSystem(String rootPath,UserI u, EventMetaI ci) throws Exception{
         List<XnatAbstractresourceI> files = this.getFile();
         if (!files.isEmpty()) {
 			String project = getProject();
+			final String timestamp = FileUtils.getMsTimestamp();
 			for (XnatAbstractresourceI resource : files) {
-				((XnatAbstractresource) resource).deleteWithBackup(rootPath, project, u, ci);
+				((XnatAbstractresource) resource).deleteWithBackup(rootPath, project, u, ci, timestamp);
 			}
 		}
     }

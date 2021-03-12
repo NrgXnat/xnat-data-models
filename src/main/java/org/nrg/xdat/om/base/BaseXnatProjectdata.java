@@ -11,38 +11,8 @@ package org.nrg.xdat.om.base;
 
 import static org.nrg.xft.event.XftItemEventI.CREATE;
 import static org.nrg.xft.event.XftItemEventI.DELETE;
-import static org.nrg.xft.event.XftItemLifecyclePhase.Initialization;
-import static org.nrg.xft.event.XftItemLifecyclePhase.InitializeAccessibility;
-import static org.nrg.xft.event.XftItemLifecyclePhase.InitializeArcProject;
-import static org.nrg.xft.event.XftItemLifecyclePhase.InitializeGroups;
-import static org.nrg.xft.event.XftItemLifecyclePhase.Save;
+import static org.nrg.xft.event.XftItemLifecyclePhase.*;
 
-import com.google.common.base.Function;
-import com.google.common.base.Joiner;
-import com.google.common.base.Optional;
-import com.google.common.base.Predicate;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import java.io.File;
-import java.nio.file.Paths;
-import java.sql.SQLException;
-import java.text.NumberFormat;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Calendar;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
@@ -59,37 +29,8 @@ import org.nrg.xdat.XDAT;
 import org.nrg.xdat.base.BaseElement;
 import org.nrg.xdat.display.DisplayField;
 import org.nrg.xdat.display.DisplayManager;
-import org.nrg.xdat.model.ArcPathinfoI;
-import org.nrg.xdat.model.XnatAbstractprotocolI;
-import org.nrg.xdat.model.XnatAbstractresourceI;
-import org.nrg.xdat.model.XnatExperimentdataShareI;
-import org.nrg.xdat.model.XnatFielddefinitiongroupFieldI;
-import org.nrg.xdat.model.XnatFielddefinitiongroupI;
-import org.nrg.xdat.model.XnatInvestigatordataI;
-import org.nrg.xdat.model.XnatProjectdataAliasI;
-import org.nrg.xdat.model.XnatProjectdataFieldI;
-import org.nrg.xdat.model.XnatProjectparticipantI;
-import org.nrg.xdat.model.XnatPublicationresourceI;
-import org.nrg.xdat.model.XnatSubjectassessordataI;
-import org.nrg.xdat.om.ArcPathinfo;
-import org.nrg.xdat.om.ArcProject;
-import org.nrg.xdat.om.XdatFieldMapping;
-import org.nrg.xdat.om.XdatSearchField;
-import org.nrg.xdat.om.XdatUser;
-import org.nrg.xdat.om.XdatUsergroup;
-import org.nrg.xdat.om.XnatAbstractprotocol;
-import org.nrg.xdat.om.XnatAbstractresource;
-import org.nrg.xdat.om.XnatDatatypeprotocol;
-import org.nrg.xdat.om.XnatExperimentdata;
-import org.nrg.xdat.om.XnatExperimentdataShare;
-import org.nrg.xdat.om.XnatImageassessordata;
-import org.nrg.xdat.om.XnatImagesessiondata;
-import org.nrg.xdat.om.XnatInvestigatordata;
-import org.nrg.xdat.om.XnatProjectdata;
-import org.nrg.xdat.om.XnatProjectdataField;
-import org.nrg.xdat.om.XnatProjectparticipant;
-import org.nrg.xdat.om.XnatSubjectassessordata;
-import org.nrg.xdat.om.XnatSubjectdata;
+import org.nrg.xdat.model.*;
+import org.nrg.xdat.om.*;
 import org.nrg.xdat.om.base.auto.AutoXnatProjectdata;
 import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.search.CriteriaCollection;
@@ -112,20 +53,10 @@ import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.EventDetails;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils;
-import org.nrg.xft.event.XftItemEventI;
 import org.nrg.xft.event.persist.PersistentWorkflowI;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils;
 import org.nrg.xft.event.persist.PersistentWorkflowUtils.EventRequirementAbsent;
-import org.nrg.xft.exception.DBPoolException;
-import org.nrg.xft.exception.ElementNotFoundException;
-import org.nrg.xft.exception.FieldNotFoundException;
-import org.nrg.xft.exception.InvalidPermissionException;
-import org.nrg.xft.exception.InvalidValueException;
-import org.nrg.xft.exception.MetaDataException;
-import org.nrg.xft.exception.ValidationException;
-import org.nrg.xft.exception.XFTInitException;
-import org.nrg.xft.exception.XftItemException;
-import org.nrg.xft.exception.XftItemLifecycleException;
+import org.nrg.xft.exception.*;
 import org.nrg.xft.schema.Wrappers.GenericWrapper.GenericWrapperElement;
 import org.nrg.xft.search.ItemSearch;
 import org.nrg.xft.search.TableSearch;
@@ -141,6 +72,16 @@ import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
 import org.restlet.data.Status;
 
+import javax.annotation.Nullable;
+import java.io.File;
+import java.nio.file.Paths;
+import java.sql.SQLException;
+import java.text.NumberFormat;
+import java.util.*;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
 /**
  * @author XDAT
  */
@@ -150,6 +91,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     public static final String OWNER_GROUP        = Groups.OWNER_GROUP;
     public static final String MEMBER_GROUP       = Groups.MEMBER_GROUP;
     public static final String COLLABORATOR_GROUP = Groups.COLLABORATOR_GROUP;
+
+    public static final Function<XdatStoredSearch, String> STORED_SEARCH_TO_STRING_FUNCTION = search -> search.getId() + ": " + search.getTag();
 
     public BaseXnatProjectdata(ItemI item) {
         super(item);
@@ -246,12 +189,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public ArrayList<XnatPublicationresourceI> getPublicationsByType(final String type) {
-        return Lists.newArrayList(Iterables.filter(getPublications_publication(), new Predicate<XnatPublicationresourceI>() {
-            @Override
-            public boolean apply(@Nullable final XnatPublicationresourceI resource) {
-                return resource != null && StringUtils.equals(type, resource.getType());
-            }
-        }));
+        return getPublications_publication().stream().filter(Objects::nonNull).filter(resource -> StringUtils.equals(type, resource.getType())).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public String getShortenedDescription() {
@@ -330,19 +268,12 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public ArrayList getExperimentsByXSIType(final String xsiType) {
-        return Lists.newArrayList(Iterables.filter(getExperiments(), new Predicate<XnatExperimentdata>() {
-            @Override
-            public boolean apply(@Nullable final XnatExperimentdata experiment) {
-                return experiment != null && StringUtils.equalsIgnoreCase(xsiType, experiment.getXSIType());
-            }
-        }));
+        return getExperiments().stream().filter(experiment -> experiment != null && StringUtils.equalsIgnoreCase(xsiType, experiment.getXSIType())).collect(Collectors.toCollection(ArrayList::new));
     }
 
     public Hashtable getFieldsByName() {
         if (_fieldsByName.isEmpty()) {
-            for (final XnatProjectdataFieldI field : getFields_field()) {
-                _fieldsByName.put(field.getName(), (XnatProjectdataField) field);
-            }
+            _fieldsByName.putAll(getFields_field().stream().collect(Collectors.toMap(XnatProjectdataFieldI::getName, XnatProjectdataField.class::cast)));
         }
         return _fieldsByName;
     }
@@ -527,21 +458,18 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     private List<ElementSecurity> getSecuredElements() {
         try {
-            return Lists.newArrayList(Iterables.filter(ElementSecurity.GetElementSecurities().values(), new Predicate<ElementSecurity>() {
-                @Override
-                public boolean apply(@Nullable final ElementSecurity es) {
-                    try {
-                        if (es != null && es.isSecure() && (es.getSchemaElement().getGenericXFTElement().instanceOf(XnatSubjectdata.SCHEMA_ELEMENT_NAME) || es.getSchemaElement().getGenericXFTElement().instanceOf(XnatExperimentdata.SCHEMA_ELEMENT_NAME))) {
-                            es.initPSF(es.getElementName() + "/project", EventUtils.DEFAULT_EVENT(getUser(), null));
-                            es.initPSF(es.getElementName() + "/sharing/share/project", EventUtils.DEFAULT_EVENT(getUser(), null));
-                            return true;
-                        }
-                    } catch (Exception e) {
-                        logger.error("An error occurred processing an element security object for " + es.getSchemaElementName(), e);
+            return ElementSecurity.GetElementSecurities().values().stream().filter(es -> {
+                try {
+                    if (es != null && es.isSecure() && (es.getSchemaElement().getGenericXFTElement().instanceOf(XnatSubjectdata.SCHEMA_ELEMENT_NAME) || es.getSchemaElement().getGenericXFTElement().instanceOf(XnatExperimentdata.SCHEMA_ELEMENT_NAME))) {
+                        es.initPSF(es.getElementName() + "/project", EventUtils.DEFAULT_EVENT(getUser(), null));
+                        es.initPSF(es.getElementName() + "/sharing/share/project", EventUtils.DEFAULT_EVENT(getUser(), null));
+                        return true;
                     }
-                    return false;
+                } catch (Exception e) {
+                    logger.error("An error occurred processing an element security object for " + es.getSchemaElementName(), e);
                 }
-            }));
+                return false;
+            }).collect(Collectors.toCollection(ArrayList::new));
         } catch (Exception e) {
             logger.error("An error occurred processing element security objects for the project " + getId(), e);
             return Collections.emptyList();
@@ -583,12 +511,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public XnatAbstractprotocol getProtocolByDataType(final String elementName) {
-        return (XnatAbstractprotocol) Iterables.tryFind(getStudyprotocol(), new Predicate<XnatAbstractprotocolI>() {
-            @Override
-            public boolean apply(@Nullable final XnatAbstractprotocolI protocol) {
-                return protocol != null && StringUtils.equals(protocol.getDataType(), elementName);
-            }
-        }).orNull();
+        return (XnatAbstractprotocol) getStudyprotocol().stream().filter(Objects::nonNull).filter(protocol -> StringUtils.equals(protocol.getDataType(), elementName)).findFirst().orElse(null);
     }
 
     public ArrayList<XdatStoredSearch> getBundles() {
@@ -979,12 +902,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         final XnatProjectdata thisOne = (XnatProjectdata) this;
-        final Optional<XnatSubjectdata> matching = Iterables.tryFind(getParticipants_participant(), new Predicate<XnatSubjectdata>() {
-            @Override
-            public boolean apply(@Nullable final XnatSubjectdata subject) {
-                return subject != null && StringUtils.isNotBlank(subject.canDelete(thisOne, user));
-            }
-        });
+        // return getParticipants_participant().stream().map(subject -> subject.canDelete(thisOne, user)).filter(StringUtils::isNotBlank).findFirst().orElse(null);
         for (final XnatSubjectdata subject : getParticipants_participant()) {
             final String message = subject.canDelete(this, user);
             if (message != null) {
@@ -996,15 +914,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
-        final String archive = getRootArchivePath();
-        final File   dir     = new File(archive);
-        if (dir.exists()) {
-            FileUtils.MoveToCache(dir);
-        }
-
-        for (final XnatAbstractresourceI resource : getResources_resource()) {
-            ((XnatAbstractresource) resource).deleteWithBackup(archive, this.getId(), user, ci);
-        }
+        OmUtils.deleteResourceFiles(user, getRootArchivePath(), getId(), getResources_resource(), ci);
     }
 
     public void delete(final boolean removeFiles, final UserI user, final EventMetaI ci) throws SQLException, Exception {
@@ -1419,7 +1329,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         XDAT.triggerXftItemEvent(postSaveItem, CREATE);
         for (final UserGroupI group : groups) {
-            XDAT.triggerXftItemEvent(XdatUsergroup.SCHEMA_ELEMENT_NAME, group.getId(), XftItemEventI.CREATE);
+            XDAT.triggerXftItemEvent(XdatUsergroup.SCHEMA_ELEMENT_NAME, group.getId(), CREATE);
         }
         return postSave;
     }
@@ -1535,13 +1445,13 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         if (!elements.isEmpty() && PoolDBUtils.HackCheck(elements.values())) {
-            final String values = Joiner.on(", ").join(elements.values());
+            final String values = String.join(", ", elements.values());
             logger.error("Found possible SQL injection attempt in values: " + values);
             throw new SecurityException("Found invalid value in submitted strings: " + values);
         }
 
         if (aliases != null && !aliases.isEmpty() && PoolDBUtils.HackCheck(aliases)) {
-            final String values = Joiner.on(", ").join(aliases);
+            final String values = String.join(", ", aliases);
             logger.error("Found possible SQL injection attempt in values: " + values);
             throw new SecurityException("Found invalid value in submitted alias strings: " + values);
         }
@@ -1606,11 +1516,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         // Convert the ArrayList<ArrayList<String>> into a one Set<String> so it's easy to manage.
         // We don't care about duplicate values or the column names anymore.
-        final Collection<String> elementSet = new HashSet<>();
-        for (final Collection<String> element : elements) {
-            elementSet.addAll(element);
-        }
-        return elementSet;
+        return elements.stream().flatMap(List::stream).collect(Collectors.toSet());
     }
 
     /**
@@ -1619,12 +1525,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
      * @return - List of Alias Strings
      */
     public Collection<String> getNewProjectAliasStrings() {
-        return Lists.transform(getAliases_alias(), new Function<XnatProjectdataAliasI, String>() {
-            @Override
-            public String apply(final XnatProjectdataAliasI alias) {
-                return TurbineUtils.escapeParam(alias.getAlias().toLowerCase());
-            }
-        });
+        return getAliases_alias().stream().map(alias -> TurbineUtils.escapeParam(alias.getAlias().toLowerCase(Locale.ROOT))).collect(Collectors.toList());
     }
 
     /**
@@ -1757,12 +1658,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
     private static final String                             INVALID_CHAR_REGEX               = "[" + Pattern.quote("`~!@#$%^&*()+=|\\{[}]:;\"'<>?,./") + "]";
     private static final Object                             _cacheMutex                      = new Object();
-    public static final  Function<XdatStoredSearch, String> STORED_SEARCH_TO_STRING_FUNCTION = new Function<XdatStoredSearch, String>() {
-        @Override
-        public String apply(final XdatStoredSearch search) {
-            return search.getId() + ": " + search.getTag();
-        }
-    };
 
     private static UserItemCache<XnatProjectdata> _cache = null;
 

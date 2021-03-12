@@ -8,13 +8,9 @@
  */
 package org.nrg.xdat.om.base;
 
-import java.io.File;
-import java.util.ArrayList;
-import java.util.Hashtable;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.XnatAbstractresourceI;
-import org.nrg.xdat.om.XnatAbstractresource;
 import org.nrg.xdat.om.XnatImagesessiondata;
 import org.nrg.xdat.om.XnatProjectdata;
 import org.nrg.xdat.om.base.auto.AutoXnatImageassessordata;
@@ -23,10 +19,16 @@ import org.nrg.xft.ItemI;
 import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.security.UserI;
-import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.Hashtable;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * @author XDAT
@@ -112,31 +114,11 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
     }
 
 	public void deleteFiles(final UserI user, final EventMetaI event) throws Exception {
-		super.deleteFiles(user, event);
-
-		String project = getProject();
-		final String rootPath = ArcSpecManager.GetInstance().getArchivePathForProject(project);
-
-		for (final XnatAbstractresourceI resource : getResources_resource()) {
-			((XnatAbstractresource) resource).deleteWithBackup(rootPath, project, user, event);
-		}
-
-		for (final XnatAbstractresourceI resource : getOut_file()) {
-			((XnatAbstractresource) resource).deleteWithBackup(rootPath, project, user, event);
-		}
-
-		// XNAT-1382: Delete the root Assessor Directory if it is empty.
-		final String assessorDir = getArchiveDirectoryName();
-		final String sessionDir  = getExpectedSessionDir().getAbsolutePath();
-		if (!StringUtils.isAnyBlank(sessionDir, assessorDir)) {
-			final File file = new File(sessionDir + "/ASSESSORS/" + assessorDir);
-			if (file.exists() && file.isDirectory()) {
-				final String[] files = file.list();
-				if (files == null || files.length == 0) {
-					FileUtils.DeleteFile(file);
-				}
-			}
-		}
+		final String                      projectId   = getProject();
+		final String                      rootPath    = ArcSpecManager.GetInstance().getArchivePathForProject(projectId);
+		final File                        archivePath = getExpectedSessionDir().toPath().resolve("ASSESSORS").resolve(getArchiveDirectoryName()).toFile();
+		final List<XnatAbstractresourceI> resources   = Stream.concat(getResources_resource().stream(), getOut_file().stream()).collect(Collectors.toList());
+		OmUtils.deleteResourceFiles(user, rootPath, projectId, archivePath, resources, event);
 	}
 
 	public File getExpectedSessionDir() throws InvalidArchiveStructure,UnknownPrimaryProjectException{

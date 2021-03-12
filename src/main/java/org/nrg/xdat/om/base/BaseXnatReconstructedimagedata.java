@@ -9,13 +9,16 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
-import org.nrg.xdat.model.XnatAbstractresourceI;
-import org.nrg.xdat.om.*;
+import org.nrg.xdat.om.XnatAbstractresource;
+import org.nrg.xdat.om.XnatComputationdata;
+import org.nrg.xdat.om.XnatImagesessiondata;
+import org.nrg.xdat.om.XnatResource;
 import org.nrg.xdat.om.base.BaseXnatExperimentdata.UnknownPrimaryProjectException;
 import org.nrg.xdat.om.base.auto.AutoXnatReconstructedimagedata;
+import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
+import org.nrg.xft.exception.InvalidValueException;
 import org.nrg.xft.security.UserI;
-import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.XftStringUtils;
 import org.nrg.xnat.exceptions.InvalidArchiveStructure;
 
@@ -145,41 +148,15 @@ public class BaseXnatReconstructedimagedata extends AutoXnatReconstructedimageda
 		
 		validate(expectedPath);
 	}
-	
-	public void validate(String expectedPath) throws Exception{
-		
-		if(StringUtils.isBlank(this.getId())){
-			throw new IllegalArgumentException();
-		}	
-		
-		if(!XftStringUtils.isValidId(getId())){
+
+	public void validate(final String expectedPath) throws IllegalArgumentException, InvalidValueException {
+		if (StringUtils.isBlank(getId())) {
+			throw new IllegalArgumentException("Identifiers can't be empty/blank");
+		}
+		if (!XftStringUtils.isValidId(getId())) {
 			throw new IllegalArgumentException("Identifiers cannot use special characters.");
 		}
-		
-		for(final XnatAbstractresourceI res: this.getOut_file()){
-			final String uri;
-			if(res instanceof XnatResource){
-				uri=((XnatResource)res).getUri();
-			}else if(res instanceof XnatResourceseries){
-				uri=((XnatResourceseries)res).getPath();
-			}else{
-				continue;
-			}
-			
-			FileUtils.ValidateUriAgainstRoot(uri,expectedPath,"URI references data outside of the project:" + uri);
-		}
-		
-		for(final XnatAbstractresourceI res: this.getIn_file()){
-			final String uri;
-			if(res instanceof XnatResource){
-				uri=((XnatResource)res).getUri();
-			}else if(res instanceof XnatResourceseries){
-				uri=((XnatResourceseries)res).getPath();
-			}else{
-				continue;
-	}
-			
-			FileUtils.ValidateUriAgainstRoot(uri,expectedPath,"URI references data outside of the project:" + uri);
-}
+		OmUtils.validateXnatAbstractResources(expectedPath, getOut_file());
+		OmUtils.validateXnatAbstractResources(expectedPath, getIn_file());
 	}
 }

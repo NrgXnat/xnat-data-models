@@ -35,6 +35,7 @@ import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.security.SecurityValues;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
+import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFT;
 import org.nrg.xft.XFTItem;
@@ -3120,42 +3121,23 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		}
     	return null;
     }
-    
-    public void deleteFiles(UserI user, EventMetaI ci) throws Exception{
-        String project = this.getProject();
-        String archivePath = ArcSpecManager.GetInstance().getArchivePathForProject(project);
-    	for(XnatAbstractresourceI abstRes:this.getResources_resource()){
-    		((XnatAbstractresource)abstRes).deleteWithBackup(archivePath, project, user,ci);
-    	}
-    	
-    	String rootPath=ArcSpecManager.GetInstance().getArchivePathForProject(this.getProject());
-    	
-    	for(final XnatImagescandataI scan: this.getScans_scan()){
-        	for(XnatAbstractresourceI abstRes:scan.getFile()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
-        	}
-    	}
-    	
-    	for(XnatReconstructedimagedataI scan: this.getReconstructions_reconstructedimage()){
-        	for(XnatAbstractresourceI abstRes:scan.getOut_file()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
-            }
-    	}
-    	
-    	for(XnatImageassessordataI scan: this.getAssessors_assessor()){
-        	for(XnatAbstractresourceI abstRes:scan.getResources_resource()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
-            }
-        	
-        	for(XnatAbstractresourceI abstRes:scan.getOut_file()){
-        		((XnatAbstractresource)abstRes).deleteWithBackup(rootPath, project, user, ci);
-            }
-    	}
-    	
-    	File dir=this.getSessionDir();
-    	if(dir!=null){
-    		FileUtils.MoveToCache(dir);
-    	}
+
+    public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
+        final List<XnatAbstractresourceI> aggregated = new ArrayList<>(getResources_resource());
+        for (final XnatImagescandataI scan : getScans_scan()) {
+            aggregated.addAll(scan.getFile());
+        }
+        for (final XnatReconstructedimagedataI scan : getReconstructions_reconstructedimage()) {
+            aggregated.addAll(scan.getOut_file());
+        }
+        for (final XnatImageassessordataI scan : getAssessors_assessor()) {
+            aggregated.addAll(scan.getResources_resource());
+            aggregated.addAll(scan.getOut_file());
+        }
+        final String projectId = getProject();
+        final String rootPath = ArcSpecManager.GetInstance().getArchivePathForProject(projectId);
+        final File   archivePath = getSessionDir();
+        OmUtils.deleteResourceFiles(user, rootPath, projectId, archivePath, aggregated, ci);
     }
     
     public int getAssessmentCount(String project){
