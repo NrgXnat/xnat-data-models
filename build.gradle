@@ -10,6 +10,7 @@
 buildscript {
     ext {
         vXnat = "1.8.0"
+        vXnatDev = "1.8.0.1-SNAPSHOT"
     }
 
     repositories {
@@ -69,7 +70,7 @@ buildscript {
 }
 
 group "org.nrg.xnat"
-version vXnat
+version vXnatDev
 
 apply plugin: "groovy"
 apply plugin: "maven-publish"
@@ -139,7 +140,7 @@ configurations {
 
 dependencyManagement {
     imports {
-        mavenBom "org.nrg:parent:${vXnat}"
+        mavenBom "org.nrg:parent:${vXnatDev}"
     }
     generatedPomCustomization {
         enabled = false
@@ -147,7 +148,7 @@ dependencyManagement {
 }
 
 dependencies {
-    implementation platform("org.nrg:parent:${vXnat}")
+    implementation platform("org.nrg:parent:${vXnatDev}")
 
     implementation("org.nrg.xnat:web") {
         transitive = false
