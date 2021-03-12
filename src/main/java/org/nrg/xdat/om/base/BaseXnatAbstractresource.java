@@ -221,12 +221,13 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
         for (final File file : files.keySet()) {
             try {
                 FileUtils.MoveToCache(file, timestamp);
-                CatEntryI entry = files.get(file);
+                final CatEntryI entry = files.get(file);
                 if (entry != null) {
-                    CatalogUtils.deleteFile(file, entry.getUri(), project);
+                    CatalogUtils.deleteRemoteFile(entry.getUri(), project);
                 }
-                if (FileUtils.CountFiles(file.getParentFile(), true) == 0) {
-                    FileUtils.DeleteFile(file.getParentFile());
+                final File parent = file.getParentFile();
+                if (!FileUtils.HasFiles(parent)) {
+                    FileUtils.DeleteFile(parent);
                 }
             } catch (IOException e) {
                 logger.error("An error occurred try to delete the file and corresponding catalog entry " + file, e);
