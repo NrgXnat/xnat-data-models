@@ -23,11 +23,12 @@ buildscript {
     }
 
     dependencies {
-        classpath "com.palantir.gradle.gitversion:gradle-git-version:0.12.3"
+        classpath "com.palantir.gradle.gitversion:gradle-git-version:0.12.1"
         classpath "gradle.plugin.com.dorongold.plugins:task-tree:1.5"
         classpath "io.franzbecker:gradle-lombok:4.0.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.11.RELEASE"
         classpath "org.nrg.xdat.build:xdat-data-builder:${vXnat}"
+        classpath "net.linguica.gradle:maven-settings-plugin:0.5"
     }
 
     configurations {
@@ -82,6 +83,7 @@ apply plugin: "com.palantir.git-version"
 apply plugin: "io.franzbecker.gradle-lombok"
 apply plugin: "io.spring.dependency-management"
 apply plugin: "xdat-data-builder"
+apply plugin: "net.linguica.maven-settings"
 
 group "org.nrg.xnat"
 version vXnat
@@ -389,13 +391,9 @@ publishing {
     }
     repositories {
         maven {
-            credentials {
-                // These properties must be set in the ~/.gradle/gradle.properties file or passed on the Gradle command
-                // line in the form -PrepoUsername=foo -PrepoPassword=bar.
-                username propertyWithDefault("repoUsername", "username")
-                password propertyWithDefault("repoPassword", "password")
-            }
             url "https://nrgxnat.jfrog.io/nrgxnat/libs-${project.version.endsWith("-SNAPSHOT") ? "snapshot" : "release"}-local"
+            // The value for name must match <id> in ~/.m2/settings.xml
+            name = "XNAT_Artifactory"
         }
     }
 }
