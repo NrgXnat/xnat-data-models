@@ -24,7 +24,6 @@ import org.nrg.xft.exception.FieldNotFoundException;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xnat.utils.CatalogUtils;
-import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -73,7 +72,6 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
      * @return The map
      */
     public abstract Map<File, CatEntryI> getCorrespondingFilesWithCatEntries(String rootPath);
-
 
     /**
      * Returns ArrayList of java.lang.String objects
@@ -224,8 +222,7 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
      * @throws Exception When an error occurs.
      */
     @SuppressWarnings("RedundantThrows")
-    public void deleteWithBackup(final String rootPath, final String project, final UserI user, final EventMetaI c, final String timestamp)
-        throws Exception {
+    public void deleteWithBackup(final String rootPath, final String project, final UserI user, final EventMetaI c, final String timestamp) throws Exception {
         deleteFromFileSystem(rootPath, project, timestamp);
     }
 
@@ -283,13 +280,13 @@ public abstract class BaseXnatAbstractresource extends AutoXnatAbstractresource 
 
         final MapSqlParameterSource parameter = new MapSqlParameterSource("resourceId", getXnatAbstractresourceId());
 
-        final int scanId;
+        final Integer scanId;
         try {
             scanId = getIntegerProperty(SCHEMA_ELEMENT_NAME + "/xnat_imagescandata_xnat_imagescandata_id");
         } catch (FieldNotFoundException | ElementNotFoundException e) {
             throw new RuntimeException("An error occurred trying to retrieve the property \"xnat_imagescandata_xnat_imagescandata_id\"", e);
         }
-        if (scanId != 0) {
+        if (scanId != null) {
             return XnatImagescandata.getXnatImagescandatasByXnatImagescandataId(scanId, null, false);
         }
         final String experimentId = EXPERIMENT_QUERIES.stream().map(query -> getResourceParentId(template, query, parameter)).filter(StringUtils::isNotBlank).findFirst().orElse(null);
