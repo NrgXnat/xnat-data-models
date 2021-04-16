@@ -420,8 +420,18 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 	public void setCategory(CATEGORY v) {
 		this.setCategory(v.toString());
 	}
-	
-	
+
+	@Override
+	public Date getCurrentStepLaunchTimeDate() {
+		try {
+			return getDateProperty("current_step_launch_time");
+		} catch (Exception e) {
+			logger.error("",e);
+			return null;
+		}
+	}
+
+
 	private static Boolean extraSecurity=null;
 	
 	private static boolean requiresEnhancedSecurity(){
