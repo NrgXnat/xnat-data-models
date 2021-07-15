@@ -1321,15 +1321,19 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     }
 
 	public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
+		final List<XnatAbstractresourceI> resources = getResources_resource();
+		// If there are no resources to delete, then skip the rest of this.
+		if (resources.isEmpty()) {
+			return;
+		}
 		final XnatProjectdata project = getPrimaryProject(false);
 		if (project == null) {
 			logger.warn("User " + user.getUsername() + " tried to delete the files for the primary project for subject " + getLabel() + ", but there was no primary project found.");
 			return;
 		}
-
 		final String rootPath    = project.getRootArchivePath();
 		final File   archivePath = Paths.get(rootPath, "subjects", getArchiveDirectoryName()).toFile();
-		OmUtils.deleteResourceFiles(user, rootPath, project.getId(), archivePath, getResources_resource(), ci);
+		OmUtils.deleteResourceFiles(user, rootPath, project.getId(), archivePath, resources, ci);
 	}
 
     public int getAssessmentCount(String project){
@@ -1343,39 +1347,18 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     	return count;
     }
 
-    public static String cleanValue(String v){
-    	v= StringUtils.replace(v, " ", "_");
-    	v= StringUtils.replace(v, "`", "_");
-    	v= StringUtils.replace(v, "~", "_");
-    	v= StringUtils.replace(v, "@", "_");
-    	v= StringUtils.replace(v, "#", "_");
-    	v= StringUtils.replace(v, "$", "_");
-    	v= StringUtils.replace(v, "%", "_");
-    	v= StringUtils.replace(v, "^", "_");
-    	v= StringUtils.replace(v, "&", "_");
-    	v= StringUtils.replace(v, "*", "_");
-    	v= StringUtils.replace(v, "(", "_");
-    	v= StringUtils.replace(v, ")", "_");
-    	v= StringUtils.replace(v, "+", "_");
-    	v= StringUtils.replace(v, "=", "_");
-    	v= StringUtils.replace(v, "[", "_");
-    	v= StringUtils.replace(v, "]", "_");
-    	v= StringUtils.replace(v, "{", "_");
-    	v= StringUtils.replace(v, "}", "_");
-    	v= StringUtils.replace(v, "|", "_");
-    	v= StringUtils.replace(v, "\\", "_");
-    	v= StringUtils.replace(v, "/", "_");
-    	v= StringUtils.replace(v, "?", "_");
-    	v= StringUtils.replace(v, ":", "_");
-    	v= StringUtils.replace(v, ";", "_");
-    	v= StringUtils.replace(v, "\"", "_");
-    	v= StringUtils.replace(v, "'", "_");
-    	v= StringUtils.replace(v, ",", "_");
-    	v= StringUtils.replace(v, ".", "_");
-    	v= StringUtils.replace(v, "<", "_");
-    	v= StringUtils.replace(v, ">", "_");
-
-    	return v;
+	/**
+	 * Converts invalid characters in the submitted value to "_".
+	 *
+	 * @param value The string to be cleaned
+	 *
+	 * @return The cleaned string
+	 *
+	 * @deprecated Use {@link OmUtils#cleanValue(String)} instead.
+	 */
+	@Deprecated
+	public static String cleanValue(final String value) {
+    	return OmUtils.cleanValue(value);
     }
 
     public void checkUniqueLabel() throws Exception{

@@ -114,10 +114,14 @@ public abstract class BaseXnatImageassessordata extends AutoXnatImageassessordat
     }
 
 	public void deleteFiles(final UserI user, final EventMetaI event) throws Exception {
+		final List<XnatAbstractresourceI> resources = Stream.concat(getResources_resource().stream(), getOut_file().stream()).collect(Collectors.toList());
+		// If there are no resources to delete, then skip the rest of this.
+		if (resources.isEmpty()) {
+			return;
+		}
 		final String                      projectId   = getProject();
 		final String                      rootPath    = ArcSpecManager.GetInstance().getArchivePathForProject(projectId);
 		final File                        archivePath = getExpectedSessionDir().toPath().resolve("ASSESSORS").resolve(getArchiveDirectoryName()).toFile();
-		final List<XnatAbstractresourceI> resources   = Stream.concat(getResources_resource().stream(), getOut_file().stream()).collect(Collectors.toList());
 		OmUtils.deleteResourceFiles(user, rootPath, projectId, archivePath, resources, event);
 	}
 

@@ -628,44 +628,28 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     }
 
     public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
+        final List<XnatAbstractresourceI> resources = getResources_resource();
+        // If there are no resources to delete, then skip the rest of this.
+        if (resources.isEmpty()) {
+            return;
+        }
         final String projectId = getProject();
         final String rootPath  = ArcSpecManager.GetInstance().getArchivePathForProject(projectId);
-        OmUtils.deleteResourceFiles(user, rootPath, projectId, getSessionDir(), getResources_resource(), ci);
+        OmUtils.deleteResourceFiles(user, rootPath, projectId, getSessionDir(), resources, ci);
     }
 
-    public static String cleanValue(String v){
-    	v= StringUtils.replace(v, " ", "_");
-    	v= StringUtils.replace(v, "`", "_");
-    	v= StringUtils.replace(v, "~", "_");
-    	v= StringUtils.replace(v, "@", "_");
-    	v= StringUtils.replace(v, "#", "_");
-    	v= StringUtils.replace(v, "$", "_");
-    	v= StringUtils.replace(v, "%", "_");
-    	v= StringUtils.replace(v, "^", "_");
-    	v= StringUtils.replace(v, "&", "_");
-    	v= StringUtils.replace(v, "*", "_");
-    	v= StringUtils.replace(v, "(", "_");
-    	v= StringUtils.replace(v, ")", "_");
-    	v= StringUtils.replace(v, "+", "_");
-    	v= StringUtils.replace(v, "=", "_");
-    	v= StringUtils.replace(v, "[", "_");
-    	v= StringUtils.replace(v, "]", "_");
-    	v= StringUtils.replace(v, "{", "_");
-    	v= StringUtils.replace(v, "}", "_");
-    	v= StringUtils.replace(v, "|", "_");
-    	v= StringUtils.replace(v, "\\", "_");
-    	v= StringUtils.replace(v, "/", "_");
-    	v= StringUtils.replace(v, "?", "_");
-    	v= StringUtils.replace(v, ":", "_");
-    	v= StringUtils.replace(v, ";", "_");
-    	v= StringUtils.replace(v, "\"", "_");
-    	v= StringUtils.replace(v, "'", "_");
-    	v= StringUtils.replace(v, ",", "_");
-    	v= StringUtils.replace(v, ".", "_");
-    	v= StringUtils.replace(v, "<", "_");
-    	v= StringUtils.replace(v, ">", "_");
-
-    	return v;
+    /**
+     * Converts invalid characters in the submitted value to "_".
+     *
+     * @param value The string to be cleaned
+     *
+     * @return The cleaned string
+     *
+     * @deprecated Use {@link OmUtils#cleanValue(String)} instead.
+     */
+    @Deprecated
+    public static String cleanValue(final String value) {
+    	return OmUtils.cleanValue(value);
     }
 
     /**

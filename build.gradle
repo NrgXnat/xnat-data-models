@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.2"
+        vXnat = "1.8.2.2"
     }
 
     repositories {
@@ -27,7 +27,7 @@ buildscript {
         classpath "gradle.plugin.com.dorongold.plugins:task-tree:1.5"
         classpath "io.franzbecker:gradle-lombok:4.0.0"
         classpath "io.spring.gradle:dependency-management-plugin:1.0.11.RELEASE"
-        classpath "org.nrg.xdat.build:xdat-data-builder:1.8.0"
+        classpath "org.nrg.xdat.build:xdat-data-builder:1.8.2"
         classpath "net.linguica.gradle:maven-settings-plugin:0.5"
     }
 
