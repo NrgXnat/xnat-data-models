@@ -86,7 +86,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
     private static final Map<String,String> CUSTOM_SCAN_FIELDS =
         ImmutableMap.of("Scan Time", "startTime");
-	
+
     private String lowerCaseSessionId = null;
 
     private FileTracker _files = new FileTracker();
@@ -121,7 +121,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 	protected  XnatQcmanualassessordata manQC;
 	protected  XnatQcassessmentdata qc;
 	protected  ScrScreeningassessment scr;
-	
+
     /**
      * @return Returns the prearchivePath.
      */
@@ -179,13 +179,13 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         return temp;
     }
 
-     
+
     public String getArchivePath() throws UnknownPrimaryProjectException {
         return getArchivePath(getArchiveRootPath());
     }
 
     public String getArchivePath(String rootPath) throws UnknownPrimaryProjectException {
-        
+
         String path = "";
         for(XnatImagescandataI scan :  this.getScans_scan()){
             List files = scan.getFile();
@@ -206,8 +206,8 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                                 index = filePath.indexOf(dirName
                                         .toUpperCase());
                             }
-                            
-                            
+
+
                             if (index<0){
                                 path = FileUtils.AppendRootPath("",getArchiveRootPath());
                                 return path;
@@ -228,7 +228,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 }
             }
         }
-        
+
 
         if (!path.equals("")) {
            path = FileUtils.AppendRootPath(getArchiveRootPath(),path);
@@ -508,7 +508,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                     long size = 0;
                     try {
                     	String parsedScanID= res.getXnatAbstractresourceId().toString();
-                        
+
                         ArrayList fileGroup = (ArrayList)getFileGroups().get(RESOURCES_ABBR + parsedScanID);
                         if (fileGroup==null){
 
@@ -725,7 +725,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 if (scan.getId().equalsIgnoreCase(id)) {
                     return (XnatImagescandata)scan;
                 }
-            
+
         }
         return null;
     }
@@ -739,7 +739,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 if (scan.getId().equalsIgnoreCase(id)) {
                     return (XnatImageassessordata) scan;
                 }
-            
+
         }
         return null;
     }
@@ -824,12 +824,12 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         return scans;
     }
-    
+
 	private List<XnatQcmanualassessordata> sortedqc=null;
 	public List<XnatQcmanualassessordata> getSortedQC(){
 		if(sortedqc==null){
 			sortedqc=this.getMinimalLoadAssessors(XnatQcmanualassessordata.SCHEMA_ELEMENT_NAME);
-			
+
 			Collections.sort(sortedqc,new Comparator<XnatQcmanualassessordata>(){
 				@Override
 				public int compare(XnatQcmanualassessordata arg0,
@@ -847,7 +847,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		}
 		return sortedqc;
 	}
-	
+
 	public XnatQcscandata getManualQCforScan(String id){
 		for(XnatQcmanualassessordata qc: getSortedQC()){
 			try {
@@ -856,7 +856,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 				//ignore
 			}
 		}
-		
+
 		return null;
 	}
 
@@ -869,10 +869,10 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 				//ignore
 			}
 		}
-		
+
 		return scans;
 	}
-	
+
 
 
     public int getMinimalLoadAssessorsCount(String elementName)
@@ -894,9 +894,9 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                       al.add(assessor);
                  }
              }
-             
-              
-             
+
+
+
         } catch (XFTInitException e) {
             logger.error("",e);
         } catch (ElementNotFoundException e) {
@@ -920,7 +920,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 try {
                     XFTTable table = TableSearch.Execute("SELECT ex.id,ex.date,ex.project,me.element_name AS type,me.element_name,ex.note AS note,i.lastname, investigator_xnat_investigatorData_id AS invest_id,projects FROM xnat_imageAssessorData assessor LEFT JOIN xnat_experimentData ex ON assessor.ID=ex.ID LEFT JOIN xnat_experimentdata_meta_data meta ON ex.experimentdata_info=meta.meta_data_id LEFT JOIN xnat_investigatorData i ON i.xnat_investigatorData_id=ex.investigator_xnat_investigatorData_id LEFT JOIN xdat_meta_element me ON ex.extension=me.xdat_meta_element_id LEFT JOIN (SELECT xs_a_concat(project || ',') AS PROJECTS, sharing_share_xnat_experimentda_id FROM xnat_experimentData_share GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH ON ex.id=PROJECT_SEARCH.sharing_share_xnat_experimentda_id WHERE assessor.imagesession_id='" + this.getId() +"' AND meta.status!='obsolete' ORDER BY ex.date ASC",getDBName(),null);
                     table.resetRowCursor();
-                    
+
                     while (table.hasMoreRows())
                     {
                         Hashtable row = table.nextRowHash();
@@ -934,7 +934,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                             Object invest_id = row.get("invest_id");
                             Object lastname = row.get("lastname");
                             Object project = row.get("project");
-                            
+
                             if (date!=null)
                             {
                                 try {
@@ -1021,7 +1021,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                                     logger.error("",e);
                                 }
                             }
-                            
+
                             String projects = (String)row.get("projects");
                             if (projects!=null)
                             {
@@ -1049,12 +1049,12 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         return minLoadAssessors;
     }
-    
+
     /**
      * Method to place minimally loaded assessors into their list.
-     * 
+     *
      * Some servers will want to fully load the data, others won't.  Separating this into its own method allows sites to just override this method, instead of the old thing (like they used to have to).
-     * 
+     *
      * @param xsiType
      * @param child
      * @param minLoadAssessors
@@ -1063,7 +1063,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      */
     public void addMinLoadAssessor(String xsiType,XFTItem child, List<XnatImageassessordataI> minLoadAssessors) throws InvalidItemException, Exception{
     	XnatImageassessordata assessor= (XnatImageassessordata)BaseElement.GetGeneratedItem(child);
-        
+
         if (xsiType.equalsIgnoreCase(XnatQcmanualassessordata.SCHEMA_ELEMENT_NAME))
         {
             if (Permissions.canRead(this.getUser(), child))
@@ -1318,7 +1318,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 			} catch (UnknownPrimaryProjectException e) {
 				s=null;
 			}
-        	
+
             loadDefinedFiles(s);
 
             if (loadMISCFiles)
@@ -1401,8 +1401,6 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         }
     }
 
-
-
     public String listArchiveToHTML(String server)
     {
         String rootPath;
@@ -1422,7 +1420,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         allFiles.append("   {\n");
         allFiles.append("       var change=null;\n");
         allFiles.append("       var node=null;\n");
-        
+
         sb.append("  <TR>");
         sb.append("    <TD VALIGN=\"top\" ALIGN=\"left\"><b>SCANS</b></TD><TD>");
         for(XnatImagescandataI scan : this.getSortedScans()){
@@ -2484,26 +2482,26 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         return new CatalogSet(catalog,fileMap);
     }
-    
+
 
 
  public void fixScanTypes(){
         Map<String,ScanTypeMappingI> mappers = new Hashtable<String,ScanTypeMappingI>();
 
         String project=this.getProject();
-        
+
         List al = this.getScans_scan();
         if (al != null) {
             for (int i = 0; i < al.size(); i++) {
                 XnatImagescandata scan = (XnatImagescandata) al.get(i);
-                
+
                 if(!mappers.containsKey(scan.getXSIType())){
                 	mappers.put(scan.getXSIType(), scan.getScanTypeMapping(project, this.getDBName()));
                 }
-                
-                
+
+
                 mappers.get(scan.getXSIType()).setType(scan);
-            	
+
             	if(scan.getFile().size()>0){
         			XnatAbstractresourceI abstRes=scan.getFile().get(0);
             		if(abstRes instanceof XnatResource){
@@ -2518,18 +2516,18 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             }
         }
     }
-    
+
     public void defaultQuality(String s){
     	for(XnatImagescandataI scan:this.getScans_scan()){
     		if(scan.getQuality()==null)
     			((XnatImagescandata)scan).setQuality(s);
     	}
     }
-    
+
     public String getDefaultIdentifier(){
         return null;
     }
-    
+
     /**
      * Copies assigned field values from the indicated image session object to
      * this one, potentially overwriting existing values.
@@ -2537,14 +2535,14 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      * @throws Exception from XnatExperimentdata.setProjects_project()
      */
     public void copyValuesFrom(final XnatImagesessiondata other) throws Exception {
-    	
+
         if (null != other.getSessionType()){
             this.setSessionType(other.getSessionType());
         }
 
         if (null != other.getScanner()){
             this.setScanner(other.getScanner());
-        }   
+        }
 
         if (null != other.getOperator()){
             this.setOperator(other.getOperator());
@@ -2557,15 +2555,15 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         if (null != other.getAcquisitionSite()){
             this.setAcquisitionSite(other.getAcquisitionSite());
         }
-        
+
         if (null != other.getNote()){
             this.setNote(other.getNote());
         }
-        
+
         if (null != other.getInvestigatorFK()){
             this.setInvestigatorFK(other.getInvestigatorFK());
         }
-        
+
         if (null != other.getSubjectId()){
             this.setSubjectId(other.getSubjectId());
         }
@@ -2573,7 +2571,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         while (this.getSharing_share().size()>0){
             this.removeSharing_share(0);
         }
-        
+
         for (final XnatExperimentdataShareI project : other.getSharing_share()) {
             this.setSharing_share((XnatExperimentdataShare)project);
         }
@@ -2589,7 +2587,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         		this.setLabel("NULL");
         	}
         }
-        
+
         for(final XnatExperimentdataFieldI otherField : other.getFields_field()){
         	final XnatExperimentdataField field=new XnatExperimentdataField(this.getUser());
         	if (otherField.getName() != null){
@@ -2598,7 +2596,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         		this.setFields_field(field);
         	}
         }
-	
+
 		int scancounter = 0;
 		for (final XnatImagescandataI scan : this.getScans_scan()){
 		    final XnatImagescandata otherScan = other.getScanById(scan.getId());
@@ -2681,7 +2679,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 //
 //        return newID;
 //    }
-    
+
     public boolean validateSubjectId(){
         String subjectid = this.getSubjectId();
         if (subjectid!=null){
@@ -2691,13 +2689,13 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             if (this.getUser()!=null){
                 login = this.getUser().getUsername();
             }
-            
+
             try {
                 final String idCOUNT= (String)PoolDBUtils.ReturnStatisticQuery(query + subjectid + "';", "id", this.getDBName(), login);
                 if (idCOUNT!=null){
                     return true;
                 }
-                
+
                 final String project = this.getProject();
                 if (project!=null){
                 	//CHECK by primary label
@@ -2724,14 +2722,14 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 logger.error("",e);
             }
         }
-        
+
         return false;
     }
-    
+
     public List<String> getSessionReadableScanStats() {
         return getSessionReadableScanStats(false);
     }
-    
+
     public String getFormattedSessionReadableScanStats(){
         List<String> stats = this.getSessionReadableScanStats();
         if (stats.size() == 1) {
@@ -2740,7 +2738,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             return BaseXnatImagescandata.getListAsTipText(stats);
         }
     }
-    
+
     public static List<String> getPrearchiveSessionReadableScanStats(Collection <XnatImagescandataI> scans){
         List<String> stats = new ArrayList<String>();
         int count = 0;
@@ -2757,7 +2755,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         stats.add(CatalogUtils.formatFileStats("TOTAL", count, size));
         return stats;
     }
-    
+
 
     public List<String> getSessionReadableScanStats(boolean useLabel) {
         List<String> stats = new ArrayList<String>();
@@ -2780,7 +2778,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                      if (fileLabel == null || fileLabel.trim().equals("")) {
                          fileLabel = "Unknown";
                      }
-                     
+
                      Integer fileCount = resource.getFileCount();
                      Object rawFileSize = resource.getFileSize();
 
@@ -2824,12 +2822,12 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         }
         return stats;
     }
-    
+
     public void correctArchivePaths() throws InvalidArchiveStructure, UnknownPrimaryProjectException{
         this.correctArchivePaths(true);
     }
-     
-    
+
+
     public void correctArchivePaths(boolean relativePaths)
     throws InvalidArchiveStructure, UnknownPrimaryProjectException {
 	final String session_path = getCurrentSessionFolder(false);
@@ -2837,13 +2835,13 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		final List<XnatAbstractresource> files=scan.getFile();
 	    for (final XnatAbstractresource file : files) {
 			file.prependPathsWith(session_path);
-	
+
 			try {
 			    if (files.size()==1 || (file.getContent()!=null && file.getContent().endsWith("_RAW")))
 			    	file.setProperty("content", "RAW");
 			} catch (Throwable e) {
 			    logger.error("",e);
-			
+
 			}
 	    }
 	}
@@ -2926,7 +2924,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             throw new Exception(e);
         }
     }
-    
+
     public ArrayList getCatalogSummary() throws Exception{
 		String query="SELECT * FROM (SELECT xnat_abstractresource_id,label,element_name, 'resources'::TEXT AS category, NULL::TEXT AS cat_id"+
 		 " FROM xnat_experimentdata_resource res_map"+
@@ -2960,14 +2958,14 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 					 " JOIN xnat_abstractresource abst ON map.xnat_abstractresource_xnat_abstractresource_id=abst.xnat_abstractresource_id" +
 					 " JOIN xdat_meta_element xme ON abst.extension=xme.xdat_meta_element_id"+
 					 " WHERE imagesession_id='"+this.getId() + "') all_resources";
-		
+
 		XFTTable t = XFTTable.Execute(query, this.getDBName(), "system");
-		
+
 		return t.rowHashs();
     }
-    
 
-    
+
+
     public String canDelete(XnatProjectdata proj, UserI user){
 
     	BaseXnatImagesessiondata expt=this;
@@ -2982,7 +2980,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 				SecurityValues values = new SecurityValues();
 				values.put(this.getXSIType() + "/project", proj.getId());
 				SchemaElement se= SchemaElement.GetElement(this.getXSIType());
-				
+
 				if (!Permissions.canDelete(user,se,values))
 				{
 					return "User cannot delete experiments for project " + proj.getId();
@@ -3000,146 +2998,75 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     	}
 		return null;
     }
-    
 
-    
-    public String delete(XnatProjectdata proj, UserI user, boolean removeFiles,EventMetaI c){
-    	BaseXnatImagesessiondata expt=this;
-    	if(this.getItem().getUser()!=null){
-    		expt=new XnatImagesessiondata(this.getCurrentDBVersion(true));
-    	}
-    	
-    	String msg=expt.canDelete(proj,user);
 
-    	if(msg!=null){
-    		logger.error(msg);
-    		return msg;
-    	}
-    	
-    	if(!expt.getProject().equals(proj.getId())){
-			try {
-				SecurityValues values = new SecurityValues();
-				values.put(this.getXSIType() + "/project", proj.getId());
-				
-				if (!Permissions.canDelete(user,expt) && !Permissions.canDelete(user,this.getSchemaElement(),values))
-				{
-					return "User cannot delete experiments for project " + proj.getId();
-				}
+    public String delete(final XnatProjectdata project, final UserI user, final boolean removeFiles, final EventMetaI c) {
+        final BaseXnatImagesessiondata experiment = getItem().getUser() != null ? new XnatImagesessiondata(this.getCurrentDBVersion(true)) : this;
+        final String               message    = experiment.canDelete(project, user);
+        if (StringUtils.isNotBlank(message)) {
+            logger.error(message);
+            return message;
+        }
 
-                //unshare children before unsharing parent
-                for (XnatImagescandataI scani : expt.getScans_scan()) {
-                    XnatImagescandata scan = (XnatImagescandata) scani;
-                    if (scan.getProject().equals(proj.getId())) {
-                        continue;
-                    }
-                    int index = 0;
-                    int match = -1;
-                    for (XnatImagescandataShareI pp : scan.getSharing_share()){
-                        if (pp.getProject().equals(proj.getId())){
-                            SaveItemHelper.authorizedRemoveChild(scan.getItem(),
-                                    "xnat:imageScanData/sharing/share", ((XnatImagescandataShare) pp).getItem(),
-                                    user, c);
-                            match = index;
-                            break;
-                        }
-                        index++;
-                    }
-                    if (match != -1) {
-                        scan.removeSharing_share(match);
-                    }
+        if (!experiment.getProject().equals(project.getId())) {
+            return deleteShared(user, project, experiment, c);
+        }
+
+        if (XDAT.getBoolSiteConfigurationProperty("security.prevent-data-deletion", false)) {
+            return "User account cannot delete experiments";
+        }
+
+        try {
+            if (!Permissions.canDelete(user, this)) {
+                return "User account doesn't have permission to delete this experiment.";
+            }
+
+            if (removeFiles) {
+                deleteFiles(user, c);
+            }
+
+            final List<XnatImageassessordata> assessors = experiment.getAssessors_assessor();
+            for (final XnatImageassessordata assessor : assessors) {
+                final String delete = assessor.delete(project, user, removeFiles, c);
+                if (StringUtils.isNotBlank(delete)) {
+                    return delete;
                 }
+            }
 
-                final  List<XnatImageassessordata> expts = (expt).getAssessors_assessor();
-                for (XnatImageassessordataI exptI : expts){
-                    final XnatImageassessordata assess = (XnatImageassessordata)exptI;
-                    if(assess.getProject().equals(proj.getId())){
-                        return "This operation would delete an experiment (rather than un-share).  Please move experiment ("+expt.getId()+") to another project or manually delete.";
+            SaveItemHelper.authorizedDelete(experiment.getItem().getCurrentDBVersion(), user, c);
+            Users.clearCache(user);
+            MaterializedView.deleteByUser(user);
+        } catch (Exception e) {
+            logger.error("", e);
+            return e.getMessage();
+        }
 
-                    }
-                    msg= assess.delete(proj,user,false,c);
-                    if(msg!=null){
-                        return msg;
-                    }
-                }
-				
-				int index = 0;
-				int match = -1;
-				for(XnatExperimentdataShareI pp : expt.getSharing_share()){
-					if(pp.getProject().equals(proj.getId())){
-						SaveItemHelper.authorizedRemoveChild(expt.getItem(), "xnat:experimentData/sharing/share", ((XnatExperimentdataShare)pp).getItem(), user,c);
-						match=index;
-						break;
-					}
-					index++;
-				}
-				
-				if(match==-1)return null;
-				
-				this.removeSharing_share(match);
-		        
-				return null;
-			} catch (SQLException e) {
-				logger.error("",e);
-				return e.getMessage();
-			} catch (Exception e) {
-				logger.error("",e);
-				return e.getMessage();
-			}
-		}else{
-
-	    	if(XDAT.getBoolSiteConfigurationProperty("security.prevent-data-deletion", false)){
-	    		return "User account cannot delete experiments";
-	    	}
-	    	
-			try {
-			
-				if(!Permissions.canDelete(user,this)){
-					return "User account doesn't have permission to delete this experiment.";
-				}
-							
-				if(removeFiles){
-					this.deleteFiles(user,c);
-				}
-
-				final  List<XnatImageassessordata> expts = expt.getAssessors_assessor();
-		        for (XnatImageassessordata iad : expts){
-		        	msg=iad.delete(proj,user,removeFiles,c);
-		            if(msg!=null)return msg;
-		        }
-		        
-		        SaveItemHelper.authorizedDelete(expt.getItem().getCurrentDBVersion(), user,c);
-				
-				Users.clearCache(user);
-				MaterializedView.deleteByUser(user);
-			} catch (SQLException e) {
-				logger.error("",e);
-				return e.getMessage();
-			} catch (Exception e) {
-				logger.error("",e);
-				return e.getMessage();
-			}
-		}
-    	return null;
+        return null;
     }
 
     public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
-        final List<XnatAbstractresourceI> aggregated = new ArrayList<>(getResources_resource());
+        final List<XnatAbstractresourceI> resources = new ArrayList<>(getResources_resource());
         for (final XnatImagescandataI scan : getScans_scan()) {
-            aggregated.addAll(scan.getFile());
+            resources.addAll(scan.getFile());
         }
         for (final XnatReconstructedimagedataI scan : getReconstructions_reconstructedimage()) {
-            aggregated.addAll(scan.getOut_file());
+            resources.addAll(scan.getOut_file());
         }
         for (final XnatImageassessordataI scan : getAssessors_assessor()) {
-            aggregated.addAll(scan.getResources_resource());
-            aggregated.addAll(scan.getOut_file());
+            resources.addAll(scan.getResources_resource());
+            resources.addAll(scan.getOut_file());
         }
-        final String projectId = getProject();
-        final String rootPath = ArcSpecManager.GetInstance().getArchivePathForProject(projectId);
+        // If there are no resources to delete, then skip the rest of this.
+        if (resources.isEmpty()) {
+            return;
+        }
+
+        final String projectId   = getProject();
+        final String rootPath    = ArcSpecManager.GetInstance().getArchivePathForProject(projectId);
         final File   archivePath = getSessionDir();
-        OmUtils.deleteResourceFiles(user, rootPath, projectId, archivePath, aggregated, ci);
+        OmUtils.deleteResourceFiles(user, rootPath, projectId, archivePath, resources, ci);
     }
-    
+
     public int getAssessmentCount(String project){
     	int count=0;
     	for(int i=0;i<this.getMinimalLoadAssessors().size();i++){
@@ -3151,7 +3078,6 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     	return count;
     }
 
-    
 	public XnatQcmanualassessordataI getManualQC() {
 		final List<XnatImageassessordata> assessors = getMinimalLoadAssessors(XnatQcmanualassessordata.SCHEMA_ELEMENT_NAME);
 		if (assessors != null && assessors.size() > 0) {
@@ -3173,7 +3099,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		}
 		return null;
 	}
-	
+
 	public ValProtocoldataI getProtocolValidation() {
 		final List<XnatImageassessordata> protocolData = getMinimalLoadAssessors(AutoValProtocoldata.SCHEMA_ELEMENT_NAME);
 		if (protocolData != null && protocolData.size() > 0) {
@@ -3181,7 +3107,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		}
 		return null;
 	}
-	
+
 	public ScrScreeningassessmentI getScreeningAssessment() {
 		final List<XnatImageassessordata> screeningAssessment = getMinimalLoadAssessors(AutoScrScreeningassessment.SCHEMA_ELEMENT_NAME);
 		if (screeningAssessment != null && screeningAssessment.size() > 0) {
@@ -3189,7 +3115,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		}
 		return null;
 	}
-	
+
 	public List<ScanAssessorI> getScanAssessors(){
 		List al = new ArrayList();
          Iterator min = this.getMinimalLoadAssessors().iterator();
@@ -3204,13 +3130,13 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
          Collections.sort(al, new AssessorComparator());
          return al;
 	}
-	
+
 	@Override
 	public void preSave() throws Exception{
 		super.preSave();
-		
+
 		final String expectedPath=this.getExpectedSessionDir().getAbsolutePath().replace('\\', '/');
-		
+
 		for(final XnatImagescandataI scan:this.getScans_scan()){
 			((XnatImagescandata)scan).setImageSessionData((XnatImagesessiondata)this);
 			((XnatImagescandata)scan).validate(expectedPath);
@@ -3227,17 +3153,17 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 			((XnatImageassessordata)assess).preSave();
 		}
 	}
-	
+
 	List<WrkWorkflowdataI> workflows=null;
 	public List<WrkWorkflowdataI> getWorkflows() throws Exception{
 		if(workflows==null){
 	        workflows = Lists.newArrayList();
-	        
+
 	        //search for workflow entries with a matching ID
 			org.nrg.xft.search.CriteriaCollection cc = new CriteriaCollection("AND");
 	        cc.addClause("wrk:workflowData.ID",this.getId());
 	        org.nrg.xft.collections.ItemCollection items = org.nrg.xft.search.ItemSearch.GetItems(cc,null,false);
-	        
+
 	        //Sort by Launch Time
 	        List<XFTItem> workitems = items.getItems("wrk:workflowData.launch_time","DESC");
 	        for (XFTItem wrk:workitems)
@@ -3245,10 +3171,10 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 	            workflows.add(new WrkWorkflowdata(wrk));
 	        }
 		}
-		
+
 		return workflows;
 	}
-	
+
 	/**
 	 * If the pipeline is registered for this experiment's primary project or shared projects, then the full pipeline path will be returned.
 	 * @param user
@@ -3271,7 +3197,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 			}
 		} catch (Exception e) {
 		}
-		
+
 		if(pipeline==null){
 			for(XnatExperimentdataShareI share: this.getSharing_share()){
 				try {
@@ -3291,7 +3217,77 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 				}
 			}
 		}
-		
+
 		return pipeline;
 	}
+
+    private String deleteShared(final UserI user, final XnatProjectdata project, final BaseXnatImagesessiondata experiment, final EventMetaI c) {
+        try {
+            SecurityValues values = new SecurityValues();
+            values.put(getXSIType() + "/project", project.getId());
+
+            if (!Permissions.canDelete(user, experiment) && !Permissions.canDelete(user, this.getSchemaElement(), values)) {
+                return "User cannot delete experiments for project " + project.getId();
+            }
+
+            //unshare children before unsharing parent
+            for (final XnatImagescandataI scani : experiment.getScans_scan()) {
+                final XnatImagescandata scan = (XnatImagescandata) scani;
+                if (scan.getProject().equals(project.getId())) {
+                    continue;
+                }
+                int index = 0;
+                int match = -1;
+                for (XnatImagescandataShareI pp : scan.getSharing_share()) {
+                    if (pp.getProject().equals(project.getId())) {
+                        SaveItemHelper.authorizedRemoveChild(scan.getItem(),
+                                                             "xnat:imageScanData/sharing/share", ((XnatImagescandataShare) pp).getItem(),
+                                                             user, c);
+                        match = index;
+                        break;
+                    }
+                    index++;
+                }
+                if (match != -1) {
+                    scan.removeSharing_share(match);
+                }
+            }
+
+            final List<XnatImageassessordata> assessors = (experiment).getAssessors_assessor();
+            for (final XnatImageassessordata assessor : assessors) {
+                if (assessor.getProject().equals(project.getId())) {
+                    return "This operation would delete an experiment (rather than un-share).  Please move experiment (" + experiment.getId() + ") to another project or manually delete.";
+                }
+                final String delete = assessor.delete(project, user, false, c);
+                if (StringUtils.isNotBlank(delete)) {
+                    return delete;
+                }
+            }
+
+            int index = 0;
+            int match = -1;
+            for (XnatExperimentdataShareI pp : experiment.getSharing_share()) {
+                if (pp.getProject().equals(project.getId())) {
+                    SaveItemHelper.authorizedRemoveChild(experiment.getItem(), "xnat:experimentData/sharing/share", ((XnatExperimentdataShare) pp).getItem(), user, c);
+                    match = index;
+                    break;
+                }
+                index++;
+            }
+
+            if (match == -1) {
+                return null;
+            }
+
+            removeSharing_share(match);
+
+            return null;
+        } catch (SQLException e) {
+            logger.error("", e);
+            return e.getMessage();
+        } catch (Exception e) {
+            logger.error("", e);
+            return e.getMessage();
+        }
+    }
 }
