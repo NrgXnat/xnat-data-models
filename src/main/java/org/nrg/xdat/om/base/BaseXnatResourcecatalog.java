@@ -203,7 +203,7 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 
     	if (f.exists()){
     		try {
-    			FileUtils.MoveToCache(f);
+    			FileUtils.MoveToCache(f, timestamp);
     			if(FileUtils.CountFiles(f.getParentFile(),true)==0){
     				FileUtils.DeleteFile(f.getParentFile());
     			}
