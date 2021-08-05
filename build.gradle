@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "dcmWeb-1.0-SNAPSHOT"
+        vXnat = "dcmWeb-1.8.0-SNAPSHOT"
     }
 
     repositories {
