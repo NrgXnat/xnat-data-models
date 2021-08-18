@@ -1,7 +1,7 @@
 /*
  * xnat-data-models: org.nrg.xdat.om.base.BaseArcArchivespecification
  * XNAT http://www.xnat.org
- * Copyright (c) 2019, Washington University School of Medicine
+ * Copyright (c) 2021, Washington University School of Medicine
  * All Rights Reserved
  *
  * Released under the Simplified BSD.
@@ -9,11 +9,9 @@
 
 package org.nrg.xdat.om.base;
 
-import javassist.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.XDAT;
-import org.nrg.xdat.base.BaseElement;
 import org.nrg.xdat.model.ArcProjectI;
 import org.nrg.xdat.om.ArcPathinfo;
 import org.nrg.xdat.om.ArcProject;
@@ -22,7 +20,6 @@ import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.exception.ElementNotFoundException;
 import org.nrg.xft.exception.FieldNotFoundException;
-import org.nrg.xft.exception.XFTInitException;
 import org.nrg.xft.security.UserI;
 import org.springframework.jdbc.core.ResultSetExtractor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -30,9 +27,10 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 import javax.annotation.Nullable;
 import java.nio.file.Paths;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 /**
  * @author XDAT
@@ -87,8 +85,8 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
     @Override
     public void removeProjects_project(final int index) throws java.lang.IndexOutOfBoundsException {
         log.debug("Removing the arc project at index {}", index);
-        clearArcProjectCache();
         super.removeProjects_project(index);
+        removeOrphanedArcProjects();
     }
 
     public String getGlobalArchivePath() {
@@ -154,18 +152,13 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
     }
 
     @Nullable
-    public ArcProject getProjectArc(final String id) {
-        ArcProject project = (ArcProject) getArcProjects().get(id);
+    public ArcProject getProjectArc(final String projectId) {
+        final ArcProject project = getArcProject(projectId);
         if (project == null) {
-            // clear the cache and try again
-            clearArcProjectCache();
-            project = (ArcProject) getArcProjects().get(id);
+            log.error("Unable to find arc project with ID {}", projectId);
+        } else {
+            log.debug("Found requested arc project with ID {}", projectId);
         }
-        if (project == null) {
-            String message = "Unable to find arc project with id " + id;
-            logger.error(message, new NotFoundException(message));
-        }
-        log.debug("Got request for ArcProject with ID {}, {}", id, project != null ? "found it" : "didn't find it");
         return project;
     }
 
@@ -184,47 +177,74 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         _projects.clear();
     }
 
+    private ArcProject getArcProject(final String projectId) {
+        return (ArcProject) Optional.ofNullable(getArcProjects().get(projectId)).orElseGet(() -> {
+            final ArcProject arcProject = getArcProjectFromXft(projectId);
+            if (arcProject != null) {
+                _projects.put(projectId, arcProject);
+            }
+            return arcProject;
+        });
+    }
+
+    private ArcProject getArcProjectFromXft(final String projectId) {
+        final ArcProject arcProject = ArcProject.getArcProjectsById(projectId, getUser(), false);
+        if (arcProject == null) {
+            log.warn("Tried to retrieve arc project for project {}, but got null", projectId);
+        }
+        return arcProject;
+    }
+
     private synchronized Map<String, ArcProjectI> getArcProjects() {
         log.trace("Got request for list of arc projects");
         if (!_projects.isEmpty()) {
             // Get all current arc projects with last modified date as timestamp.
-            final Map<String, Long> projectDates = getTemplate().query(QUERY_ARC_PROJECT_LAST_MODIFIED, ARC_PROJECT_LAST_MODIFIED);
+            final Map<String, Long> projectDates = getArcProjectIdsAndDates();
             log.debug("Comparing {} cached arc projects against {} current arc projects", _projects.size(), projectDates.size());
 
             // Find all current arc projects where cache doesn't contain project ID or timestamp is out of sync. Insert or replace those entries.
-            projectDates.entrySet().stream()
-                        .filter(this::isCachedArcProjectStale)
-                        .map(Map.Entry::getKey)
-                        .forEach(projectId -> _projects.put(projectId, ArcProject.getArcProjectsById(projectId, getUser(), false)));
-            // Get all IDs from the cache.
-            final Set<String> removed = new HashSet<>(_projects.keySet());
-            // Remove all of the current arc project IDs.
-            removed.removeAll(projectDates.keySet());
-            // If we found any IDs in the cache that aren't in the current arc projects...
-            if (!removed.isEmpty()) {
-                log.debug("Found {} project IDs in the arc project cache that have been removed, clearing from cache: {}", removed.size(), removed);
-                // Remove those: the projects have been deleted.
-                removed.forEach(_projects::remove);
-            }
+            _projects.putAll(projectDates.entrySet().stream()
+                                         .filter(this::isCachedArcProjectStale)
+                                         .map(Map.Entry::getKey)
+                                         .map(this::getArcProjectFromXft)
+                                         .filter(Objects::nonNull)
+                                         .collect(COLLECTOR_MAP_ARC_PROJECT_BY_ID));
         }
+
         if (_projects.isEmpty()) {
-            try {
-                log.debug("No cached arc projects found, initializing");
-                // Call BaseElement.WrapItems() here because the super.getProjects_project() calls that, but it's
-                // difficult to force it to clear its cached list of ArcProject objects.
-                for (final Object object : BaseElement.WrapItems(getChildItems("projects/project"))) {
-                    final ArcProject project = (ArcProject) object;
-                    log.trace("Added arc project for project {} to cache", project.getId());
-                    _projects.put(project.getId(), project);
-                }
-            } catch (XFTInitException | ElementNotFoundException | FieldNotFoundException e) {
-                log.error("An error occurred trying to retrieve the list of arc projects", e);
-                return Collections.emptyMap();
+            log.info("No cached arc projects found, initializing");
+            _projects.putAll(getArcProjectIdsAndDates().keySet().stream()
+                                                       .map(this::getArcProjectFromXft)
+                                                       .filter(Objects::nonNull)
+                                                       .collect(COLLECTOR_MAP_ARC_PROJECT_BY_ID));
+            if (log.isDebugEnabled()) {
+                log.debug("Added {} arc projects to cache: {}", _projects.size(), String.join(", ", _projects.keySet()));
             }
         }
 
         log.debug("Returning {} cached arc projects", _projects.size());
         return _projects;
+    }
+
+    private Map<String, Long> getArcProjectIdsAndDates() {
+        return getTemplate().query(QUERY_ARC_PROJECT_LAST_MODIFIED, ARC_PROJECT_LAST_MODIFIED);
+    }
+
+    private void removeOrphanedArcProjects() {
+        removeOrphanedArcProjects(getArcProjectIdsAndDates().keySet());
+    }
+
+    private void removeOrphanedArcProjects(final Set<String> projectIds) {
+        // Get all IDs from the cache and filter out those that aren't in projectDates: because projectDates was *just* generated, it has all
+        // existing project IDs, so any project IDs in the project cache that aren't in projectDates are for projects that have been deleted.
+        final Set<String> removed = _projects.keySet().stream().filter(projectId -> !projectIds.contains(projectId)).collect(Collectors.toSet());
+
+        // If we found any IDs in the cache that aren't in the current arc projects...
+        if (!removed.isEmpty()) {
+            log.debug("Found {} project IDs in the arc project cache that have been removed, clearing from cache: {}", removed.size(), removed);
+            // Remove those: the projects have been deleted.
+            removed.forEach(_projects::remove);
+        }
     }
 
     private boolean isCachedArcProjectStale(final Map.Entry<String, Long> projectDate) {
@@ -307,7 +327,7 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         try {
             return pathInfo.getStringProperty(path);
         } catch (ElementNotFoundException | FieldNotFoundException e) {
-            logger.error(e);
+            log.error("An error occurred trying to get path info for {}", path, e);
             return null;
         }
     }
@@ -327,6 +347,8 @@ public abstract class BaseArcArchivespecification extends AutoArcArchivespecific
         }
         return dates;
     };
+
+    private static final Collector<ArcProject, ?, Map<String, ArcProject>> COLLECTOR_MAP_ARC_PROJECT_BY_ID = Collectors.toMap(ArcProject::getId, Function.identity());
 
     private final Map<String, ArcProjectI>   _projects = new HashMap<>();
     private       NamedParameterJdbcTemplate _template;
