@@ -177,28 +177,33 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 	/**
 	 * Deletes the folder for this resource catalog, saving a backup copy in the cache.
 	 *
-	 * @param rootPath The root path of the archive file system.
-	 * @param project  The project that contains the resource catalog.
-	 * @param user     The user requesting the delete operation.
-	 * @param c        The event data
+	 * @param rootPath  The root path of the archive file system.
+	 * @param project   The project that contains the abstract resource.
+	 * @param user      The user requesting the delete operation.
+	 * @param c         The event data
+	 * @param timestamp The timestamp for the delete operation. This allows multiple delete operations to be grouped in the same DELETED folder when backups are on.
 	 *
 	 * @throws Exception When an error occurs.
 	 */
-    public void deleteWithBackup(String rootPath, String project, UserI user, EventMetaI c) throws Exception{
+	public void deleteWithBackup(final String rootPath, final String project, final UserI user, final EventMetaI c, final String timestamp) throws Exception {
     	if(CatalogUtils.maintainFileHistory()){
     		backupToHistory(rootPath, project, user, c);
     	}
-    	super.deleteWithBackup(rootPath, project, user, c);
+    	super.deleteWithBackup(rootPath, project, user, c, timestamp);
     }
 
     public void deleteFromFileSystem(String rootPath, String project) {
-    	super.deleteFromFileSystem(rootPath, project);
+		super.deleteFromFileSystem(rootPath, project);
+	}
+
+	public void deleteFromFileSystem(final String rootPath, final String project, final String timestamp) {
+    	super.deleteFromFileSystem(rootPath, project, timestamp);
     	
     	final File f = this.getCatalogFile(rootPath);	
 
     	if (f.exists()){
     		try {
-    			FileUtils.MoveToCache(f);
+    			FileUtils.MoveToCache(f, timestamp);
     			if(FileUtils.CountFiles(f.getParentFile(),true)==0){
     				FileUtils.DeleteFile(f.getParentFile());
     			}
