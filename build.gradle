@@ -9,81 +9,26 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.4-SNAPSHOT"
-    }
-
-    repositories {
-        mavenLocal()
-        gradlePluginPortal()
-        mavenCentral()
-        maven { url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-release" }
-        maven { url "https://nrgxnat.jfrog.io/nrgxnat/gradle-plugins-snapshot" }
-        maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
-        maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
-    }
-
-    dependencies {
-        classpath "com.palantir.gradle.gitversion:gradle-git-version:0.12.1"
-        classpath "gradle.plugin.com.dorongold.plugins:task-tree:1.5"
-        classpath "io.franzbecker:gradle-lombok:4.0.0"
-        classpath "io.spring.gradle:dependency-management-plugin:1.0.11.RELEASE"
-        classpath "org.nrg.xdat.build:xdat-data-builder:1.8.2"
-        classpath "net.linguica.gradle:maven-settings-plugin:0.5"
-    }
-
-    configurations {
-        all*.exclude group: "avalon-framework"
-        all*.exclude group: "avalon-logkit"
-        all*.exclude group: "com.metaparadigm"
-        all*.exclude group: "com.sun.mail"
-        all*.exclude group: "excalibur-component"
-        all*.exclude group: "excalibur-instrument"
-        all*.exclude group: "excalibur-logger"
-        all*.exclude group: "excalibur-pool"
-        all*.exclude group: "fop"
-        all*.exclude group: "fulcrum"
-        all*.exclude group: "geronimo-spec"
-        all*.exclude group: "hsqldb"
-        all*.exclude group: "imagej"
-        all*.exclude group: "jamon"
-        all*.exclude group: "jakarta-regexp"
-        all*.exclude group: "org.apache.geronimo.specs"
-        all*.exclude group: "velocity"
-        all*.exclude group: "xmlrpc"
-        all*.exclude group: "ant", module: "ant"
-        all*.exclude group: "commons-email", module: "commons-email"
-        all*.exclude group: "edu.ucar", module: "netcdf"
-        all*.exclude group: "javax.jms", module: "jms"
-        all*.exclude group: "javax.mail", module: "mail"
-        all*.exclude group: "javax.servlet", module: "servlet-api"
-        all*.exclude group: "javax.sql", module: "jdbc-stdext"
-        all*.exclude group: "javax.transaction", module: "jta"
-        all*.exclude group: "javax.xml", module: "xml"
-        all*.exclude group: "jdbc", module: "jdbc"
-        all*.exclude group: "jms", module: "jms"
-        all*.exclude group: "jython", module: "jython"
-        all*.exclude group: "org.nrg", module: "nrg"
-        all*.exclude group: "net.sf.saxon", module: "saxon"
-        all*.exclude group: "stax", module: "stax-api"
-        all*.exclude group: "xml-apis", module: "xml-apis"
-        all*.exclude module: "commons-beanutils-core"
-        all*.exclude module: "log4j-slf4j-impl"
-        all*.exclude module: "pipelineCNDAXNAT"
-        all*.exclude module: "slf4j-simple"
+        vXnat = "1.8.4-R2X-SNAPSHOT"
     }
 }
 
-apply plugin: "eclipse"
-apply plugin: "idea"
-apply plugin: "jacoco"
-apply plugin: "java"
-apply plugin: "maven-publish"
-apply plugin: "com.dorongold.task-tree"
-apply plugin: "com.palantir.git-version"
-apply plugin: "io.franzbecker.gradle-lombok"
-apply plugin: "io.spring.dependency-management"
-apply plugin: "xdat-data-builder"
-apply plugin: "net.linguica.maven-settings"
+plugins {
+    id "eclipse"
+    id "groovy"
+    id "idea"
+    id "jacoco"
+    id "java-library"
+    id "maven-publish"
+    id "com.bmuschko.cargo" version "2.8.0"
+    id "com.bmuschko.tomcat" version "2.5"
+    id "com.dorongold.task-tree" version "1.5"
+    id "com.palantir.git-version" version "0.12.1"
+    id "io.franzbecker.gradle-lombok" version "4.0.0"
+    id "io.spring.dependency-management" version "1.0.11.RELEASE"
+    id "net.linguica.maven-settings" version "0.5"
+    id "org.nrg.xdat.build.xdat-data-builder" version "1.8.4-SNAPSHOT"
+}
 
 group "org.nrg.xnat"
 version vXnat
@@ -95,9 +40,6 @@ repositories {
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-release" }
     maven { url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot" }
 }
-
-sourceCompatibility = 1.8
-targetCompatibility = 1.8
 
 configurations {
     javadocCoverage
@@ -243,10 +185,15 @@ jacoco {
 jacocoTestReport {
     dependsOn test
     reports {
-        xml.enabled = false
-        csv.enabled = false
-        html.destination file("${buildDir}/jacocoHtml")
+        xml.required = false
+        csv.required = true
+        html.required = true
     }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 lombok {

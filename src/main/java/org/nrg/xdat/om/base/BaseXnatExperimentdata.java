@@ -87,10 +87,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 	}
 
     public String getArchiveDirectoryName(){
-    	if(this.getLabel()!=null)
-    		return this.getLabel();
-    	else
-    		return this.getId();
+        return StringUtils.defaultIfBlank(getLabel(), getId());
     }
 
     @SuppressWarnings("unused")
