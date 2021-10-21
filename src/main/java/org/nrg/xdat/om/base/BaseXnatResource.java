@@ -92,7 +92,9 @@ public class BaseXnatResource extends AutoXnatResource {
         }
         // This is not a catalogued resource, so cat entries are all null
         Map<File, CatEntryI> filesMap = new HashMap<>();
-        filesMap.keySet().addAll(files);
+        for (Object f : files) {
+            filesMap.put((File) f, null);
+        }
         return filesMap;
     }
 
