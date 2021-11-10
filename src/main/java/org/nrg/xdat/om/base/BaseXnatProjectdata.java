@@ -9,10 +9,6 @@
 
 package org.nrg.xdat.om.base;
 
-import static org.nrg.xft.event.XftItemEventI.CREATE;
-import static org.nrg.xft.event.XftItemEventI.DELETE;
-import static org.nrg.xft.event.XftItemLifecyclePhase.*;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
@@ -41,6 +37,7 @@ import org.nrg.xdat.security.UserGroupI;
 import org.nrg.xdat.security.XdatStoredSearch;
 import org.nrg.xdat.security.helpers.Groups;
 import org.nrg.xdat.security.helpers.Permissions;
+import org.nrg.xdat.security.helpers.Roles;
 import org.nrg.xdat.security.helpers.Users;
 import org.nrg.xdat.services.cache.UserItemCache;
 import org.nrg.xdat.shared.OmUtils;
@@ -81,6 +78,10 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import static org.nrg.xft.event.XftItemEventI.CREATE;
+import static org.nrg.xft.event.XftItemEventI.DELETE;
+import static org.nrg.xft.event.XftItemLifecyclePhase.*;
 
 /**
  * @author XDAT
@@ -755,6 +756,9 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public void initNewProject(UserI user, boolean allowDataDeletion, boolean allowMatchingID, EventMetaI c) throws Exception {
+        if (!XDAT.getSiteConfigPreferences().getUiAllowNonAdminProjectCreation() && !Roles.isSiteAdmin(user)) {
+            throw new InvalidPermissionException(user.getUsername(), SCHEMA_ELEMENT_NAME);
+        }
         if (StringUtils.isBlank(getId())) {
             final String secondaryID = getSecondaryId();
             if (StringUtils.isBlank(secondaryID)) {
@@ -1273,6 +1277,9 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         try {
             project.initNewProject(user, allowDataDeletion, allowMatchingId, event);
             validation = project.validate();
+        } catch (XftItemException e) {
+            // If it's already an XftItemException, just throw it up the call stack.
+            throw e;
         } catch (Exception e) {
             final String message = "An error occurred trying to initialize a new project with ID " + project.getId();
             logger.error(message, e);
@@ -1629,7 +1636,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         working.setProperty("arc:project/paths/prearchivePath", ArcSpecManager.GetInstance().getGlobalPrearchivePath() + getId() + "/");
         working.setProperty("arc:project/paths/cachePath", ArcSpecManager.GetInstance().getGlobalCachePath() + getId() + "/");
         working.setProperty("arc:project/paths/buildPath", ArcSpecManager.GetInstance().getGlobalBuildPath() + getId() + "/");
-        working.setPrearchiveCode(XDAT.getIntSiteConfigurationProperty("defaultPrearchiveCode",4));
+        working.setPrearchiveCode(XDAT.getIntSiteConfigurationProperty("defaultPrearchiveCode", 4));
 
         SaveItemHelper.authorizedSave(working, user, true, false, eventMeta);
         ArcSpecManager.Reset();
@@ -1656,8 +1663,8 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return _cache;
     }
 
-    private static final String                             INVALID_CHAR_REGEX               = "[" + Pattern.quote("`~!@#$%^&*()+=|\\{[}]:;\"'<>?,./") + "]";
-    private static final Object                             _cacheMutex                      = new Object();
+    private static final String INVALID_CHAR_REGEX = "[" + Pattern.quote("`~!@#$%^&*()+=|\\{[}]:;\"'<>?,./") + "]";
+    private static final Object _cacheMutex        = new Object();
 
     private static UserItemCache<XnatProjectdata> _cache = null;
 
