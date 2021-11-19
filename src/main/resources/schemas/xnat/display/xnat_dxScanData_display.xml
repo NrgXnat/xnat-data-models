@@ -93,6 +93,12 @@
 	</DisplayField>
 	<DisplayField id="ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:dxScanData/ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:dxScanData','xnat:dxScanData.ID');">
+				<InsertValue id="Field1" field="ID"/>
+			</Property>
+		</HTML-Link>
 	</DisplayField>
 	<DisplayField id="TYPE" header="type" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:dxScanData/type"/>
@@ -118,7 +124,7 @@
 	</DisplayField>
 	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="DXScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" element_name="xnat:dxSessionData"/>
+		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:dxSessionData"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
@@ -141,7 +147,8 @@
 	</DisplayVersion>
 	<DisplayVersion versionName="full" default-order-by="LABEL" default-sort-order="DESC" brief-description="DXScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" element_name="xnat:dxSessionData"/>
+		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:dxSessionData"/>
+		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
 		<DisplayFieldRef id="CONDITION"/>

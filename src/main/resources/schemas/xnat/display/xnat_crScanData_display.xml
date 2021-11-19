@@ -94,6 +94,12 @@
 	</DisplayField>
 	<DisplayField id="ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:crScanData/ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:crScanData','xnat:crScanData.ID');">
+				<InsertValue id="Field1" field="ID"/>
+			</Property>
+		</HTML-Link>
 	</DisplayField>
 	<DisplayField id="TYPE" header="type" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:crScanData/type"/>
@@ -107,8 +113,9 @@
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:crScanData.meta.insert_user.login"/>
 	</DisplayField>
-	<DisplayVersion versionName="listing" default-order-by="IMAGE_SESSION_ID" default-sort-order="DESC" brief-description="CRScan" dark-color="9999CC" light-color="CCCCFF">
-		<DisplayFieldRef id="IMAGE_SESSION_ID"/>
+	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="CRScan" dark-color="9999CC" light-color="CCCCFF">
+		<DisplayFieldRef id="PROJECT"/>
+		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:crSessionData"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
 		<DisplayFieldRef id="CONDITION"/>
@@ -124,10 +131,10 @@
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="TYPE"/>
 		<DisplayFieldRef id="UID"/>
-		<DisplayFieldRef id="PROJECT"/>
 	</DisplayVersion>
-	<DisplayVersion versionName="full" default-order-by="IMAGE_SESSION_ID" default-sort-order="DESC" brief-description="CRScan" dark-color="9999CC" light-color="CCCCFF">
-		<DisplayFieldRef id="IMAGE_SESSION_ID"/>
+	<DisplayVersion versionName="full" default-order-by="LABEL" default-sort-order="DESC" brief-description="CRScan" dark-color="9999CC" light-color="CCCCFF">
+		<DisplayFieldRef id="PROJECT"/>
+		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:crSessionData"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
 		<DisplayFieldRef id="CONDITION"/>
@@ -143,6 +150,5 @@
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="TYPE"/>
 		<DisplayFieldRef id="UID"/>
-		<DisplayFieldRef id="PROJECT"/>
 	</DisplayVersion>
 </Displays>
