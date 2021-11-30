@@ -25,6 +25,16 @@
 	<DisplayField id="SESSION_ID" header="image_session_id" visible="false" searchable="false">
 		<DisplayFieldElement name="Field1" schema-element="xnat:gmvScanData/image_session_id"/>
 	</DisplayField>
+	<DisplayField id="SESSION_LABEL" header="Session Label" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:gmvSessionData.label"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:imageSessionData.label"/>
+		<Content type="sql">COALESCE(@Field1,@Field2)</Content>
+		<HTML-Link>
+			<Property name="HREF" value="@WEBAPPdata/experiments/@Field3?format=html">
+				<InsertValue id="Field3" field="SESSION_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
 	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:gmvSessionData.subject_ID"/>
 		<HTML-Link>
@@ -113,9 +123,9 @@
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:gmvScanData.meta.insert_user.login"/>
 	</DisplayField>
-	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="GMVScan" dark-color="9999CC" light-color="CCCCFF">
+	<DisplayVersion versionName="listing" default-order-by="SESSION_LABEL" default-sort-order="DESC" brief-description="GMVScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:gmvSessionData"/>
+		<DisplayFieldRef id="SESSION_LABEL"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
@@ -132,9 +142,9 @@
 		<DisplayFieldRef id="TYPE"/>
 		<DisplayFieldRef id="UID"/>
 	</DisplayVersion>
-	<DisplayVersion versionName="full" default-order-by="LABEL" default-sort-order="DESC" brief-description="GMVScan" dark-color="9999CC" light-color="CCCCFF">
+	<DisplayVersion versionName="full" default-order-by="SESSION_LABEL" default-sort-order="DESC" brief-description="GMVScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:gmvSessionData"/>
+		<DisplayFieldRef id="SESSION_LABEL"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>

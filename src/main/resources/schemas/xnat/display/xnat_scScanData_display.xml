@@ -14,8 +14,26 @@
 		<DisplayFieldElement name="Field2" schema-element="xnat:scScanData.image_session_id"/>
 		<Content type="sql">'/archive/experiments/' || @Field2 || '/scans/' || @Field1</Content>
 	</DisplayField>
-	<DisplayField id="IMAGE_SESSION_ID" header="image_session_ID" visible="true" searchable="true">
+	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData/project"/>
+		<HTML-Link>
+			<Property name="HREF" value="@WEBAPPdata/projects/@Field1?format=html">
+				<InsertValue id="Field1" field="PROJECT"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="SESSION_ID" header="image_session_ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData/image_session_ID"/>
+	</DisplayField>
+	<DisplayField id="SESSION_LABEL" header="Session Label" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.label"/>
+		<DisplayFieldElement name="Field2" schema-element="xnat:scScanData/image_session_ID"/>
+		<Content type="sql">COALESCE(@Field1,@Field2)</Content>
+		<HTML-Link>
+			<Property name="HREF" value="@WEBAPPdata/experiments/@Field4?format=html">
+				<InsertValue id="Field4" field="SESSION_ID"/>
+			</Property>
+		</HTML-Link>
 	</DisplayField>
 	<DisplayField id="NOTE" header="note" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData/note"/>
@@ -56,9 +74,11 @@
 	<DisplayField id="ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData/ID"/>
 		<HTML-Link>
-			<Property name="HREF" value="none"/>
-			<Property name="ONCLICK" value="return rpt('@Field1','xnat:scScanData','xnat:scScanData.ID');">
-				<InsertValue id="Field1" field="ID"/>
+			<Property name="HREF" value="@WEBAPPdata/experiments/@Field3/scans/@Field4?format=html">
+				<InsertValue id="Field1" field="PROJECT"/>
+				<InsertValue id="Field2" field="SUBJECT_ID"/>
+				<InsertValue id="Field3" field="SESSION_ID"/>
+				<InsertValue id="Field4" field="ID"/>
 			</Property>
 		</HTML-Link>
 	</DisplayField>
@@ -74,9 +94,9 @@
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:scScanData.meta.insert_user.login"/>
 	</DisplayField>
-	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="SCScan" dark-color="9999CC" light-color="CCCCFF">
+	<DisplayVersion versionName="listing" default-order-by="SESSION_LABEL" default-sort-order="DESC" brief-description="SCScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:scSessionData"/>
+		<DisplayFieldRef id="SESSION_LABEL"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
@@ -93,9 +113,9 @@
 		<DisplayFieldRef id="TYPE"/>
 		<DisplayFieldRef id="UID"/>
 	</DisplayVersion>
-	<DisplayVersion versionName="full" default-order-by="LABEL" default-sort-order="DESC" brief-description="SCScan" dark-color="9999CC" light-color="CCCCFF">
+	<DisplayVersion versionName="full" default-order-by="SESSION_LABEL" default-sort-order="DESC" brief-description="SCScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:scSessionData"/>
+		<DisplayFieldRef id="SESSION_LABEL"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
