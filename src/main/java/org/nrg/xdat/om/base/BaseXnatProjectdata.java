@@ -529,21 +529,26 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             log.debug("Found searches for data types: {}", searches.stream().map(XdatStoredSearch::getId).collect(Collectors.joining(", ")));
         }
 
+        final UserI user = getUser();
         for (final String key : counts.keySet()) {
-            log.debug("Checking if stored search needed for {}", key);
-            if (needsStoredSearchForDataType(key, searches)) {
-                log.info("Stored search for {}", key);
-                final XdatStoredSearch search = getStoredSearchForDataType(key);
-                if (search != null) {
-                    log.debug("I got a stored search for {}: {}", key, search.getId());
-                    searches.add(search);
-                } else {
-                    log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
+            if (canReadDataType(user, key)) {
+                log.debug("Checking if stored search needed for {}", key);
+                if (needsStoredSearchForDataType(key, searches)) {
+                    log.info("Stored search for {}", key);
+                    final XdatStoredSearch search = getStoredSearchForDataType(key);
+                    if (search != null) {
+                        log.debug("I got a stored search for {}: {}", key, search.getId());
+                        searches.add(search);
+                    } else {
+                        log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
+                    }
                 }
+            } else {
+                log.info("User {} doesn't have read access to the data type {}, so not checking for stored search", user.getUsername(), key);
             }
         }
         try {
-            dynamicSearchAdd(getUser(), searches, this);
+            dynamicSearchAdd(user, searches, this);
         } catch (Exception e) {
             log.error("An error occurred trying to retrieve the stored search bundles for project {}", getId(), e);
         }
@@ -1649,6 +1654,19 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         final ArcProject arcProject = new ArcProject(XFTItem.NewItem(ArcProject.SCHEMA_ELEMENT_NAME, user));
         arcProject.setCurrentArc("arc001");
         return arcProject;
+    }
+
+    private boolean canReadDataType(final UserI user, final String dataType) {
+        final SecurityValues values = new SecurityValues();
+        try {
+            values.put(dataType + "/project", getId());
+            values.put(dataType + "/sharing/share/project", getId());
+            final SchemaElement schemaElement = SchemaElement.GetElement(dataType);
+            return Permissions.canRead(getUser(), schemaElement, values);
+        } catch (Exception e) {
+            log.error("An error occurred trying to check whether the user {} can access the data type {} in the project {}", user.getUsername(), dataType, getId());
+            return false;
+        }
     }
 
     private static UserItemCache<XnatProjectdata> getUserProjectCache() {
