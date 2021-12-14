@@ -88,9 +88,6 @@
 	<DisplayField id="UID" header="UID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:segScanData/UID"/>
 	</DisplayField>
-	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:segScanData/project"/>
-	</DisplayField>
 	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:segScanData.meta.insert_date"/>
 	</DisplayField>
