@@ -35,6 +35,15 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
+	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:rtSessionData.subject_ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
+				<InsertValue id="Field1" field="SUBJECT_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
 	<DisplayField id="NOTE" header="note" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:segScanData/note"/>
 	</DisplayField>
