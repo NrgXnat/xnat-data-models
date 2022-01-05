@@ -21,6 +21,19 @@
 		<CommonField id="DATE" local-field="DATE"/>
 		<CommonField id="EXPT_ID" local-field="EXPT_ID"/>
 	</Arc>
+	<DisplayField id="SESSION_ID" header="Session" visible="true" searchable="true" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:petmrSessionData.ID"/>
+		<HTML-Link>
+			<SecureLink elementName="xnat:petmrSessionData">
+				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:petmrSessionData/sharing/share/project"/>
+			</SecureLink>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:petmrSessionData','xnat:petmrSessionData.ID');">
+				<InsertValue id="Field1" field="SESSION_ID"/>
+			</Property>
+		</HTML-Link>
+		<description>PETMR Session Accession Number</description>
+	</DisplayField>
 	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:petmrSessionData.subject_ID"/>
 		<HTML-Link>
