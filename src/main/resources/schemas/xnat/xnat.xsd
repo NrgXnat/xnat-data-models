@@ -213,6 +213,7 @@
 		</xs:attribute>
 		<xs:attribute name="secondary_ID" type="xs:string"/>
 		<xs:attribute name="active" type="xs:boolean" default="true"/>
+		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="subjectData">
 		<xs:annotation>
@@ -362,6 +363,7 @@
 		</xs:attribute>
 		<xs:attribute name="src" type="xs:string" use="optional"/>
 		<xs:attribute name="initials" type="xs:string" use="optional"/>
+		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="projectParticipant">
 		<xs:annotation>
@@ -565,6 +567,7 @@
 				</xs:appinfo>
 			</xs:annotation>
 		</xs:attribute>
+		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="genericData">
 		<xs:complexContent>
@@ -3344,6 +3347,7 @@ rebinning, 6=FORE)</xs:documentation>
 			</xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="project" type="xs:string" use="optional"/>
+		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="ctSessionData">
 		<xs:annotation>

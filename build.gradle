@@ -137,6 +137,7 @@ dependencies {
     implementation "org.restlet:org.restlet"
     implementation "org.reflections:reflections"
     implementation "javax.servlet:javax.servlet-api"
+    implementation "com.fasterxml.jackson.core:jackson-databind"
 
     implementation("turbine:turbine") {
         transitive = false

@@ -225,4 +225,7 @@
 	<xs:simpleType name="LONGVARCHAR">
 		<xs:restriction base="xs:string"/>
 	</xs:simpleType>
+	<xs:simpleType name="jsonb">
+		<xs:restriction base="xs:string"/>
+	</xs:simpleType>
 </xs:schema>
