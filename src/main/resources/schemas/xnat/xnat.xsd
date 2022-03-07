@@ -3348,6 +3348,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:attribute>
 		<xs:attribute name="project" type="xs:string" use="optional"/>
 		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
+		<xs:element name="header_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="ctSessionData">
 		<xs:annotation>
