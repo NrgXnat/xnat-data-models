@@ -1179,7 +1179,7 @@
 								<xs:element name="te" type="xs:float" minOccurs="0"/>
 								<xs:element name="deltaTE" type="xs:float" minOccurs="0"/>
 								<xs:element name="ti" type="xs:float" minOccurs="0"/>
-								<xs:element name="flip" type="xs:integer" minOccurs="0"/>
+								<xs:element name="flip" type="xs:float" minOccurs="0"/>
 								<xs:element name="sequence" minOccurs="0">
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
