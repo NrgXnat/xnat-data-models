@@ -201,6 +201,7 @@
 					</xs:sequence>
 				</xs:complexType>
 			</xs:element>
+			<xs:element name="custom_fields" type="xdat:jsonb"  minOccurs="0"/>
 		</xs:sequence>
 		<xs:attribute name="ID" type="xs:string" use="required">
 			<xs:annotation>
@@ -213,7 +214,6 @@
 		</xs:attribute>
 		<xs:attribute name="secondary_ID" type="xs:string"/>
 		<xs:attribute name="active" type="xs:boolean" default="true"/>
-		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="subjectData">
 		<xs:annotation>
@@ -323,6 +323,7 @@
 					</xs:sequence>
 				</xs:complexType>
 			</xs:element>
+			<xs:element name="custom_fields" type="xdat:jsonb"  minOccurs="0"/>
 		</xs:sequence>
 		<xs:attribute name="ID" use="required">
 			<xs:annotation>
@@ -363,7 +364,6 @@
 		</xs:attribute>
 		<xs:attribute name="src" type="xs:string" use="optional"/>
 		<xs:attribute name="initials" type="xs:string" use="optional"/>
-		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="projectParticipant">
 		<xs:annotation>
@@ -532,6 +532,7 @@
 				</xs:complexType>
 			</xs:element>
 			<xs:element name="acquisition_site" type="xs:string" minOccurs="0"/>
+			<xs:element name="custom_fields" type="xdat:jsonb" minOccurs="0"/>
 		</xs:sequence>
 		<xs:attribute name="ID" type="xs:string" use="required">
 			<xs:annotation>
@@ -567,7 +568,6 @@
 				</xs:appinfo>
 			</xs:annotation>
 		</xs:attribute>
-		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="genericData">
 		<xs:complexContent>
@@ -3332,6 +3332,7 @@ rebinning, 6=FORE)</xs:documentation>
 					<xs:documentation>Text description of the part of the body examined</xs:documentation>
 				</xs:annotation>
 			</xs:element>
+			<xs:element name="custom_fields" type="xdat:jsonb" minOccurs="0"/>
 		</xs:sequence>
 		<xs:attribute name="ID" type="xs:string" use="required">
 			<xs:annotation>
@@ -3347,7 +3348,6 @@ rebinning, 6=FORE)</xs:documentation>
 			</xs:annotation>
 		</xs:attribute>
 		<xs:attribute name="project" type="xs:string" use="optional"/>
-		<xs:element name="custom_fields" type="xdat:jsonb" use="optional"/>
 	</xs:complexType>
 	<xs:complexType name="ctSessionData">
 		<xs:annotation>
