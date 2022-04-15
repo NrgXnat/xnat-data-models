@@ -3363,7 +3363,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3638,7 +3638,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3672,7 +3672,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3706,7 +3706,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3740,7 +3740,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3774,7 +3774,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3808,7 +3808,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3842,7 +3842,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3876,7 +3876,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3910,7 +3910,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3970,7 +3970,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4004,7 +4004,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4038,7 +4038,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4072,7 +4072,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4106,7 +4106,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4140,7 +4140,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4174,7 +4174,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4208,7 +4208,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4242,7 +4242,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4276,7 +4276,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4310,7 +4310,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4344,7 +4344,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4378,7 +4378,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4412,7 +4412,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4485,7 +4485,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4519,7 +4519,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4536,7 +4536,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:complexType>
 					</xs:element>
 				</xs:sequence>
-			</xs:extension>s
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="segScanData">
@@ -4545,7 +4545,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4571,7 +4571,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4597,7 +4597,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4623,7 +4623,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4865,7 +4865,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4922,7 +4922,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
