@@ -79,7 +79,7 @@
 	</DisplayField>
 	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="MRSScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:mrsSessionData"/>
+		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:imageSessionData"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
@@ -98,7 +98,7 @@
 	</DisplayVersion>
 	<DisplayVersion versionName="full" default-order-by="LABEL" default-sort-order="DESC" brief-description="MRSScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:mrsSessionData"/>
+		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:imageSessionData"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
