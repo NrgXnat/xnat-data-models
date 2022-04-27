@@ -9,6 +9,53 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:mrsScanData" full-description="MRSScan" brief-description="MRSScan">
+	<Arc name="MRS_ASSESSOR">
+		<CommonField id="EXPT_ID" local-field="IMAGE_SCANDATA_ID"/>
+		<CommonField id="ASSESSED_EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<Arc name="PARTICIPANT_EXPERIMENT">
+		<CommonField id="PART_ID" local-field="SUBJECT_ID"/>
+		<CommonField id="DATE" local-field="MRS_DATE"/>
+		<CommonField id="EXPT_ID" local-field="SESSION_ID"/>
+	</Arc>
+	<DisplayField id="IMAGE_SCANDATA_ID" header="imagescandata_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData/xnat_imagescandata_id"/>
+		<Content type="sql">CAST(@Field1 AS VARCHAR)</Content>
+	</DisplayField>
+	<DisplayField id="SESSION_ID" header="image_session_id" visible="false" searchable="false">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData/image_session_id"/>
+	</DisplayField>
+	<DisplayField id="SESSION_LABEL" header="Session Label" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.label"/>
+		<HTML-Link>
+			<Property name="HREF" value="@WEBAPPdata/experiments/@Field3?format=html">
+				<InsertValue id="Field3" field="SESSION_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.subject_ID"/>
+		<HTML-Link>
+			<Property name="HREF" value="none"/>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
+				<InsertValue id="Field1" field="SUBJECT_ID"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
+	<DisplayField id="MRS_DATE" header="Date" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.date"/>
+	</DisplayField>
+	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData/project"/>
+		<HTML-Link>
+			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:projectData/search_field/xnat:projectData.ID">
+				<InsertValue id="Field1" field="PROJECT"/>
+			</Property>
+			<Property name="ONCLICK" value="return rpt('@Field1','xnat:projectData','xnat:projectData.ID');">
+				<InsertValue id="Field1" field="PROJECT"/>
+			</Property>
+		</HTML-Link>
+	</DisplayField>
 	<DisplayField id="URI" header="URI" visible="true" searchable="false" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData.ID"/>
 		<DisplayFieldElement name="Field2" schema-element="xnat:mrsScanData.image_session_id"/>
@@ -56,9 +103,11 @@
 	<DisplayField id="ID" header="ID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData/ID"/>
 		<HTML-Link>
-			<Property name="HREF" value="none"/>
-			<Property name="ONCLICK" value="return rpt('@Field1','xnat:mrsScanData','xnat:mrsScanData.ID');">
-				<InsertValue id="Field1" field="ID"/>
+			<Property name="HREF" value="@WEBAPPdata/experiments/@Field3/scans/@Field4?format=html">
+				<InsertValue id="Field1" field="PROJECT"/>
+				<InsertValue id="Field2" field="SUBJECT_ID"/>
+				<InsertValue id="Field3" field="SESSION_ID"/>
+				<InsertValue id="Field4" field="ID"/>
 			</Property>
 		</HTML-Link>
 	</DisplayField>
@@ -68,18 +117,15 @@
 	<DisplayField id="UID" header="UID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData/UID"/>
 	</DisplayField>
-	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData/project"/>
-	</DisplayField>
 	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData.meta.insert_date"/>
 	</DisplayField>
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrsScanData.meta.insert_user.login"/>
 	</DisplayField>
-	<DisplayVersion versionName="listing" default-order-by="LABEL" default-sort-order="DESC" brief-description="MRSScan" dark-color="9999CC" light-color="CCCCFF">
+	<DisplayVersion versionName="listing" default-order-by="SESSION_LABEL" default-sort-order="DESC" brief-description="MRSScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:mrsSessionData"/>
+		<DisplayFieldRef id="SESSION_LABEL"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>
@@ -96,9 +142,9 @@
 		<DisplayFieldRef id="TYPE"/>
 		<DisplayFieldRef id="UID"/>
 	</DisplayVersion>
-	<DisplayVersion versionName="full" default-order-by="LABEL" default-sort-order="DESC" brief-description="MRSScan" dark-color="9999CC" light-color="CCCCFF">
+	<DisplayVersion versionName="full" default-order-by="SESSION_LABEL" default-sort-order="DESC" brief-description="MRSScan" dark-color="9999CC" light-color="CCCCFF">
 		<DisplayFieldRef id="PROJECT"/>
-		<DisplayFieldRef id="LABEL" header="Session Label" element_name="xnat:mrsSessionData"/>
+		<DisplayFieldRef id="SESSION_LABEL"/>
 		<DisplayFieldRef id="ID"/>
 		<DisplayFieldRef id="NOTE"/>
 		<DisplayFieldRef id="QUALITY"/>

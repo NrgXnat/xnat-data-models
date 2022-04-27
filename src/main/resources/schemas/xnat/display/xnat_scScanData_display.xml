@@ -28,7 +28,6 @@
 	<DisplayField id="SESSION_LABEL" header="Session Label" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.label"/>
 		<DisplayFieldElement name="Field2" schema-element="xnat:scScanData/image_session_ID"/>
-		<Content type="sql">COALESCE(@Field1,@Field2)</Content>
 		<HTML-Link>
 			<Property name="HREF" value="@WEBAPPdata/experiments/@Field4?format=html">
 				<InsertValue id="Field4" field="SESSION_ID"/>
@@ -36,7 +35,7 @@
 		</HTML-Link>
 	</DisplayField>
 	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:rtSessionData.subject_ID"/>
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.subject_ID"/>
 		<HTML-Link>
 			<Property name="HREF" value="none"/>
 			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">

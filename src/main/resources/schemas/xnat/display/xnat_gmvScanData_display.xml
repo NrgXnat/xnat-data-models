@@ -26,9 +26,7 @@
 		<DisplayFieldElement name="Field1" schema-element="xnat:gmvScanData/image_session_id"/>
 	</DisplayField>
 	<DisplayField id="SESSION_LABEL" header="Session Label" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:gmvSessionData.label"/>
-		<DisplayFieldElement name="Field2" schema-element="xnat:imageSessionData.label"/>
-		<Content type="sql">COALESCE(@Field1,@Field2)</Content>
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.label"/>
 		<HTML-Link>
 			<Property name="HREF" value="@WEBAPPdata/experiments/@Field3?format=html">
 				<InsertValue id="Field3" field="SESSION_ID"/>
@@ -36,7 +34,7 @@
 		</HTML-Link>
 	</DisplayField>
 	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:gmvSessionData.subject_ID"/>
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.subject_ID"/>
 		<HTML-Link>
 			<Property name="HREF" value="none"/>
 			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
@@ -44,8 +42,8 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
-	<DisplayField id="GMV_DATE" header="CT Date" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:gmvSessionData.date"/>
+	<DisplayField id="GMV_DATE" header="Date" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.date"/>
 	</DisplayField>
 	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:gmvScanData/project"/>
