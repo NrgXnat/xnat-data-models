@@ -1522,7 +1522,7 @@
 				<xs:attribute name="name" type="xs:string">
 					<xs:annotation>
 						<xs:appinfo>
-							<xdat:field  uniqueComposite="SCAN,RECON,ASSESSOR,CR_SCAN,CT_SCAN,DX3DC_SCAN,DX_SCAN,ECG_SCAN,EPS_SCAN,ESV_SCAN,ES_SCAN,GMV_SCAN,GM_SCAN,HD_SCAN,IO_SCAN,MEG_SCAN,MG_SCAN,MRS_SCAN,NM_SCAN,OPT_SCAN,OP_SCAN,OTHER_DICOM_SCAN,PET_SCAN,RF_SCAN,RT_SCAN,SC_SCAN,SEG_SCAN,SM_SCAN,SR_SCAN,US_SCAN,VA_SCAN,XA3D_SCAN,XA_SCAN,XCV_SCAN,XC_SCAN"/>
+							<xdat:field  uniqueComposite="SCAN,RECON,ASSESSOR,CR_SCAN,CT_SCAN,DX3DC_SCAN,DX_SCAN,ECG_SCAN,EPS_SCAN,ESV_SCAN,ES_SCAN,GMV_SCAN,GM_SCAN,HD_SCAN,IO_SCAN,MEG_SCAN,MG_SCAN,MRS_SCAN,NM_SCAN,OPT_SCAN,OP_SCAN,OTHER_DICOM_SCAN,PET_SCAN,RF_SCAN,RT_SCAN,SC_SCAN,SEG_SCAN,SM_SCAN,SR_SCAN,US_SCAN,VA_SCAN,XA3D_SCAN,XA_SCAN,XCV_SCAN,XC_SCAN,EEG_SCAN"/>
 						</xs:appinfo>
 					</xs:annotation>
 				</xs:attribute>
@@ -4932,6 +4932,15 @@ rebinning, 6=FORE)</xs:documentation>
 										<xs:attribute name="units" type="xs:string"/>
 										<xs:attribute name="duration" type="xs:float"/>
 									</xs:complexType>
+								</xs:element>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="EEG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
 								</xs:element>
 							</xs:sequence>
 						</xs:complexType>
