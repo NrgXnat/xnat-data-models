@@ -45,6 +45,7 @@
 	<xs:element name="SubjectVariables" type="xnat:subjectVariablesData"/>
 	<xs:element name="PETSession" type="xnat:petSessionData"/>
 	<xs:element name="PETMRSession" type="xnat:petmrSessionData"/>
+	<xs:element name="RGSession" type="xnat:rgSessionData"/>
 	<xs:element name="MRScan" type="xnat:mrScanData"/>
 	<xs:element name="CTScan" type="xnat:ctScanData"/>
 	<xs:element name="PETScan" type="xnat:petScanData"/>
@@ -77,6 +78,7 @@
 	<xs:element name="MRSScan" type="xnat:mrsScanData"/>
 	<xs:element name="MEGScan" type="xnat:megScanData"/>
 	<xs:element name="EEGScan" type="xnat:eegScanData"/>
+	<xs:element name="RGScan" type="xnat:rgScanData"/>
 	<xs:element name="VoiceAudioScan" type="xnat:voiceAudioScanData"/>
 	<xs:element name="OtherDicomScan" type="xnat:otherDicomScanData"/>
 	<xs:element name="ImageRegionResource" type="xnat:regionResource"/>
@@ -1522,7 +1524,7 @@
 				<xs:attribute name="name" type="xs:string">
 					<xs:annotation>
 						<xs:appinfo>
-							<xdat:field  uniqueComposite="SCAN,RECON,ASSESSOR,CR_SCAN,CT_SCAN,DX3DC_SCAN,DX_SCAN,ECG_SCAN,EPS_SCAN,ESV_SCAN,ES_SCAN,GMV_SCAN,GM_SCAN,HD_SCAN,IO_SCAN,MEG_SCAN,MG_SCAN,MRS_SCAN,NM_SCAN,OPT_SCAN,OP_SCAN,OTHER_DICOM_SCAN,PET_SCAN,RF_SCAN,RT_SCAN,SC_SCAN,SEG_SCAN,SM_SCAN,SR_SCAN,US_SCAN,VA_SCAN,XA3D_SCAN,XA_SCAN,XCV_SCAN,XC_SCAN,EEG_SCAN"/>
+							<xdat:field  uniqueComposite="ASSESSOR,CR_SCAN,CT_SCAN,DX3DC_SCAN,DX_SCAN,ECG_SCAN,EEG_SCAN,EPS_SCAN,ESV_SCAN,ES_SCAN,GMV_SCAN,GM_SCAN,HD_SCAN,IO_SCAN,MEG_SCAN,MG_SCAN,MRS_SCAN,NM_SCAN,OPT_SCAN,OP_SCAN,OTHER_DICOM_SCAN,PET_SCAN,RECON,RF_SCAN,RG_SCAN,RT_SCAN,SCAN,SC_SCAN,SEG_SCAN,SM_SCAN,SR_SCAN,US_SCAN,VA_SCAN,XA3D_SCAN,XA_SCAN,XCV_SCAN,XC_SCAN"/>
 						</xs:appinfo>
 					</xs:annotation>
 				</xs:attribute>
@@ -4115,6 +4117,40 @@ rebinning, 6=FORE)</xs:documentation>
 										<xs:appinfo>
 											<xdat:field>
 												<xdat:relation uniqueComposite="SR_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="rgSessionData">
+		<xs:annotation>
+			<xs:documentation>Radiographic Imaging</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="rgScanData">
+		<xs:annotation>
+			<xs:documentation>Radiographic Imaging</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="RG_SCAN"/>
 											</xdat:field>
 										</xs:appinfo>
 									</xs:annotation>
