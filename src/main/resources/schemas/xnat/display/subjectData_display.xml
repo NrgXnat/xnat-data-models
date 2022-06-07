@@ -64,6 +64,13 @@
 		<DisplayFieldElement name="Field2" schema-element="xnat:demographicData.dob"/>
 		<Content type="sql">CAST(FLOOR(COALESCE(@Field1,EXTRACT(YEAR FROM @Field2))) AS INTEGER)</Content>
 	</DisplayField>
+	<DisplayField id="AGE" header="Age" visible="true" searchable="true" data-type="integer">
+		<DisplayFieldElement name="Field1" schema-element="xnat:demographicData.age"/>
+	</DisplayField>
+	<DisplayField id="AGE_BRACKET" header="Age bracket" visible="true" searchable="true" data-type="string">
+		<DisplayFieldElement name="Field1" schema-element="xnat:demographicData.age"/>
+        <Content type="sql">CASE WHEN @Field1 > 89 THEN '90+' ELSE (@Field1 / 5) * 5 || '-' || (@Field1 / 5) * 5 + 4 END</Content>
+	</DisplayField>
 	<DisplayField id="EDUC" header="Education" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:demographicData.education"/>
 	</DisplayField>
