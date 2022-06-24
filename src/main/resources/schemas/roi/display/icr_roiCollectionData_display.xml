@@ -28,7 +28,7 @@
         </HTML-Link>
     </DisplayField>
     <DisplayField id="SESSION_ID" header="Session" visible="true" searchable="true">
-        <DisplayFieldElement name="Field1" schema-element="xnat:roiCollectionData.imageSession_ID"/>
+        <DisplayFieldElement name="Field1" schema-element="icr:roiCollectionData.imageSession_ID"/>
         <HTML-Link>
             <Property name="HREF" value="none"/>
             <Property name="ONCLICK" value="return rpt('@Field1','xnat:imageSessionData','xnat:imageSessionData.ID');">
