@@ -504,7 +504,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     	return null;
     }
 
-    public String delete(BaseXnatProjectdata proj, UserI user, boolean removeFiles,EventMetaI c){
+    public String delete(final BaseXnatProjectdata proj, final UserI user, final boolean removeFiles, final EventMetaI c){
     	BaseXnatExperimentdata expt=this;
     	if(this.getItem().getUser()!=null){
     		expt= (BaseXnatExperimentdata)BaseElement.GetGeneratedItem(expt.getItem());

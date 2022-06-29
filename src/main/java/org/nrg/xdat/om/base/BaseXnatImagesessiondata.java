@@ -3000,7 +3000,8 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     }
 
 
-    public String delete(final XnatProjectdata project, final UserI user, final boolean removeFiles, final EventMetaI c) {
+    @Override
+    public String delete(final BaseXnatProjectdata project, final UserI user, final boolean removeFiles, final EventMetaI c) {
         final BaseXnatImagesessiondata experiment = getItem().getUser() != null ? new XnatImagesessiondata(this.getCurrentDBVersion(true)) : this;
         final String               message    = experiment.canDelete(project, user);
         if (StringUtils.isNotBlank(message)) {
@@ -3221,7 +3222,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 		return pipeline;
 	}
 
-    private String deleteShared(final UserI user, final XnatProjectdata project, final BaseXnatImagesessiondata experiment, final EventMetaI c) {
+    private String deleteShared(final UserI user, final BaseXnatProjectdata project, final BaseXnatImagesessiondata experiment, final EventMetaI c) {
         try {
             SecurityValues values = new SecurityValues();
             values.put(getXSIType() + "/project", project.getId());
