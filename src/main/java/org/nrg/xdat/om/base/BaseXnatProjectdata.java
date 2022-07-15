@@ -761,23 +761,21 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
     }
 
     public void initNewProject(UserI user, boolean allowDataDeletion, boolean allowMatchingID, EventMetaI c) throws Exception {
-        if (!XDAT.getSiteConfigPreferences().getUiAllowNonAdminProjectCreation() && !Roles.isSiteAdmin(user)) {
-            throw new InvalidPermissionException(user.getUsername(), SCHEMA_ELEMENT_NAME);
-        }
+        XFTItem db = null;
         if (StringUtils.isBlank(getId())) {
             final String secondaryID = getSecondaryId();
             if (StringUtils.isBlank(secondaryID)) {
                 throw new ClientException(Status.CLIENT_ERROR_BAD_REQUEST, new Exception("Please define a project abbreviation."));
             } else {
                 setId(secondaryID);
-                final XFTItem db = getCurrentDBVersion();
+                db = getCurrentDBVersion();
                 if (db != null) {
                     setId("");
                     throw new ClientException(Status.CLIENT_ERROR_CONFLICT, new Exception("Project '" + getId() + "' already exists."));
                 }
             }
         } else {
-            final XFTItem db = getCurrentDBVersion();
+            db = getCurrentDBVersion();
             if (!allowMatchingID) {
                 if (db != null) {
                     setId("");
@@ -797,6 +795,13 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
         if (StringUtils.isBlank(getName())) {
             setName(getId());
+        }
+
+        if (!XDAT.getSiteConfigPreferences().getUiAllowNonAdminProjectCreation() && !Roles.isSiteAdmin(user)) {
+            //check if this is an edit or create (edit is allowed by non-admin owners)
+            if (db == null) {
+                throw new InvalidPermissionException(user.getUsername(), SCHEMA_ELEMENT_NAME);
+            }
         }
 
         if (!getStudyprotocol().isEmpty()) {
