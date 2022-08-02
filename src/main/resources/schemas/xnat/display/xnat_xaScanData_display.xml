@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ xnat-data-models: /Users/rherrick/Development/XNAT/1.7/plugins/xnat-data-models/src/main/resources/schemas/xnat/display/xnat_xaScanData_display.xml
+  ~ xnat-data-models: src/main/resources/schemas/xnat/display/xnat_xaScanData_display.xml
   ~ XNAT http://www.xnat.org
   ~ Copyright (c) 2017, Washington University School of Medicine
   ~ All Rights Reserved
@@ -26,9 +26,7 @@
 		<DisplayFieldElement name="Field1" schema-element="xnat:xaScanData/image_session_id"/>
 	</DisplayField>
 	<DisplayField id="SESSION_LABEL" header="Session Label" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:xaSessionData.label"/>
-		<DisplayFieldElement name="Field2" schema-element="xnat:imageSessionData.label"/>
-		<Content type="sql">COALESCE(@Field1,@Field2)</Content>
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.label"/>
 		<HTML-Link>
 			<Property name="HREF" value="@WEBAPPdata/experiments/@Field3?format=html">
 				<InsertValue id="Field3" field="SESSION_ID"/>
@@ -36,7 +34,7 @@
 		</HTML-Link>
 	</DisplayField>
 	<DisplayField id="SUBJECT_ID" header="Subject" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:xaSessionData.subject_ID"/>
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.subject_ID"/>
 		<HTML-Link>
 			<Property name="HREF" value="none"/>
 			<Property name="ONCLICK" value="return rpt('@Field1','xnat:subjectData','xnat:subjectData.ID');">
@@ -44,8 +42,8 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
-	<DisplayField id="XA_DATE" header="CT Date" visible="true" searchable="true">
-		<DisplayFieldElement name="Field1" schema-element="xnat:xaSessionData.date"/>
+	<DisplayField id="XA_DATE" header="Date" visible="true" searchable="true">
+		<DisplayFieldElement name="Field1" schema-element="xnat:imageSessionData.date"/>
 	</DisplayField>
 	<DisplayField id="PROJECT" header="project" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:xaScanData/project"/>

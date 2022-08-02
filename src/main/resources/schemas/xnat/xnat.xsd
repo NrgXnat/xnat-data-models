@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  ~ xnat-data-models: /Users/rherrick/Development/XNAT/1.7/plugins/xnat-data-models/src/main/resources/schemas/xnat/xnat.xsd
+  ~ xnat-data-models: src/main/resources/schemas/xnat/xnat.xsd
   ~ XNAT http://www.xnat.org
   ~ Copyright (c) 2017, Washington University School of Medicine
   ~ All Rights Reserved
@@ -45,6 +45,7 @@
 	<xs:element name="SubjectVariables" type="xnat:subjectVariablesData"/>
 	<xs:element name="PETSession" type="xnat:petSessionData"/>
 	<xs:element name="PETMRSession" type="xnat:petmrSessionData"/>
+	<xs:element name="RGSession" type="xnat:rgSessionData"/>
 	<xs:element name="MRScan" type="xnat:mrScanData"/>
 	<xs:element name="CTScan" type="xnat:ctScanData"/>
 	<xs:element name="PETScan" type="xnat:petScanData"/>
@@ -77,6 +78,7 @@
 	<xs:element name="MRSScan" type="xnat:mrsScanData"/>
 	<xs:element name="MEGScan" type="xnat:megScanData"/>
 	<xs:element name="EEGScan" type="xnat:eegScanData"/>
+	<xs:element name="RGScan" type="xnat:rgScanData"/>
 	<xs:element name="VoiceAudioScan" type="xnat:voiceAudioScanData"/>
 	<xs:element name="OtherDicomScan" type="xnat:otherDicomScanData"/>
 	<xs:element name="ImageRegionResource" type="xnat:regionResource"/>
@@ -1176,7 +1178,7 @@
 								<xs:element name="te" type="xs:float" minOccurs="0"/>
 								<xs:element name="deltaTE" type="xs:float" minOccurs="0"/>
 								<xs:element name="ti" type="xs:float" minOccurs="0"/>
-								<xs:element name="flip" type="xs:integer" minOccurs="0"/>
+								<xs:element name="flip" type="xs:float" minOccurs="0"/>
 								<xs:element name="sequence" minOccurs="0">
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
@@ -1519,7 +1521,7 @@
 				<xs:attribute name="name" type="xs:string">
 					<xs:annotation>
 						<xs:appinfo>
-							<xdat:field  uniqueComposite="SCAN,RECON,ASSESSOR,PET_SCAN"/>
+							<xdat:field  uniqueComposite="ASSESSOR,CR_SCAN,CT_SCAN,DX3DC_SCAN,DX_SCAN,ECG_SCAN,EEG_SCAN,EPS_SCAN,ESV_SCAN,ES_SCAN,GMV_SCAN,GM_SCAN,HD_SCAN,IO_SCAN,MEG_SCAN,MG_SCAN,MRS_SCAN,NM_SCAN,OPT_SCAN,OP_SCAN,OTHER_DICOM_SCAN,PET_SCAN,RECON,RF_SCAN,RG_SCAN,RT_SCAN,SCAN,SC_SCAN,SEG_SCAN,SM_SCAN,SR_SCAN,US_SCAN,VA_SCAN,XA3D_SCAN,XA_SCAN,XCV_SCAN,XC_SCAN"/>
 						</xs:appinfo>
 					</xs:annotation>
 				</xs:attribute>
@@ -1602,7 +1604,7 @@
 					</xs:annotation>
 					<xs:simpleType>
 						<xs:restriction base="xs:anyURI">
-							<xs:maxLength value="255"/>
+							<xs:maxLength value="10000"/>
 						</xs:restriction>
 					</xs:simpleType>
 				</xs:attribute>
@@ -3359,7 +3361,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3595,6 +3597,15 @@ rebinning, 6=FORE)</xs:documentation>
 									</xs:complexType>
 								</xs:element>
 								<xs:element name="contrastBolus" type="xnat:contrastBolus" minOccurs="0"/>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="CT_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
@@ -3624,7 +3635,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Computed Radiography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="CR_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="dxSessionData">
@@ -3640,7 +3669,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Digital Radiography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="DX_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="mgSessionData">
@@ -3656,7 +3703,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Digital Mammography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="MG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="ioSessionData">
@@ -3672,7 +3737,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Intraoral Radiography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="IO_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="usSessionData">
@@ -3688,7 +3771,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Ultrasound Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="US_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="ecgSessionData">
@@ -3704,7 +3805,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Electrocardiography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="ECG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="hdSessionData">
@@ -3720,7 +3839,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Hemodynamic Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="HD_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="epsSessionData">
@@ -3736,7 +3873,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Cardiac Electrophysiology Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="EPS_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="xaSessionData">
@@ -3753,7 +3908,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -3783,6 +3938,15 @@ rebinning, 6=FORE)</xs:documentation>
 									</xs:annotation>
 								</xs:element>
 								<xs:element name="contrastBolus" type="xnat:contrastBolus" minOccurs="0"/>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="XA_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
@@ -3803,7 +3967,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Radiofluoroscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="RF_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="xa3DSessionData">
@@ -3819,7 +4001,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>X-Ray 3D Angiography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="XA3D_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="dx3DCraniofacialSessionData">
@@ -3835,7 +4035,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>X-Ray 3D Craniofacial Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="DX3DC_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="nmSessionData">
@@ -3851,7 +4069,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Nuclear Medicine Image</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="NM_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="srSessionData">
@@ -3867,7 +4103,59 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Structured Report Image</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="SR_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="rgSessionData">
+		<xs:annotation>
+			<xs:documentation>Radiographic Imaging</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="rgScanData">
+		<xs:annotation>
+			<xs:documentation>Radiographic Imaging</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="RG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="esSessionData">
@@ -3883,7 +4171,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Visible Light Endoscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="ES_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="esvSessionData">
@@ -3899,7 +4205,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Video Endoscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="ESV_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="gmSessionData">
@@ -3915,7 +4239,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Visible Light Microscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="GM_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="gmvSessionData">
@@ -3931,7 +4273,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Video Microscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="GMV_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="smSessionData">
@@ -3947,7 +4307,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Visible Light Slide-Coordinates Microscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="SM_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="xcSessionData">
@@ -3963,7 +4341,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Visible Light Photography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="XC_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="xcvSessionData">
@@ -3979,7 +4375,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Video Photography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="XCV_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="opSessionData">
@@ -3995,7 +4409,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Ophthalmic Photography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="OP_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="optSessionData">
@@ -4012,7 +4444,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4046,6 +4478,15 @@ rebinning, 6=FORE)</xs:documentation>
 									</xs:annotation>
 								</xs:element>
 								<xs:element name="imageType" type="xs:string" minOccurs="0"/>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="OPT_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
@@ -4075,7 +4516,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Radiotherapy Image</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="RT_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="otherDicomSessionData">
@@ -4091,7 +4550,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>DICOM Secondary Capture Image Series</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="SC_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="segScanData">
@@ -4099,7 +4576,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>DICOM Segmentation Series</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="SEG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="mrsScanData">
@@ -4107,7 +4602,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>MR Spectroscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="MRS_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="voiceAudioScanData">
@@ -4115,7 +4628,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>DICOM Basic Voice Audio Series</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="VA_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="otherDicomScanData">
@@ -4123,7 +4654,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>DICOM series of undetermined type</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="OTHER_DICOM_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<!-- Base Scan QC data. Should be applicable to all modalities -->
@@ -4347,7 +4896,25 @@ rebinning, 6=FORE)</xs:documentation>
 			<xs:documentation>Magnetoencephalography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageScanData"/>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="MEG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="eegSessionData">
@@ -4387,7 +4954,7 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence>
+				<xs:sequence minOccurs="0">
 					<xs:element name="parameters" minOccurs="0">
 						<xs:complexType>
 							<xs:sequence>
@@ -4397,6 +4964,15 @@ rebinning, 6=FORE)</xs:documentation>
 										<xs:attribute name="units" type="xs:string"/>
 										<xs:attribute name="duration" type="xs:float"/>
 									</xs:complexType>
+								</xs:element>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="EEG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
 								</xs:element>
 							</xs:sequence>
 						</xs:complexType>

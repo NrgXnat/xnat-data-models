@@ -1223,7 +1223,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     	}
     }
 
-    public String delete(BaseXnatProjectdata proj, UserI user, boolean removeFiles,final EventMetaI c){
+    public String delete(final BaseXnatProjectdata proj, final UserI user, final boolean removeFiles, final EventMetaI c){
     	BaseXnatSubjectdata sub=this;
     	if(this.getItem().getUser()!=null){
     		sub=new XnatSubjectdata(this.getCurrentDBVersion(true));
@@ -1253,6 +1253,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		        		return "This operation would delete an experiment (rather than un-share).  Please modify experiment ("+expt.getId()+").";
 
 		        	}
+
 		            msg=expt.delete(proj,user,false,c);
 		            if(msg!=null){
 		            	return msg;
