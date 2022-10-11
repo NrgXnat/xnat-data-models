@@ -23,6 +23,7 @@ import org.nrg.xdat.security.SecurityValues;
 import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
 import org.nrg.xdat.shared.OmUtils;
+import org.nrg.xdat.turbine.utils.TurbineUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
@@ -50,8 +51,11 @@ import org.restlet.data.Status;
 import java.io.File;
 import java.nio.file.Paths;
 import java.sql.SQLException;
+import java.sql.Time;
 import java.text.DateFormat;
 import java.text.NumberFormat;
+import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
@@ -399,6 +403,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 	        try {
                 XFTTable table = TableSearch.Execute("SELECT ex.id, " +
 						"       ex.date, " +
+						"		ex.time, " +
 						"       me.element_name AS type, " +
 						"       ex.project, " +
 						"       me.element_name, " +
@@ -427,7 +432,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 						"                  GROUP  BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH " +
 						"              ON ex.id = PROJECT_SEARCH.sharing_share_xnat_experimentda_id " +
 						"WHERE meta.status != 'obsolete' " +
-						"ORDER  BY ex.date ASC; ",getDBName(),null);
+						"ORDER  BY ex.date ASC, ex.time; ",getDBName(),null);
                 table.resetRowCursor();
 				try {
 					XFTTable table2 = TableSearch.Execute("SELECT 1 as row, '''' || string_agg(ex.id, ''', ''') || '''' AS ids " +
@@ -464,6 +469,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 															  "  assessor.imagesession_id, " +
 															  "  ex.id, " +
 															  "  ex.date, " +
+															  "  ex.time, " +
 															  "  me.element_name AS type, " +
 															  "  ex.project, " +
 															  "  me.element_name, " +
@@ -482,7 +488,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 															  "             GROUP BY sharing_share_xnat_experimentda_id) PROJECT_SEARCH " +
 															  "    ON ex.id = PROJECT_SEARCH.sharing_share_xnat_experimentda_id " +
 															  "WHERE assessor.imagesession_id IN (" + ids + ") AND meta.status != 'obsolete' " +
-															  "ORDER BY ex.date ASC", getDBName(), null);
+															  "ORDER BY ex.date ASC, ex.time", getDBName(), null);
 						table3.resetRowCursor();
 						while (table3.hasMoreRows()) {
 							final Hashtable            rowHashTable             = table3.nextRowHash();
@@ -510,6 +516,7 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
                     	final XFTItem child = XFTItem.NewItem(element,this.getUser());
 
                         final Object date = row.get("date");
+                        final Object time = row.get("time");
                         final Object id = row.get("id");
                         final Object note = row.get("note");
                         final Object project = row.get("project");
@@ -525,6 +532,18 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
                                 logger.error("",e);
                             }
                         }
+                        if (time != null && date!= null)
+                        {
+                        	try {
+                        		LocalDate assessorDate = ((java.sql.Date)date).toLocalDate();
+                                LocalTime assessorTime = ((Time) time).toLocalTime();
+                                LocalDateTime dateTime = LocalDateTime.of(assessorDate, assessorTime);
+
+                                child.setProperty("time", dateTime);
+                            } catch (XFTInitException | ElementNotFoundException | InvalidValueException | FieldNotFoundException e) {
+                                logger.error("Unable to obtain date-time of experiment: ", e);
+                            }
+						}
                         if (id!=null)
                         {
                             try {
