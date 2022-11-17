@@ -308,10 +308,8 @@ public abstract class BaseXnatResourcecatalog extends AutoXnatResourcecatalog {
 					destinationProject);
         }
         
-        try {
-			FileWriter fw = new FileWriter(catalog);
+        try (FileWriter fw = new FileWriter(catalog)){
 			base.toXML(fw, true);
-			fw.close();
 		} catch (IOException e) {
 			logger.error("",e);
 		}
