@@ -12,8 +12,9 @@ import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
-import org.apache.commons.lang3.StringUtils;
+import java.util.concurrent.ConcurrentHashMap;
 import org.apache.commons.lang3.exception.ExceptionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.base.BaseElement;
@@ -66,9 +67,10 @@ import java.util.*;
 @SuppressWarnings({"unchecked","rawtypes"})
 public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements ArchivableItem, MoveableI {
 
-    private static final long serialVersionUID = -1237275273363081417L;
+  private static final long serialVersionUID = -1237275273363081417L;
+  public static final int ONE_MINUTE = 60000;
 
-	public BaseXnatExperimentdata(ItemI item)
+  public BaseXnatExperimentdata(ItemI item)
 	{
 		super(item);
 	}
@@ -372,31 +374,31 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 
     public static XnatExperimentdata GetExptByProjectIdentifier(String project, String identifier,UserI user,boolean preLoad){
         if(StringUtils.isBlank(identifier)){
-        	return null;
-        }
-
-    	CriteriaCollection cc=new CriteriaCollection("OR");
-
-    	CriteriaCollection subcc1 = new CriteriaCollection("AND");
-        subcc1.addClause("xnat:experimentData/project", project);
-        subcc1.addClause("xnat:experimentData/label", identifier);
-
-        cc.add(subcc1);
-
-    	CriteriaCollection subcc2 = new CriteriaCollection("AND");
-    	subcc2.addClause("xnat:experimentData/sharing/share/project", project);
-    	subcc2.addClause("xnat:experimentData/sharing/share/label", identifier);
-
-        cc.add(subcc2);
-
-        ArrayList al =  XnatExperimentdata.getXnatExperimentdatasByField(cc, user, preLoad);
-        al = BaseElement.WrapItems(al);
-        if (al.size()>0){
-           return (XnatExperimentdata)al.get(0);
-        }else{
             return null;
         }
 
+        final CriteriaCollection subcc1 = new CriteriaCollection("AND");
+        subcc1.addClause("xnat:experimentData/project", project);
+        subcc1.addClause("xnat:experimentData/label", identifier);
+
+        ArrayList al =  XnatExperimentdata.getXnatExperimentdatasByField(subcc1, user, preLoad);
+        if (al.size()>0){
+            al = BaseElement.WrapItems(al);
+            return (XnatExperimentdata)al.get(0);
+        }
+
+
+        final CriteriaCollection subcc2 = new CriteriaCollection("AND");
+        subcc2.addClause("xnat:experimentData/sharing/share/project", project);
+        subcc2.addClause("xnat:experimentData/sharing/share/label", identifier);
+
+        al =  XnatExperimentdata.getXnatExperimentdatasByField(subcc2, user, preLoad);
+        if (al.size()>0){
+            al = BaseElement.WrapItems(al);
+            return (XnatExperimentdata)al.get(0);
+        }else{
+            return null;
+        }
     }
 
     public static synchronized String CreateNewID() throws Exception{
@@ -597,6 +599,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     	return null;
     }
 
+
     /**
      * This method looks for an existing session directory in the archive space.s
      * @return The file for the session directory.
@@ -776,16 +779,22 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
         return session_path;
     }
 
+    LightweightLocalCache<File> cachedSessionDirs=new LightweightLocalCache<File>();
     /**
      * This method looks for an existing session directory in the archive space.  If none is found, it returns the location where said directory would be created.
      * @return The folder in which the experiment is or should be located.
      */
     public File getExpectedSessionDir() throws InvalidArchiveStructure,UnknownPrimaryProjectException{
-    	final File sessionDIR=this.getSessionDir();
+        File sessionDIR=cachedSessionDirs.getValue(this.getProject(), ONE_MINUTE);
+        if(sessionDIR==null){
+            sessionDIR=this.getSessionDir();
 
-    	if(sessionDIR==null){
-    		return new File(this.getCurrentSessionFolder(true));
-    	}
+            if(sessionDIR==null){
+                sessionDIR=     new File(this.getCurrentSessionFolder(true));
+            }
+
+            cachedSessionDirs.cacheValue(this.getProject(),sessionDIR);
+        }
 
     	return sessionDIR;
     }
@@ -929,5 +938,38 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 
 	public XnatPvisitdata getVisitData() {
         return XnatPvisitdata.getXnatPvisitdatasById(this.getVisit(), null, false);
+    }
+
+    public static class LightweightLocalCache<T> {
+        //loading each site config property can take a few milliseconds.  For common ones like logo path, site id, etc this adds up.  So, we can cache them for a minute or so.
+        public class LocalCache<T>{
+            T value;
+            Long lastCheckInMillis;
+
+            public LocalCache(T v){
+                this.value=v;
+                this.lastCheckInMillis= Calendar.getInstance().getTimeInMillis();
+            }
+        }
+
+        public T getValue(String key, Integer timeoutInMillis){
+            if(key !=null && localCache.containsKey(key)){
+                LocalCache cache = localCache.get(key);
+                if((cache.lastCheckInMillis + timeoutInMillis) > Calendar.getInstance().getTimeInMillis()){
+                    return (T) cache.value;
+                }
+            }
+            return null;
+        }
+
+        public T cacheValue(String key, T value){
+            if(key!=null && value != null){
+                LocalCache<T> lc = new LocalCache(value);
+                localCache.put(key,lc);
+            }
+            return value;
+        }
+
+        private Map<String, LocalCache> localCache= new ConcurrentHashMap<>();
     }
 }

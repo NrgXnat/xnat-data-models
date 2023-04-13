@@ -828,28 +828,27 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
     }
 
     public static XnatSubjectdata GetSubjectByProjectIdentifier(String project, String identifier,UserI user,boolean preLoad){
-        CriteriaCollection cc=new CriteriaCollection("OR");
+			final CriteriaCollection subcc1 = new CriteriaCollection("AND");
+			subcc1.addClause("xnat:subjectData/project", project);
+			subcc1.addClause("xnat:subjectData/label", identifier);
 
-    	CriteriaCollection subcc1 = new CriteriaCollection("AND");
-        subcc1.addClause("xnat:subjectData/project", project);
-        subcc1.addClause("xnat:subjectData/label", identifier);
+			ArrayList al =  XnatSubjectdata.getXnatSubjectdatasByField(subcc1, user, preLoad);
+			if (al.size()>0){
+				return new XnatSubjectdata((ItemI)al.get(0));
+			}
 
-        cc.add(subcc1);
+			final CriteriaCollection subcc2 = new CriteriaCollection("AND");
+			subcc2.addClause("xnat:subjectData/sharing/share/project", project);
+			subcc2.addClause("xnat:subjectData/sharing/share/label", identifier);
 
-    	CriteriaCollection subcc2 = new CriteriaCollection("AND");
-    	subcc2.addClause("xnat:subjectData/sharing/share/project", project);
-    	subcc2.addClause("xnat:subjectData/sharing/share/label", identifier);
+			al =  XnatSubjectdata.getXnatSubjectdatasByField(subcc2, user, preLoad);
+			if (al.size()>0){
+				return new XnatSubjectdata((ItemI)al.get(0));
+			}else{
+				return null;
+			}
 
-        cc.add(subcc2);
-
-        ArrayList al =  XnatSubjectdata.getXnatSubjectdatasByField(cc, user, preLoad);
-        if (al.size()>0){
-           return new XnatSubjectdata((ItemI)al.get(0));
-        }else{
-            return null;
-        }
-
-    }
+	}
 
     public String getIdentifier(String project){
     	 return this.getIdentifier(project, true);
