@@ -8,11 +8,7 @@
  */
 package org.nrg.xdat.om.base;
 
-import com.google.common.base.Function;
 import com.google.common.collect.ImmutableMap;
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import com.google.common.collect.Sets;
 import edu.sdsc.grid.io.GeneralFile;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.transaction.OperationI;
@@ -71,6 +67,7 @@ import java.text.NumberFormat;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * @author XDAT
@@ -623,7 +620,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      * @return ArrayList of org.nrg.xdat.om.XnatImagescandata
      */
     public ArrayList<XnatImagescandata> getScansByType(String type) {
-        ArrayList<XnatImagescandata> _return = Lists.newArrayList();
+        ArrayList<XnatImagescandata> _return = new ArrayList<>();
 
         if (type == null) {
             for(XnatImagescandataI scan :  this.getScans_scan()){
@@ -665,8 +662,8 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      * @return ArrayList of org.nrg.xdat.om.XnatImagescandata
      */
     public ArrayList<XnatImagescandata> getScansByTypeList(List<String> typeList) {
-        ArrayList<XnatImagescandata> _return = Lists.newArrayList();
-        HashSet<XnatImagescandata> tempSet = Sets.newHashSet();
+        ArrayList<XnatImagescandata> _return = new ArrayList<>();
+        HashSet<XnatImagescandata> tempSet = new HashSet<>();
 
         if (typeList.size() == 0) {
             return _return;
@@ -701,19 +698,9 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      * @return ArrayList of org.nrg.xdat.om.XnatImagescandata
      */
     public ArrayList<XnatImagescandata> getScansByTypeCsv(String typeCsv) {
-        if (StringUtils.isNotBlank(typeCsv)) {
-            List<String> scanTypeList = Lists.transform(Lists.newArrayList(typeCsv.split(",")), new Function<String, String>() {
-                @Override
-                public String apply(String input) {
-                    return input.trim();
-                }
-            });
-
-            return getScansByTypeList(scanTypeList);
-        } else {
-            return Lists.newArrayList();
-        }
-
+        return StringUtils.isNotBlank(typeCsv)
+               ? getScansByTypeList(Arrays.stream(typeCsv.split(",")).map(String::trim).collect(Collectors.toList()))
+               : new ArrayList<>();
     }
 
     /**
@@ -861,7 +848,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 	}
 
 	public List<XnatQcscandata> getAllManualQCforScan(String id){
-		List<XnatQcscandata> scans=Lists.newArrayList();
+		List<XnatQcscandata> scans=new ArrayList<>();
 		for(XnatQcmanualassessordata qc: getSortedQC()){
 			try {
 				scans.add((XnatQcscandata)qc.getScanById(id));
@@ -2848,7 +2835,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     }
 
     public Map<String,String> getCustomScanFields(String project){
-        return Maps.newLinkedHashMap(CUSTOM_SCAN_FIELDS);
+        return new LinkedHashMap<>(CUSTOM_SCAN_FIELDS);
     }
 
     public void moveToProject(final XnatProjectdata newProject, final String label, final UserI user,
@@ -3157,7 +3144,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 	List<WrkWorkflowdataI> workflows=null;
 	public List<WrkWorkflowdataI> getWorkflows() throws Exception{
 		if(workflows==null){
-	        workflows = Lists.newArrayList();
+	        workflows = new ArrayList<>();
 
 	        //search for workflow entries with a matching ID
 			org.nrg.xft.search.CriteriaCollection cc = new CriteriaCollection("AND");

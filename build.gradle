@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.9-SNAPSHOT"
+        vXnat = "1.8.9-CACHING-SNAPSHOT"
     }
 }
 
@@ -98,7 +98,7 @@ dependencyManagement {
 dependencies {
     implementation platform("org.nrg:parent:${vXnat}")
 
-    implementation("org.nrg.xnat:web") {
+    implementation("org.nrg.xnat:web:1.8.9-SNAPSHOT") {
         transitive = false
     }
     implementation("org.nrg.xdat:core") {
@@ -138,6 +138,7 @@ dependencies {
     implementation "org.reflections:reflections"
     implementation "javax.servlet:javax.servlet-api"
     implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "com.google.guava:guava"
 
     implementation("turbine:turbine") {
         transitive = false
