@@ -98,7 +98,7 @@ dependencyManagement {
 dependencies {
     implementation platform("org.nrg:parent:${vXnat}")
 
-    implementation("org.nrg.xnat:web:1.8.9-SNAPSHOT") {
+    implementation("org.nrg.xnat:web") {
         transitive = false
     }
     implementation("org.nrg.xdat:core") {
