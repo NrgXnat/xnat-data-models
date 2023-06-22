@@ -507,7 +507,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         postSave.initArcProjectImpl(user, eventMeta);
 
         Users.clearCache(user);
-        MaterializedView.deleteByUser(user);
         ElementSecurity.refresh();
     }
 
@@ -1025,7 +1024,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         Users.clearCache(user);
-        MaterializedView.deleteByUser(user);
 
         if (!preventProjectDelete && !preventProjectDeleteByP) {
             final File arc = new File(getRootArchivePath());

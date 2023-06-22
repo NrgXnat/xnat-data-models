@@ -586,7 +586,6 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 
 				SaveItemHelper.authorizedDelete(expt.getItem().getCurrentDBVersion(), user,c);
 				Users.clearCache(user);
-				MaterializedView.deleteByUser(user);
 
 			} catch (SQLException e) {
 				logger.error("",e);

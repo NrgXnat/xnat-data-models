@@ -1327,7 +1327,6 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		        SaveItemHelper.authorizedDelete(sub.getItem().getCurrentDBVersion(), user,c);
 
 				Users.clearCache(user);
-				MaterializedView.deleteByUser(user);
 			} catch (SQLException e) {
 				logger.error("",e);
 				return e.getMessage();
