@@ -11,6 +11,7 @@ package org.nrg.xdat.om.base;
 import static org.nrg.xft.event.XftItemEventI.UPDATE;
 
 import com.google.common.collect.ImmutableMap;
+import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
@@ -819,12 +820,29 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 	// XNAT-2865 - Function performs case insensitive search for subject
     public static XnatSubjectdata GetSubjectByProjectIdentifierCaseInsensitive(String project, String identifier, UserI user, boolean preLoad){
         try{
-           String id = (String)PoolDBUtils.ReturnStatisticQuery("SELECT id, label, project FROM xnat_subjectdata WHERE LOWER(project) = '" + project.toLowerCase() + "' AND LOWER(label) = '" + identifier.toLowerCase() + "';", "id", null, null);
-           return XnatSubjectdata.getXnatSubjectdatasById(id, user, preLoad);
+            String id = (String)PoolDBUtils.ReturnStatisticQuery("SELECT id, label, project FROM xnat_subjectdata WHERE LOWER(project) = '" + project.toLowerCase() + "' AND LOWER(label) = '" + identifier.toLowerCase() + "';", "id", null, null);
+            if(id == null){
+                id = (String)PoolDBUtils.ReturnStatisticQuery("SELECT subject_id AS id, label, project FROM xnat_projectParticipant WHERE LOWER(project) = '" + project.toLowerCase() + "' AND LOWER(label) = '" + identifier.toLowerCase() + "';", "id", null, null);
+            }
+            if(id == null){
+                return null;
+            }
+            return XnatSubjectdata.getXnatSubjectdatasById(id, user, preLoad);
         }catch(Exception e){
            logger.debug("Unable to find subject.",e);
            return null;
         }
+    }
+
+    @Nullable
+    public static XnatSubjectdata GetSubjectByIdOrProjectlabelCaseInsensitive(String project, String identifier, UserI user, boolean preLoad){
+        XnatSubjectdata subject = XnatSubjectdata.getXnatSubjectdatasById(identifier, user, false);
+        if(subject == null) {
+            // try by label
+            subject = XnatSubjectdata.GetSubjectByProjectIdentifierCaseInsensitive(project,identifier, user, false);
+        }
+
+        return subject;
     }
 
     public static XnatSubjectdata GetSubjectByProjectIdentifier(String project, String identifier,UserI user,boolean preLoad){

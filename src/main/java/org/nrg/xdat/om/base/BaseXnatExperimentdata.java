@@ -613,7 +613,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
                         final File[] archiveFiles = arc.listFiles();
                         if (archiveFiles != null) {
                             for (final File dir : archiveFiles) {
-                                if (dir.isDirectory() && dir.getName().equals(this.getArchiveDirectoryName())) {
+                                if (dir.getName().equals(this.getArchiveDirectoryName())) {
                                     return dir;
                                 }
                             }
