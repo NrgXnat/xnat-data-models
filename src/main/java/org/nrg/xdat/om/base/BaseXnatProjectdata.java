@@ -32,6 +32,7 @@ import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.search.CriteriaCollection;
 import org.nrg.xdat.search.DisplaySearch;
 import org.nrg.xdat.security.ElementSecurity;
+import org.nrg.xdat.security.SecurityManager;
 import org.nrg.xdat.security.SecurityValues;
 import org.nrg.xdat.security.UserGroupI;
 import org.nrg.xdat.security.XdatStoredSearch;
@@ -528,25 +529,25 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             log.debug("Found searches for data types: {}", searches.stream().map(XdatStoredSearch::getId).collect(Collectors.joining(", ")));
         }
 
-        final UserI user = getUser();
-        for (final String key : counts.keySet()) {
-            if (canReadDataType(user, key)) {
-                log.debug("Checking if stored search needed for {}", key);
-                if (needsStoredSearchForDataType(key, searches)) {
-                    log.info("Stored search for {}", key);
-                    final XdatStoredSearch search = getStoredSearchForDataType(key);
-                    if (search != null) {
-                        log.debug("I got a stored search for {}: {}", key, search.getId());
-                        searches.add(search);
-                    } else {
-                        log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
-                    }
-                }
-            } else {
-                log.info("User {} doesn't have read access to the data type {}, so not checking for stored search", user.getUsername(), key);
-            }
-        }
         try {
+            final UserI user = getUser();
+            for (final String key : counts.keySet()) {
+                if (Permissions.can(user, key+"/project",this.getId(), SecurityManager.READ)) {// this check only really impacts Custom User Groups.  In standard groups, a user with acces to the project, has access to all the data in it (not just some of it).
+                    log.debug("Checking if stored search needed for {}", key);
+                    if (needsStoredSearchForDataType(key, searches)) {
+                        log.info("Stored search for {}", key);
+                        final XdatStoredSearch search = getStoredSearchForDataType(key);
+                        if (search != null) {
+                            log.debug("I got a stored search for {}: {}", key, search.getId());
+                            searches.add(search);
+                        } else {
+                            log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
+                        }
+                    }
+                } else {
+                    log.info("User {} doesn't have read access to the data type {}, so not checking for stored search", user.getUsername(), key);
+                }
+            }
             dynamicSearchAdd(user, searches, this);
         } catch (Exception e) {
             log.error("An error occurred trying to retrieve the stored search bundles for project {}", getId(), e);
