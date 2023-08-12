@@ -3036,7 +3036,6 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
             SaveItemHelper.authorizedDelete(experiment.getItem().getCurrentDBVersion(), user, c);
             Users.clearCache(user);
-            MaterializedView.deleteByUser(user);
         } catch (Exception e) {
             logger.error("", e);
             return e.getMessage();

@@ -246,7 +246,6 @@ public class BaseXnatPvisitdata extends AutoXnatPvisitdata implements Comparable
 				SaveItemHelper.authorizedDelete(visit.getItem().getCurrentDBVersion(), user,c);
 
 				Users.clearCache(user);
-				MaterializedView.deleteByUser(user);
 				
 			} catch (SQLException e) {
 				logger.error("",e);

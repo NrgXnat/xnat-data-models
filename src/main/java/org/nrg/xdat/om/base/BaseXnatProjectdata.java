@@ -32,6 +32,7 @@ import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.search.CriteriaCollection;
 import org.nrg.xdat.search.DisplaySearch;
 import org.nrg.xdat.security.ElementSecurity;
+import org.nrg.xdat.security.SecurityManager;
 import org.nrg.xdat.security.SecurityValues;
 import org.nrg.xdat.security.UserGroupI;
 import org.nrg.xdat.security.XdatStoredSearch;
@@ -507,7 +508,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         postSave.initArcProjectImpl(user, eventMeta);
 
         Users.clearCache(user);
-        MaterializedView.deleteByUser(user);
         ElementSecurity.refresh();
     }
 
@@ -529,25 +529,25 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             log.debug("Found searches for data types: {}", searches.stream().map(XdatStoredSearch::getId).collect(Collectors.joining(", ")));
         }
 
-        final UserI user = getUser();
-        for (final String key : counts.keySet()) {
-            if (canReadDataType(user, key)) {
-                log.debug("Checking if stored search needed for {}", key);
-                if (needsStoredSearchForDataType(key, searches)) {
-                    log.info("Stored search for {}", key);
-                    final XdatStoredSearch search = getStoredSearchForDataType(key);
-                    if (search != null) {
-                        log.debug("I got a stored search for {}: {}", key, search.getId());
-                        searches.add(search);
-                    } else {
-                        log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
-                    }
-                }
-            } else {
-                log.info("User {} doesn't have read access to the data type {}, so not checking for stored search", user.getUsername(), key);
-            }
-        }
         try {
+            final UserI user = getUser();
+            for (final String key : counts.keySet()) {
+                if (Permissions.can(user, key+"/project",this.getId(), SecurityManager.READ)) {// this check only really impacts Custom User Groups.  In standard groups, a user with acces to the project, has access to all the data in it (not just some of it).
+                    log.debug("Checking if stored search needed for {}", key);
+                    if (needsStoredSearchForDataType(key, searches)) {
+                        log.info("Stored search for {}", key);
+                        final XdatStoredSearch search = getStoredSearchForDataType(key);
+                        if (search != null) {
+                            log.debug("I got a stored search for {}: {}", key, search.getId());
+                            searches.add(search);
+                        } else {
+                            log.error("Erroneous data (rows={}) of type '{}' in project '{}'.", counts.get(key), key, getId());
+                        }
+                    }
+                } else {
+                    log.info("User {} doesn't have read access to the data type {}, so not checking for stored search", user.getUsername(), key);
+                }
+            }
             dynamicSearchAdd(user, searches, this);
         } catch (Exception e) {
             log.error("An error occurred trying to retrieve the stored search bundles for project {}", getId(), e);
@@ -623,63 +623,65 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                 }
             }
 
-            final SchemaElement root = SchemaElement.GetElement(elementName);
-            if (elementName.equals(XnatSubjectdata.SCHEMA_ELEMENT_NAME)) {
-                for (final String xsiType : getExperimentCountByXSIType().keySet()) {
-                    try {
-                        final GenericWrapperElement element = GenericWrapperElement.GetElement(xsiType);
-                        if (element.instanceOf(XnatSubjectassessordata.SCHEMA_ELEMENT_NAME)) {
-                            //generate a project specific count column
-                            final SchemaElement schemaElement = SchemaElement.GetElement(xsiType);
-                            final DisplayField  displayField  = root.getSQLQueryField("CNT_" + schemaElement.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "sub_project_count", "SELECT COUNT(*) as sub_project_count, subject_id FROM xnat_subjectAssessorData sad LEFT JOIN xnat_experimentData ex ON sad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY subject_id ORDER BY subject_id", "xnat:subjectData.ID", "subject_id");
+            if (XDAT.getBoolSiteConfigurationProperty("addCountFieldsToProjectListings", Boolean.TRUE)) {
+                final SchemaElement root = SchemaElement.GetElement(elementName);
+                if (elementName.equals(XnatSubjectdata.SCHEMA_ELEMENT_NAME)) {
+                    for (final String xsiType : getExperimentCountByXSIType().keySet()) {
+                        try {
+                            final GenericWrapperElement element = GenericWrapperElement.GetElement(xsiType);
+                            if (element.instanceOf(XnatSubjectassessordata.SCHEMA_ELEMENT_NAME)) {
+                                //generate a project specific count column
+                                final SchemaElement schemaElement = SchemaElement.GetElement(xsiType);
+                                final DisplayField displayField = root.getSQLQueryField("CNT_" + schemaElement.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "sub_project_count", "SELECT COUNT(*) as sub_project_count, subject_id FROM xnat_subjectAssessorData sad LEFT JOIN xnat_experimentData ex ON sad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY subject_id ORDER BY subject_id", "xnat:subjectData.ID", "subject_id");
 
-                            final XdatSearchField searchField = new XdatSearchField(user);
-                            searchField.setElementName(XnatSubjectdata.SCHEMA_ELEMENT_NAME);
-                            searchField.setFieldId(displayField.getId() + "=" + getId());
-                            searchField.setHeader(ElementSecurity.GetPluralDescription(xsiType));
-                            searchField.setValue(getId());
-                            searchField.setType("integer");
-                            searchField.setSequence(storedSearch.getSearchField().size());
-                            storedSearch.setSearchField(searchField);
+                                final XdatSearchField searchField = new XdatSearchField(user);
+                                searchField.setElementName(XnatSubjectdata.SCHEMA_ELEMENT_NAME);
+                                searchField.setFieldId(displayField.getId() + "=" + getId());
+                                searchField.setHeader(ElementSecurity.GetPluralDescription(xsiType));
+                                searchField.setValue(getId());
+                                searchField.setType("integer");
+                                searchField.setSequence(storedSearch.getSearchField().size());
+                                storedSearch.setSearchField(searchField);
+                            }
+                        } catch (XFTInitException e) {
+                            logger.error("An error occurred accessing XFT while trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
+                        } catch (ElementNotFoundException e) {
+                            logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
+                        } catch (Exception e) {
+                            logger.error("An unknown error occurred trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
                         }
-                    } catch (XFTInitException e) {
-                        logger.error("An error occurred accessing XFT while trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
-                    } catch (ElementNotFoundException e) {
-                        logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
-                    } catch (Exception e) {
-                        logger.error("An unknown error occurred trying to create a new subject search field for type " + xsiType + " for the project " + getId(), e);
+                    }
+                }
+
+                if (root.getGenericXFTElement().instanceOf(XnatImagesessiondata.SCHEMA_ELEMENT_NAME)) {
+                    for (String xsiType : getExperimentCountByXSIType().keySet()) {
+                        try {
+                            final GenericWrapperElement element = GenericWrapperElement.GetElement(xsiType);
+                            if (element.instanceOf(XnatImageassessordata.SCHEMA_ELEMENT_NAME)) {
+                                //generate a project specific count column
+                                final SchemaElement schemaElement = SchemaElement.GetElement(xsiType);
+                                final DisplayField displayField = root.getSQLQueryField("CNT_" + schemaElement.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "mr_project_count", "SELECT COUNT(*) as mr_project_count, imagesession_id FROM xnat_imageAssessorData iad LEFT JOIN xnat_experimentData ex ON iad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY imagesession_id", elementName + ".ID", "imagesession_id");
+
+                                final XdatSearchField searchField = new XdatSearchField(user);
+                                searchField.setElementName(elementName);
+                                searchField.setFieldId(displayField.getId() + "=" + getId());
+                                searchField.setHeader(ElementSecurity.GetPluralDescription(xsiType));
+                                searchField.setValue(getId());
+                                searchField.setType("integer");
+                                searchField.setSequence(storedSearch.getSearchField().size());
+                                storedSearch.setSearchField(searchField);
+                            }
+                        } catch (XFTInitException e) {
+                            logger.error("An error occurred accessing XFT while trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
+                        } catch (ElementNotFoundException e) {
+                            logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
+                        } catch (Exception e) {
+                            logger.error("An unknown error occurred trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
+                        }
                     }
                 }
             }
-
-            if (root.getGenericXFTElement().instanceOf(XnatImagesessiondata.SCHEMA_ELEMENT_NAME)) {
-                for (String xsiType : getExperimentCountByXSIType().keySet()) {
-                    try {
-                        final GenericWrapperElement element = GenericWrapperElement.GetElement(xsiType);
-                        if (element.instanceOf(XnatImageassessordata.SCHEMA_ELEMENT_NAME)) {
-                            //generate a project specific count column
-                            final SchemaElement schemaElement = SchemaElement.GetElement(xsiType);
-                            final DisplayField  displayField  = root.getSQLQueryField("CNT_" + schemaElement.getSQLName().toUpperCase(), ElementSecurity.GetPluralDescription(xsiType), true, false, "integer", "mr_project_count", "SELECT COUNT(*) as mr_project_count, imagesession_id FROM xnat_imageAssessorData iad LEFT JOIN xnat_experimentData ex ON iad.ID=ex.ID LEFT JOIN xnat_experimentData_meta_data inf ON ex.experimentData_info=inf.meta_data_id JOIN xdat_meta_element xme ON ex.extension=xme.xdat_meta_element_id LEFT JOIN xnat_experimentdata_share sp ON ex.id=sp.sharing_share_xnat_experimentda_id AND sp.project='@WHERE' WHERE xme.element_name='" + xsiType + "' AND (ex.project='@WHERE' OR sp.project='@WHERE') AND (inf.status = 'active' OR inf.status = 'locked' OR inf.status = 'quarantine') GROUP BY imagesession_id", elementName + ".ID", "imagesession_id");
-
-                            final XdatSearchField searchField = new XdatSearchField(user);
-                            searchField.setElementName(elementName);
-                            searchField.setFieldId(displayField.getId() + "=" + getId());
-                            searchField.setHeader(ElementSecurity.GetPluralDescription(xsiType));
-                            searchField.setValue(getId());
-                            searchField.setType("integer");
-                            searchField.setSequence(storedSearch.getSearchField().size());
-                            storedSearch.setSearchField(searchField);
-                        }
-                    } catch (XFTInitException e) {
-                        logger.error("An error occurred accessing XFT while trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
-                    } catch (ElementNotFoundException e) {
-                        logger.error("Couldn't find the element " + e.ELEMENT + " while trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
-                    } catch (Exception e) {
-                        logger.error("An unknown error occurred trying to create a new image session search field for type " + xsiType + " for the project " + getId(), e);
-                    }
-                }
-            }
-        } catch (Exception e) {
+        } catch(Exception e){
             logger.error("An unknown error occurred trying to create the default search for element type " + elementName + " for the project " + getId(), e);
         }
         return storedSearch;
@@ -876,7 +878,7 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
 
             final CriteriaCollection cc = new CriteriaCollection("OR");
             cc.addClause(dataType + "/sharing/share/project", "=", getId());
-            cc.addClause(dataType + ".PROJECT", "=", getId());
+            cc.addClause(dataType + "/project", "=", getId());
 
             search.addCriteria(cc);
 
@@ -1023,7 +1025,6 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
 
         Users.clearCache(user);
-        MaterializedView.deleteByUser(user);
 
         if (!preventProjectDelete && !preventProjectDeleteByP) {
             final File arc = new File(getRootArchivePath());

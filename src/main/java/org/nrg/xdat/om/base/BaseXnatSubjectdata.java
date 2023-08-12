@@ -11,6 +11,7 @@ package org.nrg.xdat.om.base;
 import static org.nrg.xft.event.XftItemEventI.UPDATE;
 
 import com.google.common.collect.ImmutableMap;
+import javax.annotation.Nullable;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
@@ -819,37 +820,53 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 	// XNAT-2865 - Function performs case insensitive search for subject
     public static XnatSubjectdata GetSubjectByProjectIdentifierCaseInsensitive(String project, String identifier, UserI user, boolean preLoad){
         try{
-           String id = (String)PoolDBUtils.ReturnStatisticQuery("SELECT id, label, project FROM xnat_subjectdata WHERE LOWER(project) = '" + project.toLowerCase() + "' AND LOWER(label) = '" + identifier.toLowerCase() + "';", "id", null, null);
-           return XnatSubjectdata.getXnatSubjectdatasById(id, user, preLoad);
+            String id = (String)PoolDBUtils.ReturnStatisticQuery("SELECT id, label, project FROM xnat_subjectdata WHERE LOWER(project) = '" + project.toLowerCase() + "' AND LOWER(label) = '" + identifier.toLowerCase() + "';", "id", null, null);
+            if(id == null){
+                id = (String)PoolDBUtils.ReturnStatisticQuery("SELECT subject_id AS id, label, project FROM xnat_projectParticipant WHERE LOWER(project) = '" + project.toLowerCase() + "' AND LOWER(label) = '" + identifier.toLowerCase() + "';", "id", null, null);
+            }
+            if(id == null){
+                return null;
+            }
+            return XnatSubjectdata.getXnatSubjectdatasById(id, user, preLoad);
         }catch(Exception e){
            logger.debug("Unable to find subject.",e);
            return null;
         }
     }
 
-    public static XnatSubjectdata GetSubjectByProjectIdentifier(String project, String identifier,UserI user,boolean preLoad){
-        CriteriaCollection cc=new CriteriaCollection("OR");
-
-    	CriteriaCollection subcc1 = new CriteriaCollection("AND");
-        subcc1.addClause("xnat:subjectData/project", project);
-        subcc1.addClause("xnat:subjectData/label", identifier);
-
-        cc.add(subcc1);
-
-    	CriteriaCollection subcc2 = new CriteriaCollection("AND");
-    	subcc2.addClause("xnat:subjectData/sharing/share/project", project);
-    	subcc2.addClause("xnat:subjectData/sharing/share/label", identifier);
-
-        cc.add(subcc2);
-
-        ArrayList al =  XnatSubjectdata.getXnatSubjectdatasByField(cc, user, preLoad);
-        if (al.size()>0){
-           return new XnatSubjectdata((ItemI)al.get(0));
-        }else{
-            return null;
+    @Nullable
+    public static XnatSubjectdata GetSubjectByIdOrProjectlabelCaseInsensitive(String project, String identifier, UserI user, boolean preLoad){
+        XnatSubjectdata subject = XnatSubjectdata.getXnatSubjectdatasById(identifier, user, false);
+        if(subject == null) {
+            // try by label
+            subject = XnatSubjectdata.GetSubjectByProjectIdentifierCaseInsensitive(project,identifier, user, false);
         }
 
+        return subject;
     }
+
+    public static XnatSubjectdata GetSubjectByProjectIdentifier(String project, String identifier,UserI user,boolean preLoad){
+			final CriteriaCollection subcc1 = new CriteriaCollection("AND");
+			subcc1.addClause("xnat:subjectData/project", project);
+			subcc1.addClause("xnat:subjectData/label", identifier);
+
+			ArrayList al =  XnatSubjectdata.getXnatSubjectdatasByField(subcc1, user, preLoad);
+			if (al.size()>0){
+				return new XnatSubjectdata((ItemI)al.get(0));
+			}
+
+			final CriteriaCollection subcc2 = new CriteriaCollection("AND");
+			subcc2.addClause("xnat:subjectData/sharing/share/project", project);
+			subcc2.addClause("xnat:subjectData/sharing/share/label", identifier);
+
+			al =  XnatSubjectdata.getXnatSubjectdatasByField(subcc2, user, preLoad);
+			if (al.size()>0){
+				return new XnatSubjectdata((ItemI)al.get(0));
+			}else{
+				return null;
+			}
+
+	}
 
     public String getIdentifier(String project){
     	 return this.getIdentifier(project, true);
@@ -1328,7 +1345,6 @@ public class BaseXnatSubjectdata extends AutoXnatSubjectdata implements Archivab
 		        SaveItemHelper.authorizedDelete(sub.getItem().getCurrentDBVersion(), user,c);
 
 				Users.clearCache(user);
-				MaterializedView.deleteByUser(user);
 			} catch (SQLException e) {
 				logger.error("",e);
 				return e.getMessage();
