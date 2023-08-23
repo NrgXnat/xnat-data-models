@@ -42,4 +42,16 @@ public class BaseXnatExperimentdataField extends AutoXnatExperimentdataField {
 		super(properties,user);
 	}
 
+
+
+	/**
+	 * Sets the value for field.
+	 * @param v Value to Set.
+	 */
+	public void setField(String v){
+		try{
+			super.setField((Object)v);
+		} catch (Exception e1) {logger.error(e1);}
+	}
+
 }
