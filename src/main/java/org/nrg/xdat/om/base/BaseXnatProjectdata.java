@@ -79,6 +79,7 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.nrg.xft.event.XftItemEventI.CREATE;
 import static org.nrg.xft.event.XftItemEventI.DELETE;
@@ -258,6 +259,18 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return _participants;
     }
 
+    public boolean getProjectHasSharedSubjects() throws DBPoolException, SQLException {
+        final XFTTable table = XFTTable.Execute("SELECT COUNT(pp.project) FROM xnat_projectparticipant AS pp WHERE pp.project = '" + getId() + "';", getDBName(), null);
+        final Long count = (Long) table.getFirstObject();
+        return count > 0;
+    }
+
+    public XFTTable getSubjectsByProject() throws DBPoolException, SQLException {
+        final XFTTable subjectTable = XFTTable.Execute("SELECT label, origProject, originalLabel FROM (SELECT DISTINCT * FROM (SELECT pp.label,pp.project,sub.project AS origProject,sub.label AS originalLabel FROM xnat_projectparticipant pp LEFT JOIN xnat_subjectData sub ON pp.subject_id=sub.id WHERE sub.id IS NOT NULL UNION SELECT label, project, project AS origProject, label AS originalLabel FROM xnat_subjectdata)SEARCH )SEARCH WHERE project='" + getId() + "';", getDBName(), null);
+        return subjectTable;
+    }
+
+
     public ArrayList<XnatExperimentdata> getExperiments() {
         if (_experiments.isEmpty()) {
             final UserI              user = getUser();
@@ -268,6 +281,17 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         }
         return _experiments;
     }
+
+    public boolean getProjectHasSharedExperiments() throws DBPoolException, SQLException {
+        final XFTTable table = XFTTable.Execute("SELECT COUNT(shr.project) FROM xnat_experimentdata_share AS shr WHERE shr.project = '" + getId() + "';", getDBName(), null);
+        final Long count = (Long) table.getFirstObject();
+        return count > 0;
+    }
+    public XFTTable getExperimentsByProject() throws DBPoolException, SQLException {
+        final XFTTable experimentTable = XFTTable.Execute("SELECT shr.label, exp.project AS origProject, exp.label AS originalLabel FROM xnat_experimentdata_share shr LEFT JOIN xnat_experimentdata AS exp ON shr.sharing_share_xnat_experimentda_id= exp.id WHERE shr.project='" + getId() + "' UNION SELECT label, project AS origProject, label as originalLabel FROM xnat_experimentdata WHERE project='" + getId() + "';", getDBName(), null);
+        return experimentTable;
+    }
+
 
     public ArrayList getExperimentsByXSIType(final String xsiType) {
         return getExperiments().stream().filter(experiment -> experiment != null && StringUtils.equalsIgnoreCase(xsiType, experiment.getXSIType())).collect(Collectors.toCollection(ArrayList::new));
