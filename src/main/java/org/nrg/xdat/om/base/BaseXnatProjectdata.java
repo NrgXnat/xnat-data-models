@@ -647,6 +647,17 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
                 }
             }
 
+            if (XDAT.getBoolSiteConfigurationProperty("removeScanAggregateFields", Boolean.FALSE)) {
+                int index = 0;
+                for(XdatSearchField field: storedSearch.getSearchField()){
+                    if(StringUtils.endsWith(field.getFieldId(),"SCAN_COUNT_AGG")){
+                        storedSearch.removeSearchField(index);
+                        break;
+                    }
+                    index++;
+                }
+            }
+
             if (XDAT.getBoolSiteConfigurationProperty("addCountFieldsToProjectListings", Boolean.TRUE)) {
                 final SchemaElement root = SchemaElement.GetElement(elementName);
                 if (elementName.equals(XnatSubjectdata.SCHEMA_ELEMENT_NAME)) {
