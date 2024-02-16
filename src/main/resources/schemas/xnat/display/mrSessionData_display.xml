@@ -325,7 +325,6 @@
 		<DisplayFieldRef id="MR_NOTES"/>
 		<DisplayFieldRef id="LABEL"/>
 		<DisplayFieldRef id="OPERATOR"/>
-		<DisplayFieldRef id="COHORT" element_name="xnat:subjectData"/>
 		<DisplayFieldRef id="SCANNER"/>
 		<DisplayFieldRef id="MARKER"/>
 		<DisplayFieldRef id="STABILIZATION"/>
@@ -336,7 +335,6 @@
 	<DisplayVersion versionName="detailed_csv" default-order-by="MR_NOTES" brief-description="Mr Session" dark-color="99FF99" light-color="CCFFCC">
 		<DisplayFieldRef id="MR_NOTES_CSV"/>
 		<DisplayFieldRef id="OPERATOR_CSV"/>
-		<DisplayFieldRef id="COHORT" element_name="xnat:subjectData"/>
 		<DisplayFieldRef id="SCANNER_CSV"/>
 		<DisplayFieldRef id="MARKER_CSV"/>
 		<DisplayFieldRef id="STABILIZATION_CSV"/>
@@ -362,7 +360,6 @@
 		<DisplayFieldRef id="LAST_MODIFIED"/>
 		<DisplayFieldRef id="INVEST"/>
 		<DisplayFieldRef id="INSERT_USER"/>
-		<DisplayFieldRef id="PREARCHIVE"/>
 	</DisplayVersion>
 	<ViewLink alias="ORDERED_WORKFLOWS">
 		<Mapping TableName="ORDERED_WORKFLOWS">
