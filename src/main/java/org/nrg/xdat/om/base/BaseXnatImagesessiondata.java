@@ -2876,7 +2876,11 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         final CopyOp scanOp = new CopyOp(new OperationI<Map<String, File>>() {
             public void run(final Map<String, File> fs) throws Exception {
-                new ProjectAnonymizer(base, newProject.getId(), base.getArchivePath(existingRootPath),true).call();
+
+                if(XDAT.getBoolSiteConfigurationProperty("rerunProjectAnonOnRename", false)) {
+                    new ProjectAnonymizer(base, newProject.getId(), base.getArchivePath(existingRootPath), true).call();
+                }
+
                 for (final XnatImagescandataI scan : getScans_scan()) {
                     for (final XnatAbstractresourceI abstRes : scan.getFile()) {
                         final MoverMaker.Mover mover = MoverMaker.moveResource(abstRes, currentLabel, base,
