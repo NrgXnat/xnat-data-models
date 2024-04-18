@@ -9,7 +9,6 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
-import org.nrg.pipeline.PipelineRepositoryManager;
 import org.nrg.xdat.model.ArcPipelinedataI;
 import org.nrg.xdat.model.ArcProjectDescendantI;
 import org.nrg.xdat.model.ArcProjectDescendantPipelineI;
@@ -21,6 +20,7 @@ import org.nrg.xdat.om.base.auto.AutoArcProject;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.security.UserI;
 import org.nrg.xnat.exceptions.PipelineNotFoundException;
+import org.nrg.pipeline.utils.PipelineConstants;
 
 import java.util.ArrayList;
 import java.util.Hashtable;
@@ -80,7 +80,7 @@ public abstract class BaseArcProject extends AutoArcProject {
 			List<ArcProjectDescendant> descendants = getPipelines_descendants_descendant();
 			if (xsiType == null || descendants == null) return rtn;
 			for (int i = 0; i < descendants.size(); i++) {
-            if (xsiType.equals(descendants.get(i).getXsitype()) || PipelineRepositoryManager.ALL_DATA_TYPES.equals(descendants.get(i).getXsitype())) {
+            if (xsiType.equals(descendants.get(i).getXsitype()) || PipelineConstants.ALL_DATA_TYPES.equals(descendants.get(i).getXsitype())) {
             	List<ArcProjectDescendantPipelineI> pipelines = descendants.get(i).getPipeline();	
             	if (pipelines != null && pipelines.size() > 0)
             		rtn.addAll(pipelines);

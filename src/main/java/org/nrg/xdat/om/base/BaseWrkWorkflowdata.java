@@ -170,14 +170,13 @@ public class BaseWrkWorkflowdata extends AutoWrkWorkflowdata implements Persiste
 	   final WrkAbstractexecutionenvironmentI absExecutionEnv = getExecutionenvironment();
 	   try {
 		   final WrkXnatexecutionenvironment xnatExecutionEnv = (WrkXnatexecutionenvironment)absExecutionEnv;
-		   rtn = xnatExecutionEnv.getLauncher(user);
 		   if (_status.equalsIgnoreCase(AWAITING_ACTION)) {
-			   rtn.setStartAt(getNextStepId());
+			   rtn = xnatExecutionEnv.getLauncher(user, getNextStepId());
+		   }else {
+			   rtn = xnatExecutionEnv.getLauncher(user);
 		   }
-	   }catch(ClassCastException cse) {
-
-	   }
-		return rtn;
+	   } catch(ClassCastException ignored) {}
+	   return rtn;
 
 	}
 
