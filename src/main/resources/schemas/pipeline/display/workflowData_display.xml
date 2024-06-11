@@ -43,7 +43,7 @@
 			</Property>
 		</HTML-Link>
 	</DisplayField>
-	<DisplayField id="PIPELINE_NAME" header="Workflow Name" visible="true" searchable="true">
+	<DisplayField id="PIPELINE_NAME" header="pipeline_name" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="wrk:workflowData/pipeline_name"/>
 	</DisplayField>
 	<DisplayField id="NEXT_STEP_ID" header="next_step_id" visible="true" searchable="true">
