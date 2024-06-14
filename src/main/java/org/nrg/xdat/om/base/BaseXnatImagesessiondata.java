@@ -13,7 +13,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import edu.sdsc.grid.io.GeneralFile;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.transaction.OperationI;
 import org.nrg.transaction.RollbackException;
@@ -37,7 +36,6 @@ import org.nrg.xdat.security.helpers.Permissions;
 import org.nrg.xdat.security.helpers.Users;
 import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
-import org.nrg.xft.XFT;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
 import org.nrg.xft.db.MaterializedView;
@@ -58,9 +56,6 @@ import org.nrg.xnat.helpers.merge.ProjectAnonymizer;
 import org.nrg.xnat.helpers.scanType.ScanTypeMappingI;
 import org.nrg.xnat.scanAssessors.AssessorComparator;
 import org.nrg.xnat.scanAssessors.ScanAssessorI;
-import org.nrg.xnat.srb.XNATDirectory;
-import org.nrg.xnat.srb.XNATMetaData;
-import org.nrg.xnat.srb.XNATSrbSearch;
 import org.nrg.xnat.turbine.utils.ArcSpecManager;
 import org.nrg.xnat.turbine.utils.CatalogSet;
 import org.nrg.xnat.utils.CatalogUtils;
@@ -314,21 +309,12 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
     public ArrayList<String> getExtraFileNames() throws Exception{
         ArrayList<String> al =new ArrayList<String>();
-        if (this.hasSRBData())
-        {
-            XNATDirectory dir = getSRBDirectory();
-            XNATMetaData meta = new XNATMetaData();
-            meta.setCategory("MISC"); //match operator is = by default
-            XNATDirectory misc= dir.filterLocal(meta);
-            al.addAll(misc.getRelativeFileNames());
-        }else{
-            ArrayList fileIds = (ArrayList)this.getFileGroups().get("misc");
-            if (fileIds!=null){
-                Iterator iter = fileIds.iterator();
-                while (iter.hasNext()){
-                    String fID = (String)iter.next();
-                    al.add(this.getFileTracker().getRelativePathByID(fID));
-                }
+        ArrayList fileIds = (ArrayList)this.getFileGroups().get("misc");
+        if (fileIds!=null){
+            Iterator iter = fileIds.iterator();
+            while (iter.hasNext()){
+                String fID = (String)iter.next();
+                al.add(this.getFileTracker().getRelativePathByID(fID));
             }
         }
         return al;
@@ -341,79 +327,19 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     public Map<String,String> getArcFiles() throws Exception {
         if (arcFiles == null) {
             logger.debug("BEGIN LOAD ARC FILES");
-            arcFiles = new Hashtable<String,String>();
-
-            if (this.hasSRBData())
-            {
-                long startTime = System.currentTimeMillis();
-                XNATDirectory dir = getSRBDirectory();
-                if(XFT.VERBOSE)System.out.println("Time to load " + (System.currentTimeMillis()-startTime) + "ms");
-                startTime = System.currentTimeMillis();
-                for(XnatImagescandataI scan :  this.getScans_scan()){
-                    int count = 0;
-                    long size = 0;
-                    try {
-                        XNATMetaData meta = new XNATMetaData();
-                        meta.setCategory("SCAN"); //match operator is = by default
-                        meta.setExternalId(scan.getId());
-                        XNATDirectory scanDIR= dir.filterLocal(meta);
-                        count = scanDIR.getCount();
-                        size = scanDIR.getSize();
-
-                        NumberFormat formatter = NumberFormat.getInstance();
-                        formatter.setMinimumFractionDigits(2);
-                        formatter.setMaximumFractionDigits(2);
-
-                        String stats= count
-                                + " files, "
-                                + formatter.format(((float) ((float)size / 1048576))) + "MB";
-                        arcFiles.put(scan.getId(), stats);
-                    } catch (RuntimeException e) {
-                        logger.error("",e);
-                        arcFiles.put(scan.getId(),"Error");
-                    }
-                }
-
-                //POPULATE EXTRA FILES
-//                int count = 0;
-//                long size = 0;
-//                try {
-//                    XNATMetaData meta = new XNATMetaData();
-//                    meta.setCategory("MISC"); //match operator is = by default
-//                    XNATDirectory scanDIR= dir.filterLocal(meta);
-//                    count = scanDIR.getCount();
-//                    size = scanDIR.getSize();
-//
-//                    NumberFormat formatter = NumberFormat.getInstance();
-//                    formatter.setMinimumFractionDigits(2);
-//                    formatter.setMaximumFractionDigits(2);
-//
-//                    String stats= count
-//                            + " files, "
-//                            + formatter.format(((float) ((float)size / 1048576))) + "MB";
-//                    arcFiles.put("misc", stats);
-//                } catch (RuntimeException e) {
-//                    logger.error("",e);
-//                    arcFiles.put("misc","Error");
-//                }
-                if(XFT.VERBOSE)System.out.println("Time to sort " + (System.currentTimeMillis()-startTime) + "ms");
-                startTime = System.currentTimeMillis();
-            }else{
+            arcFiles = new Hashtable();
                 loadLocalFiles();
-
-                for(XnatImagescandataI scan :  this.getScans_scan()){
+                for(XnatImagescandataI scan :  this.getScans_scan()) {
                     int count = 0;
                     long size = 0;
                     try {
                         String parsedScanID= StringUtils.replace(StringUtils.replace(scan.getId(), "-", ""), "*", "AST");
-
-                        ArrayList fileGroup = (ArrayList)getFileGroups().get(SCAN_ABBR + parsedScanID);
+                        ArrayList fileGroup = (ArrayList) getFileGroups().get(SCAN_ABBR + parsedScanID);
                         if (fileGroup==null){
 
-                        }else{
+                        } else {
                             Iterator iter = fileGroup.iterator();
-                            while(iter.hasNext())
-                            {
+                            while(iter.hasNext()) {
                                 String fID = (String)iter.next();
                                 int idIndex = this.getFileTracker().getIDIndex(fID);
                                 size += this.getFileTracker().getSize(idIndex);
@@ -426,28 +352,27 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                         formatter.setMaximumFractionDigits(2);
 
                         String stats= count
-                                + " files, "
-                                + formatter.format(((float) ((float)size / 1048576))) + "MB";
+                                       + " files, "
+                                       + formatter.format(((float) ((float)size / 1048576))) + "MB";
                         arcFiles.put(SCAN_ABBR + scan.getId(), stats);
                     } catch (RuntimeException e) {
                         logger.error("",e);
-                        arcFiles.put(SCAN_ABBR + scan.getId(),"Error");
+                        arcFiles.put(SCAN_ABBR + scan.getId(), "Error");
                     }
                 }
 
-                for(XnatReconstructedimagedataI recon :  this.getReconstructions_reconstructedimage()){
+                for(XnatReconstructedimagedataI recon :  this.getReconstructions_reconstructedimage()) {
                     int count = 0;
                     long size = 0;
                     try {
                         String parsedScanID= StringUtils.replace(StringUtils.replace(recon.getId(),"-",""),"*","AST");
 
-                        ArrayList fileGroup = (ArrayList)getFileGroups().get(RECON_ABBR + parsedScanID);
-                        if (fileGroup==null){
+                        ArrayList fileGroup = (ArrayList) getFileGroups().get(RECON_ABBR + parsedScanID);
+                        if (fileGroup==null) {
 
-                        }else{
+                        } else {
                             Iterator iter = fileGroup.iterator();
-                            while(iter.hasNext())
-                            {
+                            while(iter.hasNext()) {
                                 String fID = (String)iter.next();
                                 int idIndex = this.getFileTracker().getIDIndex(fID);
                                 size += this.getFileTracker().getSize(idIndex);
@@ -469,19 +394,18 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                     }
                 }
 
-                for(XnatImageassessordataI assess :  this.getAssessors_assessor()){
+                for(XnatImageassessordataI assess :  this.getAssessors_assessor()) {
                     int count = 0;
                     long size = 0;
                     try {
                         String parsedScanID= StringUtils.replace(StringUtils.replace(assess.getId(),"-",""),"*","AST");
 
-                        ArrayList fileGroup = (ArrayList)getFileGroups().get(ASSESSOR_ABBR + parsedScanID);
+                        ArrayList fileGroup = (ArrayList) getFileGroups().get(ASSESSOR_ABBR + parsedScanID);
                         if (fileGroup==null){
 
                         }else{
                             Iterator iter = fileGroup.iterator();
-                            while(iter.hasNext())
-                            {
+                            while(iter.hasNext()) {
                                 String fID = (String)iter.next();
                                 int idIndex = this.getFileTracker().getIDIndex(fID);
                                 size += this.getFileTracker().getSize(idIndex);
@@ -503,19 +427,18 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                     }
                 }
 
-                for(XnatAbstractresourceI res :  this.getResources_resource()){
+                for(XnatAbstractresourceI res :  this.getResources_resource()) {
                     int count = 0;
                     long size = 0;
                     try {
                     	String parsedScanID= res.getXnatAbstractresourceId().toString();
 
-                        ArrayList fileGroup = (ArrayList)getFileGroups().get(RESOURCES_ABBR + parsedScanID);
+                        ArrayList fileGroup = (ArrayList) getFileGroups().get(RESOURCES_ABBR + parsedScanID);
                         if (fileGroup==null){
 
                         }else{
                             Iterator iter = fileGroup.iterator();
-                            while(iter.hasNext())
-                            {
+                            while(iter.hasNext()) {
                                 String fID = (String)iter.next();
                                 int idIndex = this.getFileTracker().getIDIndex(fID);
                                 size += this.getFileTracker().getSize(idIndex);
@@ -540,11 +463,10 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 int count = 0;
                 long size = 0;
                 try {
-                    ArrayList fileGroup = (ArrayList)getFileGroups().get("misc");
+                    ArrayList fileGroup = (ArrayList) getFileGroups().get("misc");
                     if (fileGroup!=null && !fileGroup.isEmpty()){
                             Iterator iter = fileGroup.iterator();
-                            while(iter.hasNext())
-                            {
+                            while(iter.hasNext()) {
                                 String fID = (String)iter.next();
                                 size += this.getFileTracker().getSize(this.getFileTracker().getIDIndex(fID));
                             }
@@ -565,7 +487,6 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 }
 
                 logger.debug("END LOAD ARC FILES");
-            }
         }
         return arcFiles;
     }
@@ -1094,86 +1015,30 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             minLoadAssessors.add(assessor);
         }
     }
-
-    public void loadSRBFiles()
-    {
-        if (this.fileGroups.size()==0)
-        {
-            long startTime = System.currentTimeMillis();
-                XNATDirectory dir = getSRBDirectory();
-                System.out.println("Time to load " + (System.currentTimeMillis()-startTime) + "ms");
-                startTime = System.currentTimeMillis();
-
-                for(XnatImagescandataI scan : this.getSortedScans()){
-                    XNATMetaData meta = new XNATMetaData();
-                    meta.setCategory("SCAN"); //match operator is = by default
-                    meta.setExternalId(scan.getId());
-                    String parsedScanID= StringUtils.replace(StringUtils.replace(scan.getId(),"-",""),"*","AST");
-                    fileGroups.put(SCAN_ABBR +parsedScanID,dir.filterLocal(meta));
-                }
-
-                Iterator reconIter= this.getReconstructions_reconstructedimage().iterator();
-                while (reconIter.hasNext())
-                {
-                    XnatReconstructedimagedata recon = (XnatReconstructedimagedata)reconIter.next();
-
-                        XNATMetaData meta = new XNATMetaData();
-                        meta.setCategory("RECON"); //match operator is = by default
-                        meta.setExternalId(recon.getId());
-                        String parsedScanID= StringUtils.replace(StringUtils.replace(recon.getId(),"-",""),"*","AST");
-                        fileGroups.put(RECON_ABBR +parsedScanID,dir.filterLocal(meta));
-
-                }
-
-                for(XnatImageassessordataI assess : this.getAssessors_assessor()){
-
-                        XNATMetaData meta = new XNATMetaData();
-                        meta.setCategory("ASSESSOR"); //match operator is = by default
-                        meta.setExternalId(assess.getId());
-                        String parsedScanID= StringUtils.replace(StringUtils.replace(assess.getId(),"-",""),"*","AST");
-                        fileGroups.put("assess" +parsedScanID,dir.filterLocal(meta));
-
-                }
-
-                XNATMetaData meta = new XNATMetaData();
-                meta.setCategory("MISC"); //match operator is = by default
-                fileGroups.put("misc0",dir.filterLocal(meta));
-                startTime = System.currentTimeMillis();
-                System.out.println("Time to sort " + (System.currentTimeMillis()-startTime) + "ms");
-        }
-    }
-
-    private void loadDefinedFiles(String rootPath)
-    {
-        if (!rootPath.startsWith("srb:"))
-        {
+    private void loadDefinedFiles(String rootPath) {
+        if (!rootPath.startsWith("srb:")) {
         	rootPath =FileUtils.AppendSlash(rootPath);
         }
-        for(XnatImagescandataI scan : this.getSortedScans()){
+        for(XnatImagescandataI scan : this.getSortedScans()) {
             final ArrayList fileGrouping = new ArrayList();
-            if (!scan.getFile().isEmpty())
-            {
-                for (XnatAbstractresourceI xnatFile:scan.getFile())
-                {
-                    for (File f:((XnatAbstractresource)xnatFile).getCorrespondingFiles(rootPath))
-                    {
-                        if (f.exists())
-                        {
+            if (!scan.getFile().isEmpty()) {
+                for (XnatAbstractresourceI xnatFile:scan.getFile()) {
+                    for (File f:((XnatAbstractresource)xnatFile).getCorrespondingFiles(rootPath)) {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                             fileGrouping.add(fileID);
                         }
                     }
 
-                    if (xnatFile instanceof XnatResourcecatalog){
+                    if (xnatFile instanceof XnatResourcecatalog) {
                         File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                             fileGrouping.add(fileID);
                         }
                     }
                 }
-                if (fileGrouping.size()>0){
+                if (fileGrouping.size()>0) {
                     String parsedScanID= StringUtils.replace(StringUtils.replace(scan.getId(),"-",""),"*","AST");
                     fileGroups.put(SCAN_ABBR + parsedScanID,fileGrouping);
                 }
@@ -1181,44 +1046,37 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         }
 
         Iterator reconIter= this.getReconstructions_reconstructedimage().iterator();
-        while (reconIter.hasNext())
-        {
+        while (reconIter.hasNext()) {
             XnatReconstructedimagedata recon = (XnatReconstructedimagedata)reconIter.next();
             ArrayList fileGrouping = new ArrayList();
             List outFiles = recon.getOut_file();
-            if (outFiles.size()>0)
-            {
+            if (outFiles.size()>0) {
                 Iterator files =outFiles.iterator();
-                while (files.hasNext())
-                {
+                while (files.hasNext()) {
                     XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
                     ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
 
                     Iterator iter = jFiles.iterator();
-                    while (iter.hasNext())
-                    {
+                    while (iter.hasNext()) {
                         File f = (File)iter.next();
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                             fileGrouping.add(fileID);
                         }
 
                     }
 
-                    if (xnatFile instanceof XnatResourcecatalog){
+                    if (xnatFile instanceof XnatResourcecatalog) {
                         File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                             fileGrouping.add(fileID);
                         }
                     }
                 }
 
-                if (fileGrouping.size()>0){
-                    if (recon.getId()!=null)
-                    {
+                if (fileGrouping.size()>0) {
+                    if (recon.getId()!=null) {
                         String parsedScanID= StringUtils.replace(StringUtils.replace(recon.getId(),"-",""),"*","AST");
                         fileGroups.put(RECON_ABBR + parsedScanID,fileGrouping);
                     }
@@ -1227,38 +1085,33 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             }
         }
 
-        for(XnatImageassessordataI assess : this.getAssessors_assessor()){
+        for(XnatImageassessordataI assess : this.getAssessors_assessor()) {
             ArrayList fileGrouping = new ArrayList();
             List outFiles = assess.getOut_file();
-            if (outFiles.size()>0)
-            {
+            if (outFiles.size()>0) {
                 Iterator files =outFiles.iterator();
-                while (files.hasNext())
-                {
+                while (files.hasNext()) {
                     XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
                     ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
 
                     Iterator iter = jFiles.iterator();
-                    while (iter.hasNext())
-                    {
+                    while (iter.hasNext()) {
                         File f = (File)iter.next();
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                             fileGrouping.add(fileID);
                         }
                     }
 
-                    if (xnatFile instanceof XnatResourcecatalog){
+                    if (xnatFile instanceof XnatResourcecatalog) {
                         File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                             fileGrouping.add(fileID);
                         }
                     }
                 }
-                if (fileGrouping.size()>0){
+                if (fileGrouping.size()>0) {
                     String parsedScanID= StringUtils.replace(StringUtils.replace(assess.getId(),"-",""),"*","AST");
                     fileGroups.put(ASSESSOR_ABBR + parsedScanID,fileGrouping);
                 }
@@ -1266,33 +1119,29 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         }
 
         Iterator resourceIter= this.getResources_resource().iterator();
-        while (resourceIter.hasNext())
-        {
+        while (resourceIter.hasNext()) {
             XnatAbstractresource xnatFile = (XnatAbstractresource)resourceIter.next();
             ArrayList fileGrouping = new ArrayList();
             ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
 
             Iterator iter = jFiles.iterator();
-            while (iter.hasNext())
-            {
+            while (iter.hasNext()) {
                 File f = (File)iter.next();
-                if (f.exists())
-                {
+                if (f.exists()) {
                     String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                     fileGrouping.add(fileID);
                 }
             }
 
-            if (xnatFile instanceof XnatResourcecatalog){
+            if (xnatFile instanceof XnatResourcecatalog) {
                 File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                if (f.exists())
-                {
+                if (f.exists()) {
                     String fileID = this._files.addFile(f.getPath(),f,FileTracker.KNOWN);
                     fileGrouping.add(fileID);
                 }
             }
 
-            if (fileGrouping.size()>0){
+            if (fileGrouping.size()>0) {
                 String parsedScanID= xnatFile.getXnatAbstractresourceId().toString();
                 fileGroups.put(RESOURCES_ABBR + parsedScanID,fileGrouping);
             }
@@ -1308,10 +1157,8 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
     /**
      */
-    public void loadLocalFiles(boolean loadMISCFiles)
-    {
-        if (_files.getSize()==0)
-        {
+    public void loadLocalFiles(boolean loadMISCFiles) {
+        if (_files.getSize()==0) {
         	String s;
 			try {
 				s = this.getArchiveRootPath();
@@ -1321,8 +1168,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
             loadDefinedFiles(s);
 
-            if (loadMISCFiles)
-            {
+            if (loadMISCFiles) {
                 String rawdir = this.deriveSessionDir();
                 if (rawdir!=null){
                     File misc = new File(rawdir);
@@ -1338,10 +1184,8 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
     /**
      */
-    public void loadLocalRAWFiles()
-    {
-        if (_files.getSize()==0)
-        {
+    public void loadLocalRAWFiles() {
+        if (_files.getSize()==0) {
         	String s;
 			try {
 				s = this.getArchiveRootPath();
@@ -1351,7 +1195,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             loadDefinedFiles(s);
 
             String rawdir = this.deriveRawDir();
-            if (rawdir!=null){
+            if (rawdir!=null) {
                 File misc = new File(rawdir);
                 if (misc.exists())
                     loadDirectoryFiles(misc,"",false,new ArrayList());
@@ -1362,31 +1206,25 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         }
     }
 
-    public void loadDirectoryFiles(File dir,String parents,boolean raw,ArrayList miscRaw)
-    {
-        if (dir.exists())
-        {
+    public void loadDirectoryFiles(File dir,String parents,boolean raw,ArrayList miscRaw) {
+        if (dir.exists()) {
             parents += dir.getName() + "/";
 
-            if (!raw){
+            if (!raw) {
                 if (dir.getName().equalsIgnoreCase("RAW") || dir.getName().equalsIgnoreCase("SCANS")){
                     raw = true;
                 }
             }
             File[] children = dir.listFiles();
-            for (int i=0;i<children.length;i++)
-            {
+            for (int i=0;i<children.length;i++) {
                 File child = children[i];
-                if (child.isDirectory())
-                {
+                if (child.isDirectory()) {
                     loadDirectoryFiles(child,parents,raw,miscRaw);
-                }else{
-                    if (_files.indexOf(child)==-1)
-                    {
-                        if (!child.getName().equalsIgnoreCase("dcmtoxnat.log") && !child.getName().equalsIgnoreCase("dcmtoxnat.log.gz"))
-                        {
+                } else {
+                    if (_files.indexOf(child)==-1) {
+                        if (!child.getName().equalsIgnoreCase("dcmtoxnat.log") && !child.getName().equalsIgnoreCase("dcmtoxnat.log.gz")) {
                             String fileID = this._files.addFile(parents + child.getName(),child,FileTracker.MISC);
-                            if (raw){
+                            if (raw) {
                                 miscRaw.add(fileID);
                             }
                         }
@@ -1401,8 +1239,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         }
     }
 
-    public String listArchiveToHTML(String server)
-    {
+    public String listArchiveToHTML(String server) {
         String rootPath;
 		try {
 			rootPath = this.getArchiveRootPath();
@@ -1423,102 +1260,95 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         sb.append("  <TR>");
         sb.append("    <TD VALIGN=\"top\" ALIGN=\"left\"><b>SCANS</b></TD><TD>");
-        for(XnatImagescandataI scan : this.getSortedScans()){
+        for(XnatImagescandataI scan : this.getSortedScans()) {
             ArrayList fileGrouping = new ArrayList();
             List scanFiles= scan.getFile();
-            if (scanFiles.size()>0)
-            {
+            if (scanFiles.size()>0) {
                 Iterator files = scanFiles.iterator();
                 boolean hasContent= false;
                 boolean hasFunctionText=false;
                 StringBuffer scanLinkBuffer = new StringBuffer();
-                while (files.hasNext())
-                {
+                while (files.hasNext()) {
                     XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
                     ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
-                    if (miscDir==null){
+                    if (miscDir==null) {
                         miscDir=xnatFile.getFullPath(rootPath);
                         int mrIndex = miscDir.toLowerCase().indexOf("/" + getArchiveDirectoryName().toLowerCase() +"/");
-                        if (mrIndex==-1){
+                        if (mrIndex==-1) {
                             String sPath = rootPath.replace('\\', '/');
                             sPath = sPath.replace("//", "/");
-                            if (miscDir.startsWith(sPath)){
+                            if (miscDir.startsWith(sPath)) {
                                 int index =miscDir.indexOf(File.separator,sPath.length()+1);
-                                if (index==-1){
+                                if (index==-1) {
                                     index =miscDir.indexOf("/",sPath.length()+1);
-                                    if (index==-1){
+                                    if (index==-1) {
                                         index =miscDir.indexOf("\\",sPath.length()+1);
                                     }
-                                    if (index==-1){
+                                    if (index==-1) {
                                         index =miscDir.indexOf("\\",sPath.length()+1);
-                                    }else{
+                                    } else {
                                         miscDir = null;
                                     }
-                                }else{
+                                } else {
                                     miscDir = miscDir.substring(0,index);
                                 }
-                            }else{
+                            } else {
                                 int index = miscDir.indexOf(achive.getName());
-                                if (index==-1){
+                                if (index==-1) {
                                     miscDir=null;
-                                }else{
+                                } else {
                                     index += achive.getName().length()+1;
                                     miscDir = miscDir.substring(0,index);
                                 }
                             }
-                        }else{
+                        } else {
                             mrIndex += getArchiveDirectoryName().length()+2;
                             miscDir = miscDir.substring(0,mrIndex);
                         }
                     }
 
                     Iterator iter = jFiles.iterator();
-                    while (iter.hasNext())
-                    {
+                    while (iter.hasNext()) {
                         File f = (File)iter.next();
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
                             scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
                             fileGrouping.add(fileID);
                             hasContent=true;
                             hasFunctionText=true;
                             fileCount++;
-                        }else{
+                        } else {
                             scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
                             hasContent=true;
                         }
                     }
 
-                    if (xnatFile instanceof XnatResourcecatalog){
+                    if (xnatFile instanceof XnatResourcecatalog) {
                         File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
                             scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
                             fileGrouping.add(fileID);
                             hasContent=true;
                             hasFunctionText=true;
                             fileCount++;
-                        }else{
+                        } else {
                             scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
                             hasContent=true;
                         }
                     }
                 }
                 String parsedScanID= StringUtils.replace(StringUtils.replace(scan.getId(),"-",""),"*","AST");
-                if (hasContent){
+                if (hasContent) {
                     sb.append("\n");
-                    if (hasFunctionText)
-                    {
+                    if (hasFunctionText) {
                         sb.append("<INPUT type=\"checkbox\" id=\"scan").append(parsedScanID).append("\" name=\"scan").append(parsedScanID).append("\" CHECKED/>&nbsp;");
                         this.fileGroups.put("scan" +parsedScanID,fileGrouping);
                     }
                     sb.append("<span class=\"trigger\" onClick=\"blocking('scan").append(parsedScanID).append("');\">");
                     sb.append("<img ID=\"IMGscan").append(parsedScanID).append("\" src=\"").append(server).append("/images/plus.jpg\" border=0/>&nbsp;");
                     sb.append("<b>").append(scan.getId()).append("</b>&nbsp;");
-                    if (scan.getType()!=null)
-                    {
+                    if (scan.getType()!=null) {
                         sb.append("(" + scan.getType() + ")");
                     }
                     sb.append("</span>");
@@ -1526,16 +1356,16 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                     sb.append(scanLinkBuffer);
                     sb.append("</span><BR>");
 
-                    if (hasFunctionText){
+                    if (hasFunctionText) {
                         allFiles.append("       \n");
                         allFiles.append("       change = \"scan").append(parsedScanID).append("\";\n");
                         allFiles.append("       node = document.getElementById(change);\n");
                         allFiles.append("       node.checked=checkAll.checked;\n");
                     }
-                }else{
+                } else {
                     sb.append("<span class=\"trigger\"><b>"+ scan.getId() + "</b>&nbsp;(" + scan.getType() + ")</span><br><span class=\"branch\" style=\"display: block;\">No files found for this scan.</span><BR>");
                 }
-            }else{
+            } else {
                 sb.append("<span class=\"trigger\"><b>"+ scan.getId() + "</b>&nbsp;(" + scan.getType() + ")</span><br><span class=\"branch\" style=\"display: block;\">No files defined for this scan.</span><br>");
             }
         }
@@ -1547,62 +1377,56 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         int c=0;
         sb.append("    <TD VALIGN=\"top\" ALIGN=\"left\">");
         Iterator reconIter= this.getReconstructions_reconstructedimage().iterator();
-        while (reconIter.hasNext())
-        {
+        while (reconIter.hasNext()) {
             XnatReconstructedimagedata recon = (XnatReconstructedimagedata)reconIter.next();
             ArrayList fileGrouping = new ArrayList();
             List outFiles = recon.getOut_file();
-            if (outFiles.size()>0)
-            {
+            if (outFiles.size()>0) {
                 Iterator files =outFiles.iterator();
-            boolean hasContent= false;
-            boolean hasFunctionText=false;
-            StringBuffer scanLinkBuffer = new StringBuffer();
-            while (files.hasNext())
-            {
-                XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
-                ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
+                boolean hasContent= false;
+                boolean hasFunctionText=false;
+                StringBuffer scanLinkBuffer = new StringBuffer();
+                while (files.hasNext()) {
+                    XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
+                    ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
 
-                Iterator iter = jFiles.iterator();
-                while (iter.hasNext())
-                {
-                    File f = (File)iter.next();
-                    if (f.exists())
-                    {
-                        String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
-                        scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
-                        fileGrouping.add(fileID);
-                        hasContent=true;
-                        hasFunctionText=true;
-                        fileCount++;
-                    }else{
-                        scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
-                        hasContent=true;
+                    Iterator iter = jFiles.iterator();
+                    while (iter.hasNext()) {
+                        File f = (File)iter.next();
+                        if (f.exists()) {
+                            String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
+                            scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
+                            fileGrouping.add(fileID);
+                            hasContent=true;
+                            hasFunctionText=true;
+                            fileCount++;
+                        } else {
+                            scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
+                            hasContent=true;
+                        }
+                    }
+
+                    if (xnatFile instanceof XnatResourcecatalog) {
+                        File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
+                        if (f.exists()) {
+                            String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
+                            scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
+                            fileGrouping.add(fileID);
+                            hasContent=true;
+                            hasFunctionText=true;
+                            fileCount++;
+                        } else {
+                            scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
+                            hasContent=true;
+                        }
                     }
                 }
-
-                if (xnatFile instanceof XnatResourcecatalog){
-                    File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                    if (f.exists())
-                    {
-                        String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
-                        scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
-                        fileGrouping.add(fileID);
-                        hasContent=true;
-                        hasFunctionText=true;
-                        fileCount++;
-                    }else{
-                        scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
-                        hasContent=true;
-                    }
-                }
-            }
             String parsedScanID= StringUtils.replace(StringUtils.replace(recon.getId(),"-",""),"*","AST");
-            if (hasContent){
+            if (hasContent) {
             	if(c++==0)
                     sb.append("<b>RECONSTRUCTIONS</b></TD><TD>");
                 sb.append("\n");
-                if (hasFunctionText){
+                if (hasFunctionText) {
                     sb.append("<INPUT type=\"checkbox\" id=\"recon").append(parsedScanID).append("\" name=\"recon").append(parsedScanID).append("\" CHECKED/>&nbsp;");
                     this.fileGroups.put("recon" +parsedScanID,fileGrouping);
                 }
@@ -1616,18 +1440,18 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
                 sb.append("</span><BR>");
 
-                if (hasFunctionText){
+                if (hasFunctionText) {
                     allFiles.append("       \n");
                     allFiles.append("       change = \"recon").append(parsedScanID).append("\";\n");
                     allFiles.append("       node = document.getElementById(change);\n");
                     allFiles.append("       node.checked=checkAll.checked;\n");
                 }
-            }else{
+            } else {
             	if(c++==0)
                     sb.append("<b>RECONSTRUCTIONS</b></TD><TD>");
                 sb.append("<span class=\"trigger\"><b>"+ recon.getId() + "</b>&nbsp;(" + recon.getType() + ")</span><br><span class=\"branch\" style=\"display: block;\">No files found for this reconstruction.</span><BR>");
             }
-            }else{
+            } else {
             	if(c++==0)
                     sb.append("<b>RECONSTRUCTIONS</b></TD><TD>");
                 sb.append("<span class=\"trigger\"><b>"+ recon.getId() + "</b>&nbsp;(" + recon.getType() + ")</span><br><span class=\"branch\" style=\"display: block;\">No files defined for this reconstruction.</span><BR>");
@@ -1641,62 +1465,57 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 sb.append("  <TR>");
                 sb.append("    <TD VALIGN=\"top\" ALIGN=\"left\">");
                 c=0;
-                for(XnatImageassessordataI assess : this.getAssessors_assessor()){
+                for(XnatImageassessordataI assess : this.getAssessors_assessor()) {
                     ArrayList fileGrouping = new ArrayList();
                     List outFiles = assess.getOut_file();
-                    if (outFiles.size()>0)
-                    {
+                    if (outFiles.size()>0) {
                         Iterator files =outFiles.iterator();
 
                         boolean hasContent= false;
                         boolean hasFunctionText=false;
                         StringBuffer scanLinkBuffer = new StringBuffer();
-                        while (files.hasNext())
-                        {
+                        while (files.hasNext()) {
                             XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
                             ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
 
                             Iterator iter = jFiles.iterator();
-                            while (iter.hasNext())
-                            {
+                            while (iter.hasNext()) {
                                 File f = (File)iter.next();
-                                if (f.exists())
-                                {
+                                if (f.exists()) {
                                     String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
                                     scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
                                     fileGrouping.add(fileID);
                                     hasContent=true;
                                     hasFunctionText=true;
                                     fileCount++;
-                                }else{
+                                } else {
                                     scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
                                     hasContent=true;
                                 }
                             }
 
-                            if (xnatFile instanceof XnatResourcecatalog){
+                            if (xnatFile instanceof XnatResourcecatalog) {
                                 File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                                if (f.exists())
-                                {
+                                if (f.exists()) {
                                     String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
                                     scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
                                     fileGrouping.add(fileID);
                                     hasContent=true;
                                     hasFunctionText=true;
                                     fileCount++;
-                                }else{
+                                } else {
                                     scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
                                     hasContent=true;
                                 }
                             }
                         }
                         String parsedScanID= StringUtils.replace(StringUtils.replace(assess.getId(),"-",""),"*","AST");
-                        if (hasContent){
+                        if (hasContent) {
                         	if(c++==0)
                                 sb.append("<b>ASSESSMENTS</b></TD><TD>");
 
                             sb.append("\n");
-                            if (hasFunctionText){
+                            if (hasFunctionText) {
                                 sb.append("<INPUT type=\"checkbox\" id=\"assess").append(parsedScanID).append("\" name=\"assess").append(parsedScanID).append("\" checked/>&nbsp;");
                                 this.fileGroups.put("assess" +parsedScanID,fileGrouping);
                             }
@@ -1708,19 +1527,18 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                             sb.append(scanLinkBuffer);
                             sb.append("</span><BR>");
 
-                            if (hasFunctionText)
-                            {
+                            if (hasFunctionText) {
                                 allFiles.append("       \n");
                                 allFiles.append("       change = \"assess").append(parsedScanID).append("\";\n");
                                 allFiles.append("       node = document.getElementById(change);\n");
                                 allFiles.append("       node.checked=checkAll.checked;\n");
                             }
-                        }else{
+                        } else {
                         	if(c++==0)
                                 sb.append("<b>ASSESSMENTS</b></TD><TD>");
                             sb.append("<span class=\"trigger\"><b>"+ assess.getId() + "</b>&nbsp;(" + ((XnatImageassessordata)assess).getItem().getProperName() + ")</span><br><span class=\"branch\" style=\"display: block;\">No files found for this assessment.</span><BR>");
                         }
-                    }else{
+                    } else {
                     	if(c++==0)
                             sb.append("<b>ASSESSMENTS</b></TD><TD>");
                         sb.append("<span class=\"trigger\"><b>"+ assess.getId() + "</b>&nbsp;(" + ((XnatImageassessordata)assess).getItem().getProperName() + ")</span><br><span class=\"branch\" style=\"display: block;\">No files defined for this assessment.</span><BR>");
@@ -1737,8 +1555,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 sb.append("    <TD VALIGN=\"top\" ALIGN=\"left\">");
                 c=0;
                 Iterator uploadsIter= this.getResources_resource().iterator();
-                while (uploadsIter.hasNext())
-                {
+                while (uploadsIter.hasNext()) {
                     XnatAbstractresource xnatFile = (XnatAbstractresource)uploadsIter.next();
                     ArrayList fileGrouping = new ArrayList();
                     ArrayList jFiles = xnatFile.getCorrespondingFiles(rootPath);
@@ -1748,48 +1565,45 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                     StringBuffer scanLinkBuffer = new StringBuffer();
 
                     Iterator iter = jFiles.iterator();
-                    while (iter.hasNext())
-                    {
+                    while (iter.hasNext()) {
                         File f = (File)iter.next();
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
                             scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
                             fileGrouping.add(fileID);
                             hasContent=true;
                             hasFunctionText=true;
                             fileCount++;
-                        }else{
+                        } else {
                             scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
                             hasContent=true;
                         }
                     }
 
-                    if (xnatFile instanceof XnatResourcecatalog){
+                    if (xnatFile instanceof XnatResourcecatalog) {
                         File f = ((XnatResourcecatalog)xnatFile).getCatalogFile(rootPath);
-                        if (f.exists())
-                        {
+                        if (f.exists()) {
                             String fileID = this._files.addFile(f.getAbsolutePath(),f,FileTracker.KNOWN);
                             scanLinkBuffer.append("<b>").append(f.getName()).append("</b><BR>");
                             fileGrouping.add(fileID);
                             hasContent=true;
                             hasFunctionText=true;
                             fileCount++;
-                        }else{
+                        } else {
                             scanLinkBuffer.append("\n").append(f.getName()).append("&nbsp;(File off-line)<BR>");
                             hasContent=true;
                         }
                     }
 
                     String label = xnatFile.getLabel();
-                    if (label==null){
+                    if (label==null) {
                         label = xnatFile.getXnatAbstractresourceId().toString();
                     }
-                    if(xnatFile instanceof XnatResourcecatalog){
-                        if (((XnatResourcecatalog)xnatFile).getTags_tag().size()>0){
+                    if(xnatFile instanceof XnatResourcecatalog) {
+                        if (((XnatResourcecatalog)xnatFile).getTags_tag().size()>0) {
                             int counter =0;
                             label +="&nbsp;&nbsp;Tags: ";
-                            for(XnatAbstractresourceTagI tag : xnatFile.getTags_tag()){
+                            for(XnatAbstractresourceTagI tag : xnatFile.getTags_tag()) {
                                 if (counter++>0)label+=", ";
                                 label+=tag.getTag();
                             }
@@ -1797,12 +1611,12 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                     }
 
                     String parsedScanID= xnatFile.getXnatAbstractresourceId().toString();
-                    if (hasContent){
+                    if (hasContent) {
                     	if(c++==0)
                             sb.append("<b>ADDITIONAL RESOURCES</b></TD><TD>");
 
                         sb.append("\n");
-                        if (hasFunctionText){
+                        if (hasFunctionText) {
                             sb.append("<INPUT type=\"checkbox\" id=\"uploads").append(parsedScanID).append("\" name=\"uploads").append(parsedScanID).append("\" CHECKED/>&nbsp;");
                             this.fileGroups.put("uploads" +parsedScanID,fileGrouping);
                         }
@@ -1814,14 +1628,13 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                         sb.append(scanLinkBuffer);
                         sb.append("</span><BR>");
 
-                        if (hasFunctionText)
-                        {
+                        if (hasFunctionText) {
                             allFiles.append("       \n");
                             allFiles.append("       change = \"uploads").append(parsedScanID).append("\";\n");
                             allFiles.append("       node = document.getElementById(change);\n");
                             allFiles.append("       node.checked=checkAll.checked;\n");
                         }
-                    }else{
+                    } else {
                     	if(c++==0)
                             sb.append("<b>ADDITIONAL RESOURCES</b></TD><TD>");
                         sb.append("<span class=\"trigger\"><b>"+ label + "</b>&nbsp;</span><br><span class=\"branch\" style=\"display: block;\">No files found for this upload.</span><BR>");
@@ -1829,9 +1642,9 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 }
                 sb.append("</TD></TR>");
 
-        if (miscDir!=null){
+        if (miscDir!=null) {
             File misc = new File(miscDir);
-            if(misc.exists()){
+            if(misc.exists()) {
                 sb.append("<TR><TD>&nbsp;</TD></TR>");
 
                 sb.append("  <TR>");
@@ -1841,7 +1654,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                 sb.append("</TD></TR>");
                 sb.append("</TABLE>");
 
-                if (dirListing.length()>0){
+                if (dirListing.length()>0) {
                     fileCount++;
                     allFiles.append("       \n");
                     allFiles.append("       f").append(misc.getName() + "0").append("CheckAll(checkAll);\n");
@@ -1859,8 +1672,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         sb.insert(0,"    </TH></TR>");
         sb.insert(0,"    <TD></TD><TH VALIGN=\"top\" ALIGN=\"left\">");
 
-        if (fileCount>0)
-        {
+        if (fileCount>0) {
             sb.insert(0,"<input type=\"checkbox\" id=\"all_files\" name=\"all_files\" checked onclick=\"allFilesCheckAll(this);\"/><label for=\"all_files\">&nbsp;Select All</label>");
         }
         sb.insert(0,"  <TR>");
@@ -1882,8 +1694,7 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         int fileCount=0;
 
-        if (dir.exists())
-        {
+        if (dir.exists()) {
             int local_count=count;
             parents += dir.getName() + "/";
             function.append("<script  type=\"text/javascript\" language=\"JavaScript1.3\">\n");
@@ -1897,11 +1708,9 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             sb.append("<img ID=\"IMG").append(dir.getName() + local_count).append("\" src=\"").append(server).append("/images/plus.jpg\" border=0/>&nbsp;<b>").append(dir.getName()).append("</b></span>");
             sb.append("<span class=\"branch\" ID=\"span").append(dir.getName() + local_count).append("\">");
             File[] children = dir.listFiles();
-            for (int i=0;i<children.length;i++)
-            {
+            for (int i=0;i<children.length;i++) {
                 File child = children[i];
-                if (child.isDirectory())
-                {
+                if (child.isDirectory()) {
                     count++;
                     StringBuffer functionTemp = new StringBuffer();
                     functionTemp.append("       \n");
@@ -1910,16 +1719,14 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                     functionTemp.append("       node = document.getElementById(change);\n");
                     functionTemp.append("       node.checked=checkAll.checked;\n");
                     StringBuffer temp =listDirectoryToHTML(child,server,parents,count);
-                    if (temp.length()>0){
+                    if (temp.length()>0) {
                         sb.append("\n").append(temp).append("<BR>");
                         function.append(functionTemp);
                         fileCount++;
                     }
-                }else{
-                    if (_files.indexOf(child)==-1)
-                    {
-                        if (!child.getName().equalsIgnoreCase("dcmtoxnat.log") && !child.getName().equalsIgnoreCase("dcmtoxnat.log.gz"))
-                        {
+                } else {
+                    if (_files.indexOf(child)==-1) {
+                        if (!child.getName().equalsIgnoreCase("dcmtoxnat.log") && !child.getName().equalsIgnoreCase("dcmtoxnat.log.gz")) {
                             String fileID = this._files.addFile(parents + child.getName(),child,FileTracker.MISC);
                             function.append("       \n");
                             function.append("       change = \"dir_file_").append(fileID).append("\";\n");
@@ -1937,16 +1744,15 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
         }
 
-        if (fileCount>0){
+        if (fileCount>0) {
             function.append(sb);
             return function;
-        }else{
+        } else {
             return new StringBuffer();
         }
     }
 
-    public ArrayList getAllFilePaths()
-    {
+    public ArrayList getAllFilePaths() {
         return this._files.getAbsolutePaths();
     }
 
@@ -1967,58 +1773,6 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         return lowerCaseSessionId;
     }
 
-    XNATDirectory srbDIR = null;
-    public XNATDirectory getSRBDirectory()
-    {
-        if (srbDIR==null)
-        {
-            String sessionDIR = deriveSessionDir();
-
-            int index = sessionDIR.indexOf("/home/");
-            sessionDIR= sessionDIR.substring(index);
-
-            //LOAD ALL RAW IMAGES
-            srbDIR = XNATSrbSearch.getFilteredFiles(sessionDIR,null);
-        }
-
-        return srbDIR;
-    }
-
-    public boolean hasSRBData(){
-        String rootPath;
-		try {
-			rootPath = getArchiveRootPath();
-		} catch (UnknownPrimaryProjectException e) {
-			rootPath=null;
-		}
-        for(XnatImagescandataI scan : this.getSortedScans()){
-            List scanFiles= scan.getFile();
-            Iterator files = scanFiles.iterator();
-            while (files.hasNext())
-            {
-                XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
-                if (xnatFile instanceof org.nrg.xdat.om.XnatResource){
-                    XnatResource resource = (XnatResource)xnatFile;
-                    String uri =resource.getFullPath(rootPath);
-                    if (uri.startsWith("srb:"))
-                        return true;
-                }else if(xnatFile instanceof org.nrg.xdat.om.XnatDicomseries){
-                    XnatDicomseries resource = (XnatDicomseries)xnatFile;
-                    String uri =resource.getFullPath(rootPath);
-                    if (uri.startsWith("srb:"))
-                        return true;
-                }else if(xnatFile instanceof org.nrg.xdat.om.XnatResourceseries){
-                    XnatResourceseries resource = (XnatResourceseries)xnatFile;
-                    String uri =resource.getFullPath(rootPath);
-                    if (uri.startsWith("srb:"))
-                        return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
     private String raw_dir = null;
     public String deriveRawDir(){
         if (raw_dir==null)
@@ -2030,126 +1784,115 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 				rootPath=null;
 			}
             String last_dir = null;
-            for(XnatImagescandataI scan : this.getSortedScans()){
-            	for (XnatAbstractresourceI xnatFile:scan.getFile())
-                {
+            for(XnatImagescandataI scan : this.getSortedScans()) {
+            	for (XnatAbstractresourceI xnatFile:scan.getFile()) {
                     if (xnatFile instanceof org.nrg.xdat.om.XnatResource){
                         XnatResource resource = (XnatResource)xnatFile;
                         String uri =resource.getFullPath(rootPath);
-                        if (last_dir==null){
+                        if (last_dir==null) {
                             last_dir= uri;
                             int index = last_dir.toUpperCase().indexOf("/RAW/");
-                            if (index!=-1){
+                            if (index!=-1) {
                                 raw_dir = last_dir.substring(0,index+4);
                                 return raw_dir;
-                            }else{
+                            } else {
                             	index = last_dir.toUpperCase().indexOf("/SCANS/");
-                                if (index!=-1){
+                                if (index!=-1) {
                                     raw_dir = last_dir.substring(0,index+6);
                                     return raw_dir;
                                 }
                             }
-                        }else{
+                        } else {
 
                         }
-                    }else if(xnatFile instanceof org.nrg.xdat.om.XnatDicomseries){
+                    } else if(xnatFile instanceof org.nrg.xdat.om.XnatDicomseries) {
                         XnatDicomseries resource = (XnatDicomseries)xnatFile;
                         String uri =resource.getFullPath(rootPath);
-                        if (last_dir==null){
+                        if (last_dir==null) {
                             last_dir= uri;
                             int index = last_dir.toUpperCase().indexOf("/RAW/");
-                            if (index!=-1){
+                            if (index!=-1) {
                                 raw_dir = last_dir.substring(0,index+4);
                                 return raw_dir;
-                            }else{
+                            } else {
                             	index = last_dir.toUpperCase().indexOf("/SCANS/");
-                                if (index!=-1){
+                                if (index!=-1) {
                                     raw_dir = last_dir.substring(0,index+6);
                                     return raw_dir;
                                 }
                             }
-                        }else{
-
                         }
-                    }else if(xnatFile instanceof org.nrg.xdat.om.XnatResourceseries){
+                    } else if(xnatFile instanceof org.nrg.xdat.om.XnatResourceseries) {
                         XnatResourceseries resource = (XnatResourceseries)xnatFile;
                         String uri =resource.getFullPath(rootPath);
-                        if (last_dir==null){
+                        if (last_dir==null) {
                             last_dir= uri;
                             int index = last_dir.toUpperCase().indexOf("/RAW/");
-                            if (index!=-1){
+                            if (index!=-1) {
                                 raw_dir = last_dir.substring(0,index+4);
                                 return raw_dir;
-                            }else{
+                            } else {
                             	index = last_dir.toUpperCase().indexOf("/SCANS/");
-                                if (index!=-1){
+                                if (index!=-1) {
                                     raw_dir = last_dir.substring(0,index+6);
                                     return raw_dir;
                                 }
                             }
-                        }else{
-
                         }
                     }
                 }
             }
 
-            if (raw_dir ==null)
-            {
+            if (raw_dir ==null) {
                 raw_dir = deriveSessionDir();
             }
         }
-
-
         return raw_dir;
     }
 
     private String session_dir=null;
-    public String deriveSessionDir(){
-        if (session_dir==null)
-        {
+    public String deriveSessionDir() {
+        if (session_dir==null) {
             String rootPath;
 			try {
 				rootPath = getArchiveRootPath();
 			} catch (UnknownPrimaryProjectException e) {
 				rootPath=null;
 			}
-            for(XnatImagescandataI scan : this.getSortedScans()){
+            for(XnatImagescandataI scan : this.getSortedScans()) {
             	logger.debug("CHECKING SCAN: "+scan.getId());
                 List scanFiles= scan.getFile();
                 Iterator files = scanFiles.iterator();
-                while (files.hasNext())
-                {
+                while (files.hasNext()) {
                     XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
-                    if (xnatFile instanceof org.nrg.xdat.om.XnatResource){
+                    if (xnatFile instanceof org.nrg.xdat.om.XnatResource) {
                         XnatResource resource = (XnatResource)xnatFile;
                         String uri =resource.getFullPath(rootPath);
                         logger.debug("CHECKING RESOURCE: " + uri);
                         String last_dir = null;
-                        if (last_dir==null){
+                        if (last_dir==null) {
                             last_dir= uri;
                             String UPPER_dir=last_dir.toUpperCase();
                             int index = UPPER_dir.indexOf("/" + getArchiveDirectoryName().toUpperCase() + "/");
-                            if (index!=-1){
+                            if (index!=-1) {
                                 session_dir = last_dir.substring(0,index+(2+getArchiveDirectoryName().length()));
 
                             	logger.debug("MATCHED BY getArchiveDirectoryName():" + session_dir);
                                 return session_dir;
-                            }else{
+                            } else {
                                 index = UPPER_dir.indexOf(getArchiveDirectoryName().toUpperCase());
-                                if (index!=-1){
+                                if (index!=-1) {
                                     int unixSepIndex = last_dir.indexOf("/", index);
                                     int winSepIndex = last_dir.indexOf("\\", index);
-                                    if (unixSepIndex ==-1 && winSepIndex==-1)
-                                    {
+                                    if (unixSepIndex ==-1 && winSepIndex==-1) {
                                         session_dir= last_dir + File.separator;
-                                    }else if(unixSepIndex ==-1){
+                                    } else if(unixSepIndex ==-1) {
                                         session_dir = last_dir.substring(0,winSepIndex+1);
-                                    }else if(winSepIndex ==-1){
+                                    } else if(winSepIndex ==-1) {
                                         session_dir = last_dir.substring(0,unixSepIndex+1);
-                                    }else if(winSepIndex < unixSepIndex){
+                                    } else if(winSepIndex < unixSepIndex) {
                                         session_dir = last_dir.substring(0,winSepIndex+1);
-                                    }else if(winSepIndex > unixSepIndex){
+                                    } else if(winSepIndex > unixSepIndex) {
                                         session_dir = last_dir.substring(0,unixSepIndex+1);
                                     }
                                 }else{
@@ -2157,63 +1900,61 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
                                 }
                             }
                         }
-                    }else if(xnatFile instanceof org.nrg.xdat.om.XnatDicomseries){
+                    } else if(xnatFile instanceof org.nrg.xdat.om.XnatDicomseries) {
                         XnatDicomseries resource = (XnatDicomseries)xnatFile;
                         String uri =resource.getFullPath(rootPath);
                         String last_dir = null;
-                        if (last_dir==null){
+                        if (last_dir==null) {
                             last_dir= uri;
                             String UPPER_dir=last_dir.toUpperCase();
                             int index = UPPER_dir.indexOf("/" + getArchiveDirectoryName().toUpperCase() + "/");
-                            if (index!=-1){
+                            if (index!=-1) {
                                 session_dir = last_dir.substring(0,index+(2+getArchiveDirectoryName().length()));
                                 return session_dir;
-                            }else{
+                            } else {
                                 index = UPPER_dir.indexOf(getArchiveDirectoryName().toUpperCase());
-                                if (index!=-1){
+                                if (index!=-1) {
                                     int unixSepIndex = last_dir.indexOf("/", index);
                                     int winSepIndex = last_dir.indexOf("\\", index);
-                                    if (unixSepIndex ==-1 && winSepIndex==-1)
-                                    {
+                                    if (unixSepIndex ==-1 && winSepIndex==-1) {
                                         session_dir= last_dir + File.separator;
-                                    }else if(unixSepIndex ==-1){
+                                    } else if(unixSepIndex ==-1) {
                                         session_dir = last_dir.substring(0,winSepIndex+1);
-                                    }else if(winSepIndex ==-1){
+                                    } else if(winSepIndex ==-1) {
                                         session_dir = last_dir.substring(0,unixSepIndex+1);
-                                    }else if(winSepIndex < unixSepIndex){
+                                    } else if(winSepIndex < unixSepIndex) {
                                         session_dir = last_dir.substring(0,winSepIndex+1);
-                                    }else if(winSepIndex > unixSepIndex){
+                                    } else if(winSepIndex > unixSepIndex) {
                                         session_dir = last_dir.substring(0,unixSepIndex+1);
                                     }
                                 }
                             }
                         }
-                    }else if(xnatFile instanceof org.nrg.xdat.om.XnatResourceseries){
+                    } else if(xnatFile instanceof org.nrg.xdat.om.XnatResourceseries) {
                         XnatResourceseries resource = (XnatResourceseries)xnatFile;
                         String uri =resource.getFullPath(rootPath);
                         String last_dir = null;
-                        if (last_dir==null){
+                        if (last_dir==null) {
                             last_dir= uri;
                             String UPPER_dir=last_dir.toUpperCase();
                             int index = UPPER_dir.indexOf("/" + getArchiveDirectoryName().toUpperCase() + "/");
-                            if (index!=-1){
+                            if (index!=-1) {
                                 session_dir = last_dir.substring(0,index+(2+getArchiveDirectoryName().length()));
                                 return session_dir;
-                            }else{
+                            } else {
                                 index = UPPER_dir.indexOf(getArchiveDirectoryName().toUpperCase());
                                 if (index!=-1){
                                     int unixSepIndex = last_dir.indexOf("/", index);
                                     int winSepIndex = last_dir.indexOf("\\", index);
-                                    if (unixSepIndex ==-1 && winSepIndex==-1)
-                                    {
+                                    if (unixSepIndex ==-1 && winSepIndex==-1) {
                                         session_dir= last_dir + File.separator;
-                                    }else if(unixSepIndex ==-1){
+                                    } else if(unixSepIndex ==-1) {
                                         session_dir = last_dir.substring(0,winSepIndex+1);
-                                    }else if(winSepIndex ==-1){
+                                    } else if(winSepIndex ==-1) {
                                         session_dir = last_dir.substring(0,unixSepIndex+1);
-                                    }else if(winSepIndex < unixSepIndex){
+                                    } else if(winSepIndex < unixSepIndex) {
                                         session_dir = last_dir.substring(0,winSepIndex+1);
-                                    }else if(winSepIndex > unixSepIndex){
+                                    } else if(winSepIndex > unixSepIndex) {
                                         session_dir = last_dir.substring(0,unixSepIndex+1);
                                     }
                                 }
@@ -2235,15 +1976,13 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      */
     public List<XnatImagescandataI> getScansByCondition(String c) {
         List _return = new ArrayList();
-        for(XnatImagescandataI scan : this.getSortedScans()){
+        for(XnatImagescandataI scan : this.getSortedScans()) {
             String condition = scan.getCondition();
-            if (condition ==null)
-            {
-                if (c==null)
-                {
+            if (condition ==null) {
+                if (c==null) {
                     _return.add(scan);
                 }
-            }else{
+            } else {
                 if (condition.equalsIgnoreCase(c)) {
                     _return.add(scan);
                 }
@@ -2253,50 +1992,48 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     }
 
 
-    public List<XnatAbstractresourceI> getAllResources(){
+    public List<XnatAbstractresourceI> getAllResources() {
         List<XnatAbstractresourceI> resources = new ArrayList<XnatAbstractresourceI>();
-        for(XnatImagescandataI scan : this.getSortedScans()){
+        for(XnatImagescandataI scan : this.getSortedScans()) {
             Iterator files = scan.getFile().iterator();
-            while (files.hasNext()){
+            while (files.hasNext()) {
                 XnatAbstractresource file = (XnatAbstractresource)files.next();
                 resources.add(file);
             }
         }
 
         Iterator recons = getReconstructions_reconstructedimage().iterator();
-        while(recons.hasNext())
-        {
+        while(recons.hasNext()) {
             XnatReconstructedimagedata scan = (XnatReconstructedimagedata)recons.next();
             Iterator outfiles = scan.getOut_file().iterator();
-            while (outfiles.hasNext()){
+            while (outfiles.hasNext()) {
                 XnatAbstractresource file = (XnatAbstractresource)outfiles.next();
                 resources.add(file);
             }
 
             Iterator infiles = scan.getIn_file().iterator();
-            while (infiles.hasNext()){
+            while (infiles.hasNext()) {
                 XnatAbstractresource file = (XnatAbstractresource)infiles.next();
                 resources.add(file);
             }
         }
 
-        for(XnatImageassessordataI assess : this.getAssessors_assessor()){
+        for(XnatImageassessordataI assess : this.getAssessors_assessor()) {
             Iterator outfiles = assess.getOut_file().iterator();
-            while (outfiles.hasNext()){
+            while (outfiles.hasNext()) {
                 XnatAbstractresource file = (XnatAbstractresource)outfiles.next();
                 resources.add(file);
             }
 
             Iterator infiles = assess.getIn_file().iterator();
-            while (infiles.hasNext()){
+            while (infiles.hasNext()) {
                 XnatAbstractresource file = (XnatAbstractresource)infiles.next();
                 resources.add(file);
             }
         }
 
         Iterator misc = getResources_resource().iterator();
-        while(misc.hasNext())
-        {
+        while(misc.hasNext()) {
             XnatAbstractresource file = (XnatAbstractresource)misc.next();
             resources.add(file);
         }
@@ -2307,10 +2044,9 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      * Appends this path to the enclosed URI or path variables.
      * @param session_path    The path to the session.
      */
-    public void prependPathsWith(String session_path){
+    public void prependPathsWith(String session_path) {
         Iterator files= getAllResources().iterator();
-        while(files.hasNext())
-        {
+        while(files.hasNext()) {
             XnatAbstractresource file = (XnatAbstractresource)files.next();
             file.prependPathsWith(session_path);
         }
@@ -2323,164 +2059,59 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
      * Relatives this path from the first occurrence of the indexOf string.
      * @param indexOf
      */
-    public void relativePaths(String indexOf){
+    public void relativePaths(String indexOf) {
         Iterator files= getAllResources().iterator();
-        while(files.hasNext())
-        {
+        while(files.hasNext()) {
             XnatAbstractresource file = (XnatAbstractresource)files.next();
             file.relativizePaths(indexOf,false);
         }
     }
 
     public void preLoadFiles(){
-        if(this.hasSRBData()){
-            this.loadSRBFiles();
-        }else{
             this.loadLocalFiles();
-        }
     }
 
-    public CatalogSet getCatalogBean(String url){
+    public CatalogSet getCatalogBean(String url) {
         XnatProjectdata project = this.getPrimaryProject(false);
-
         this.preLoadFiles();
-
         Hashtable<String,Object> fileMap = new Hashtable<String,Object>();
         CatCatalogBean catalog = new CatCatalogBean();
-
         catalog.setId(this.getId());
+        FileTracker ft =getFileTracker();
+        for(String id: ft.getIds()) {
+            int index = getFileTracker().getIDIndex(id);
+            File f = getFileTracker().getFile(index);
+            String identifier = "/file/" + id;
+            CatEntryBean entry = new CatEntryBean();
+            entry.setUri(url + identifier);
 
-        if (hasSRBData()){
+            fileMap.put(identifier, f);
 
-            Hashtable fileGroups = getFileGroups();
-            for (Enumeration e = fileGroups.keys(); e.hasMoreElements();) {
-                String key = (String)e.nextElement();
-
-                ArrayList groupFiles = (ArrayList)fileGroups.get(key);
-                int counter=0;
-                for(Iterator iter=groupFiles.iterator();iter.hasNext();){
-                    Object o = iter.next();
-                    if (o instanceof String){
-
-                        String id = (String)o;
-
-                        int index = getFileTracker().getIDIndex(id);
-                        File f = getFileTracker().getFile(index);
-                        String identifier = "/file/" + id;
-                        CatEntryBean entry = new CatEntryBean();
-                        entry.setUri(url + identifier);
-
-                        fileMap.put(identifier, f);
-
-                        String path = f.getAbsolutePath();
-                        if (path.indexOf(File.separator + project.getId())!=-1){
-                            path = path.substring(path.indexOf(File.separator + project.getId()) + 1);
-                        }else{
-                            if (path.indexOf(File.separator + getArchiveDirectoryName())!=-1){
-                                path = path.substring(path.indexOf(File.separator + getArchiveDirectoryName()) + 1);
-                            }
-                        }
-
-                        entry.setCachepath(path);
-                        entry.setName(f.getName());
-
-                        CatEntryMetafieldBean meta = new CatEntryMetafieldBean();
-                        meta.setMetafield(path);
-                        meta.setName("RELATIVE_PATH");
-                        entry.addMetafields_metafield(meta);
-
-
-                        meta = new CatEntryMetafieldBean();
-                        meta.setMetafield(key);
-                        meta.setName("GROUP");
-                        entry.addMetafields_metafield(meta);
-
-                        meta = new CatEntryMetafieldBean();
-                        meta.setMetafield(new Long(f.length()).toString());
-                        meta.setName("SIZE");
-                        entry.addMetafields_metafield(meta);
-
-                        catalog.addEntries_entry(entry);
-                    }else{
-                        XNATDirectory dir = (XNATDirectory)o;
-
-
-                        for (Map.Entry<String,GeneralFile> entryF: dir.getRelativeFiles().entrySet()) {
-
-                            String relative = entryF.getKey();
-
-                            if(relative.indexOf(getArchiveDirectoryName())!=-1)
-                            {
-                                relative = relative.substring(relative.indexOf(getArchiveDirectoryName()));
-                            }
-
-                            String identifier = "/file/" + counter++;
-                            CatEntryBean entry = new CatEntryBean();
-                            entry.setUri(url + identifier);
-
-                            fileMap.put(identifier, entryF.getValue());
-
-                            entry.setCachepath(relative);
-                            entry.setName(entryF.getValue().getName());
-
-                            CatEntryMetafieldBean meta = new CatEntryMetafieldBean();
-                            meta.setMetafield(relative);
-                            meta.setName("RELATIVE_PATH");
-                            entry.addMetafields_metafield(meta);
-
-                            meta = new CatEntryMetafieldBean();
-                            meta.setMetafield(key);
-                            meta.setName("GROUP");
-                            entry.addMetafields_metafield(meta);
-
-                            meta = new CatEntryMetafieldBean();
-                            meta.setMetafield(new Long(entryF.getValue().length()).toString());
-                            meta.setName("SIZE");
-                            entry.addMetafields_metafield(meta);
-
-                            catalog.addEntries_entry(entry);
-                        }
-                    }
+            String path = f.getAbsolutePath();
+            if (path.indexOf(File.separator + project.getId())!=-1) {
+                path = path.substring(path.indexOf(File.separator + project.getId()) + 1);
+            } else {
+                if (path.indexOf(File.separator + getArchiveDirectoryName())!=-1) {
+                    path = path.substring(path.indexOf(File.separator + getArchiveDirectoryName()) + 1);
                 }
             }
-        }else{
-            FileTracker ft =getFileTracker();
-            for(String id: ft.getIds()){
-                int index = getFileTracker().getIDIndex(id);
-                File f = getFileTracker().getFile(index);
-                String identifier = "/file/" + id;
-                CatEntryBean entry = new CatEntryBean();
-                entry.setUri(url + identifier);
 
-                fileMap.put(identifier, f);
+            entry.setCachepath(path);
+            entry.setName(f.getName());
 
-                String path = f.getAbsolutePath();
-                if (path.indexOf(File.separator + project.getId())!=-1){
-                    path = path.substring(path.indexOf(File.separator + project.getId()) + 1);
-                }else{
-                    if (path.indexOf(File.separator + getArchiveDirectoryName())!=-1){
-                        path = path.substring(path.indexOf(File.separator + getArchiveDirectoryName()) + 1);
-                    }
-                }
+            CatEntryMetafieldBean meta = new CatEntryMetafieldBean();
+            meta.setMetafield(path);
+            meta.setName("RELATIVE_PATH");
+            entry.addMetafields_metafield(meta);
 
-                entry.setCachepath(path);
-                entry.setName(f.getName());
+            meta = new CatEntryMetafieldBean();
+            meta.setMetafield(new Long(f.length()).toString());
+            meta.setName("SIZE");
+            entry.addMetafields_metafield(meta);
 
-                CatEntryMetafieldBean meta = new CatEntryMetafieldBean();
-                meta.setMetafield(path);
-                meta.setName("RELATIVE_PATH");
-                entry.addMetafields_metafield(meta);
-
-                meta = new CatEntryMetafieldBean();
-                meta.setMetafield(new Long(f.length()).toString());
-                meta.setName("SIZE");
-                entry.addMetafields_metafield(meta);
-
-                catalog.addEntries_entry(entry);
-            }
+            catalog.addEntries_entry(entry);
         }
-
-        return new CatalogSet(catalog,fileMap);
+        return new CatalogSet(catalog, fileMap);
     }
 
 
@@ -3224,6 +2855,42 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
 
 		return pipeline;
 	}
+
+    public boolean hasSRBData(){
+        String rootPath;
+        try {
+            rootPath = getArchiveRootPath();
+        } catch (UnknownPrimaryProjectException e) {
+            rootPath=null;
+        }
+        for(XnatImagescandataI scan : this.getSortedScans()){
+            List scanFiles= scan.getFile();
+            Iterator files = scanFiles.iterator();
+            while (files.hasNext())
+            {
+                XnatAbstractresource xnatFile = (XnatAbstractresource) files.next();
+                if (xnatFile instanceof org.nrg.xdat.om.XnatResource){
+                    XnatResource resource = (XnatResource)xnatFile;
+                    String uri =resource.getFullPath(rootPath);
+                    if (uri.startsWith("srb:"))
+                        return true;
+                }else if(xnatFile instanceof org.nrg.xdat.om.XnatDicomseries){
+                    XnatDicomseries resource = (XnatDicomseries)xnatFile;
+                    String uri =resource.getFullPath(rootPath);
+                    if (uri.startsWith("srb:"))
+                        return true;
+                }else if(xnatFile instanceof org.nrg.xdat.om.XnatResourceseries){
+                    XnatResourceseries resource = (XnatResourceseries)xnatFile;
+                    String uri =resource.getFullPath(rootPath);
+                    if (uri.startsWith("srb:"))
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
 
     private String deleteShared(final UserI user, final BaseXnatProjectdata project, final BaseXnatImagesessiondata experiment, final EventMetaI c) {
         try {

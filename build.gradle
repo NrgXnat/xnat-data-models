@@ -125,9 +125,6 @@ dependencies {
     implementation("org.nrg:framework") {
         transitive = false
     }
-
-    implementation "org.nrg.xnat:xnatsrb"
-
     implementation "org.springframework:spring-web"
     implementation "org.springframework:spring-jdbc"
     implementation "org.springframework.security:spring-security-core"
@@ -146,7 +143,6 @@ dependencies {
         transitive = false
     }
 
-    implementation "org.dspace:jargon"
     implementation "ecs:ecs"
 
     implementation "org.slf4j:slf4j-api"
