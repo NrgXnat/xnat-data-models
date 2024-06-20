@@ -135,6 +135,7 @@ dependencies {
     implementation "org.reflections:reflections"
     implementation "javax.servlet:javax.servlet-api"
     implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "com.google.guava:guava"
 
     implementation("turbine:turbine") {
         transitive = false
