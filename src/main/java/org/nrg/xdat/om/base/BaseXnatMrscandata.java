@@ -8,8 +8,7 @@
  */
 package org.nrg.xdat.om.base;
 
-import com.google.common.base.Strings;
-import com.google.common.collect.Lists;
+import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.model.XnatImagescandataI;
 import org.nrg.xdat.model.XnatMrqcscandataI;
 import org.nrg.xdat.model.XnatMrscandataI;
@@ -19,11 +18,12 @@ import org.nrg.xft.security.UserI;
 import org.nrg.xnat.helpers.scanType.AbstractScanTypeMapping;
 import org.nrg.xnat.helpers.scanType.ScanTypeMappingI;
 
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
-@SuppressWarnings({"unchecked","rawtypes"})
+@SuppressWarnings({"rawtypes"})
 public class BaseXnatMrscandata extends AutoXnatMrscandata {
 
 	public BaseXnatMrscandata(ItemI item) {
@@ -50,7 +50,7 @@ public class BaseXnatMrscandata extends AutoXnatMrscandata {
 	}
 	
     private static class ScanTypeHistory{
-        private final List<ScanType> types = Lists.newArrayList();
+        private final List<ScanType> types = new ArrayList<>();
         
         public void add(String t, String it, Integer f){
             types.add(new ScanType(t,it,f));
@@ -137,12 +137,8 @@ public class BaseXnatMrscandata extends AutoXnatMrscandata {
 	        super(project, dbName, buildSelectSql(project));
 	    }
 		
-	    private static final String buildSelectSql(final String project) {
-            if (Strings.isNullOrEmpty(project)) {
-                return null;
-            } else {
-	            return "SELECT DISTINCT REPLACE(REPLACE(REPLACE(REPLACE(UPPER(scan.series_description),' ',''),'_',''),'-',''),'*','') AS series_description,scan.type,UPPER(parameters_imagetype) AS parameters_imagetype,frames FROM xnat_imagescandata scan LEFT JOIN xnat_mrscandata mr ON scan.xnat_imagescandata_id=mr.xnat_imagescandata_id LEFT JOIN xnat_experimentData isd ON scan.image_session_id=isd.id WHERE scan.series_description IS NOT NULL AND isd.project='" + project + "';";
-	        }
+	    private static String buildSelectSql(final String project) {
+            return StringUtils.isBlank(project) ? null : "SELECT DISTINCT REPLACE(REPLACE(REPLACE(REPLACE(UPPER(scan.series_description),' ',''),'_',''),'-',''),'*','') AS series_description,scan.type,UPPER(parameters_imagetype) AS parameters_imagetype,frames FROM xnat_imagescandata scan LEFT JOIN xnat_mrscandata mr ON scan.xnat_imagescandata_id=mr.xnat_imagescandata_id LEFT JOIN xnat_experimentData isd ON scan.image_session_id=isd.id WHERE scan.series_description IS NOT NULL AND isd.project='" + project + "';";
         }
 	    	    
         /*

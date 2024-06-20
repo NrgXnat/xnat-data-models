@@ -8,7 +8,6 @@
  */
 package org.nrg.xdat.om.base;
 
-import com.google.common.collect.Lists;
 import org.nrg.pipeline.PipelineRepositoryManager;
 import org.nrg.xdat.model.*;
 import org.nrg.xdat.om.*;
@@ -72,7 +71,7 @@ public abstract class BasePipePipelinerepository extends AutoPipePipelinereposit
 	 * @return
 	 */
 	public List<String[]> listPipelines(ArcProject arcProject){
-		final List<String[]> _return=Lists.newArrayList();
+		final List<String[]> _return = new ArrayList<>();
 		if(arcProject!=null){
 			final List<ArcProjectPipelineI> pipelines = arcProject.getPipelines_pipeline();
 			if (pipelines.size() > 0 ) {

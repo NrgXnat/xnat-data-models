@@ -9,11 +9,12 @@
 
 package org.nrg.xdat.om.base;
 
-import com.google.common.base.Function;
-import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.stream.Collectors;
+
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.model.XnatExperimentdataI;
@@ -47,7 +48,8 @@ public abstract class BaseXnatAbstractprojectasset extends AutoXnatAbstractproje
      */
     @SuppressWarnings("DeprecatedIsStillUsed")
     @Deprecated
-    public BaseXnatAbstractprojectasset() {}
+    public BaseXnatAbstractprojectasset() {
+    }
 
     public BaseXnatAbstractprojectasset(final Hashtable properties, final UserI user) {
         super(properties, user);
@@ -62,14 +64,9 @@ public abstract class BaseXnatAbstractprojectasset extends AutoXnatAbstractproje
      */
     public List<String> getSubjectIds() {
         final NamedParameterJdbcTemplate template = XDAT.getNamedParameterJdbcTemplate();
-        if (StringUtils.isBlank(getId()) || template == null) {
-            final List<XnatSubjectdataI> subjects = getSubjects_subject();
-            return subjects == null || subjects.isEmpty() ? Collections.emptyList() : Lists.transform(subjects, new Function<XnatSubjectdataI, String>() {
-                @Override
-                public String apply(final XnatSubjectdataI subject) {
-                    return subject.getId();
-                }
-            });
+        if (template == null || StringUtils.isBlank(getId())) {
+            final List<XnatSubjectdataI> subjects = ObjectUtils.defaultIfNull(getSubjects_subject(), Collections.emptyList());
+            return subjects.stream().map(XnatSubjectdataI::getId).collect(Collectors.toList());
         }
         return template.queryForList(QUERY_ASSET_SUBJECTS, new MapSqlParameterSource("experiment", getId()), String.class);
     }
@@ -84,13 +81,8 @@ public abstract class BaseXnatAbstractprojectasset extends AutoXnatAbstractproje
     public List<String> getExperimentIds() {
         final NamedParameterJdbcTemplate template = XDAT.getNamedParameterJdbcTemplate();
         if (StringUtils.isBlank(getId()) || template == null) {
-            final List<XnatExperimentdataI> experiments = getExperiments_experiment();
-            return experiments == null || experiments.isEmpty() ? Collections.emptyList() : Lists.transform(experiments, new Function<XnatExperimentdataI, String>() {
-                @Override
-                public String apply(final XnatExperimentdataI experiment) {
-                    return experiment.getId();
-                }
-            });
+            final List<XnatExperimentdataI> experiments = ObjectUtils.defaultIfNull(getExperiments_experiment(), Collections.emptyList());
+            return experiments.stream().map(XnatExperimentdataI::getId).collect(Collectors.toList());
         }
         return template.queryForList(QUERY_ASSET_EXPERIMENTS, new MapSqlParameterSource("experiment", getId()), String.class);
     }
