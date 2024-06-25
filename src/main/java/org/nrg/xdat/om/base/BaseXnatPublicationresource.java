@@ -8,8 +8,6 @@
  */
 package org.nrg.xdat.om.base;
 
-import edu.sdsc.grid.io.GeneralFile;
-import edu.sdsc.grid.io.srb.SRBFile;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.xdat.model.CatEntryI;
 import org.nrg.xdat.om.base.auto.AutoXnatPublicationresource;
@@ -18,9 +16,6 @@ import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileUtils;
 import org.nrg.xft.utils.SaveItemHelper;
-import org.nrg.xft.utils.XftStringUtils;
-import org.nrg.xnat.srb.XNATDirectory;
-import org.nrg.xnat.srb.XNATSrbSearch;
 
 import javax.annotation.Nullable;
 import java.io.File;
@@ -67,10 +62,8 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
      * Returns ArrayList of java.io.File objects
      * @return
      */
-    public ArrayList<File> getCorrespondingFiles(String rootPath)
-    {
-        if (files==null)
-        {
+    public ArrayList<File> getCorrespondingFiles(String rootPath) {
+        if (files==null) {
             String fullPath = getFullPath(rootPath);
             if (fullPath.endsWith("\\")) {
                 fullPath = fullPath.substring(0,fullPath.length() -1);
@@ -78,16 +71,7 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
             if (fullPath.endsWith("/")) {
                 fullPath = fullPath.substring(0,fullPath.length() -1);
             }
-           /* files = new ArrayList();
-            File f = new File(org.nrg.xft.utils.FileUtils.AppendRootPath(rootPath,this.getUri()));
-            if (!f.getPath().startsWith("srb:") && !f.getPath().startsWith("http:")){
-                if (!f.exists() && !getUri().endsWith(".gz"))
-                {
-                    f = new java.io.File(org.nrg.xft.utils.FileUtils.AppendRootPath(rootPath,this.getUri()) + ".gz");
-                }
-            }
-            files.add(f); */
-            files = getAssociatedFilesOnLocalFileSystem(fullPath);
+            files = getAssociatedFiles(fullPath);
         }
         return files;
     }
@@ -107,10 +91,8 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
      * Returns ArrayList of java.lang.String objects
      * @return
      */
-    public ArrayList getCorrespondingFileNames(String rootPath)
-    {
-        if (fileNames==null)
-        {
+    public ArrayList getCorrespondingFileNames(String rootPath) {
+        if (fileNames==null) {
             fileNames = new ArrayList();
             File f = new File(org.nrg.xft.utils.FileUtils.AppendRootPath(rootPath,this.getUri()));
             if (!f.exists() && !getUri().endsWith(".gz"))
@@ -125,8 +107,8 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
      * Appends this path to the enclosed URI or path variables.
      * @param root
      */
-    public void prependPathsWith(String root){
-        if (!FileUtils.IsAbsolutePath(this.getUri())){
+    public void prependPathsWith(String root) {
+        if (!FileUtils.IsAbsolutePath(this.getUri())) {
             try {
                     this.setUri(root + this.getUri());
             } catch (Exception e) {
@@ -139,12 +121,12 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
      * Relatives this path from the first occurrence of the indexOf string.
      * @param indexOf
      */
-    public void relativizePaths(String indexOf, boolean caseSensitive){
+    public void relativizePaths(String indexOf, boolean caseSensitive) {
         String uri = this.getUri();
-        if (uri.indexOf(indexOf)==-1){
-            if (!caseSensitive){
+        if (uri.indexOf(indexOf)==-1) {
+            if (!caseSensitive) {
                 int index = uri.toLowerCase().indexOf(indexOf.toLowerCase());
-                if (index!=-1){
+                if (index!=-1) {
                     this.setUri(uri.substring(index));
                 }
             }
@@ -157,7 +139,7 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
     /**
      * Appends this path to the enclosed URI or path variables.
      */
-    public ArrayList<String> getUnresolvedPaths(){
+    public ArrayList<String> getUnresolvedPaths() {
         ArrayList<String> al = new ArrayList<String>();
         String p = getUri();
         p.replace('\\', '/');
@@ -165,16 +147,14 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
         return al;
     }
 
-    public String getFullPath(String rootPath){
+    public String getFullPath(String rootPath) {
 
         String fullPath = StringUtils.replace(FileUtils.AppendRootPath(rootPath, this.getUri()), "\\", "/");
-        while (fullPath.indexOf("//")!=-1)
-        {
+        while (fullPath.indexOf("//")!=-1) {
             fullPath =StringUtils.replace(fullPath,"//","/");
         }
 
-        if(!fullPath.endsWith("/"))
-        {
+        if(!fullPath.endsWith("/")) {
             fullPath+="/";
         }
 
@@ -196,34 +176,11 @@ public class BaseXnatPublicationresource extends AutoXnatPublicationresource {
         if (fullPath.endsWith(File.separator)) {
             fullPath = fullPath.substring(0,fullPath.length() -1);
         }
-        if (fullPath.startsWith("srb:"))
-            return getAssociatedFilesFromRemoteFileSystem(fullPath,tempDir);
-        else
-            return getAssociatedFilesOnLocalFileSystem(fullPath);
+        return getAssociatedFiles(fullPath);
     }
 
-    protected ArrayList<File> getAssociatedFilesFromRemoteFileSystem(String fullPath,File tempDir) {
-        ArrayList<File> associatedFiles = new ArrayList();
-        int lastIndexOfSlash = fullPath.lastIndexOf(SRBFile.PATH_SEPARATOR);
-        if (lastIndexOfSlash != -1) {
-            String path = fullPath.substring(0,lastIndexOfSlash);
-            try {
-                URI uri = new URI(path);
-                XNATDirectory srbDir = XNATSrbSearch.getFilesAssociatedWith(uri.getPath(),fullPath.substring(lastIndexOfSlash+1));
-                srbDir.importFiles(tempDir);
-                ArrayList srbAssociatedFiles = srbDir.getFiles();
-                for (int i = 0; i < srbAssociatedFiles.size(); i++) {
-                    associatedFiles.add(new File(tempDir.getAbsolutePath() + File.separator + ((GeneralFile)srbAssociatedFiles.get(i)).getName()));
-                }
-            }catch(Exception e) {
-                logger.error("Couldnt get Files for " + fullPath,e);
-            }
 
-        }
-        return associatedFiles;
-    }
-
-    protected ArrayList<File> getAssociatedFilesOnLocalFileSystem(String fullPath) {
+    protected ArrayList<File> getAssociatedFiles(String fullPath) {
         ArrayList<File> associatedFiles = new ArrayList();
         if (!new File(fullPath).exists()) return associatedFiles;
         int lastSlash = fullPath.lastIndexOf("/");
