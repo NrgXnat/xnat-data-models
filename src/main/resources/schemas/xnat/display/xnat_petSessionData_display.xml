@@ -122,7 +122,7 @@
 			<MappingColumn schemaField="xnat:petSessionData.ID" queryField="sharing_share_xnat_experimentda_id"/>
 		</MappingColumns>
 	</DisplayField>
-	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
+	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="date">
 		<DisplayFieldElement name="Field1" schema-element="xnat:petSessionData.meta.insert_date"/>
 	</DisplayField>
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">

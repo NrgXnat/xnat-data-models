@@ -8,7 +8,7 @@
   ~ Released under the Simplified BSD.
   -->
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:projectData" full-description="Project" brief-description="Project">
-	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
+	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="date">
 		<DisplayFieldElement name="Field1" schema-element="xnat:projectData.meta.insert_date"/>
 	</DisplayField>
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">

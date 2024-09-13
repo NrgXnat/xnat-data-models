@@ -9,7 +9,7 @@
   -->
 
 <Displays xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="../../xdat/display.xsd" schema-element="xnat:reconstructedImageData" full-description="ReconstructedImage" brief-description="ReconstructedImage">
-	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
+	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="date">
 		<DisplayFieldElement name="Field1" schema-element="xnat:reconstructedImageData.meta.insert_date"/>
 	</DisplayField>
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">
