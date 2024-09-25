@@ -8,18 +8,31 @@
  */
 package org.nrg.xdat.om.base;
 
-import com.google.common.base.Optional;
-import com.google.common.base.Predicate;
-import com.google.common.collect.Iterables;
-import com.google.common.collect.Lists;
-import java.util.concurrent.ConcurrentHashMap;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
 import org.nrg.xdat.base.BaseElement;
-import org.nrg.xdat.model.*;
-import org.nrg.xdat.om.*;
+import org.nrg.xdat.model.WrkWorkflowdataI;
+import org.nrg.xdat.model.XnatAbstractresourceI;
+import org.nrg.xdat.model.XnatExperimentdataFieldI;
+import org.nrg.xdat.model.XnatExperimentdataShareI;
+import org.nrg.xdat.model.XnatFielddefinitiongroupI;
+import org.nrg.xdat.model.XnatImageassessordataI;
+import org.nrg.xdat.model.XnatProjectdataI;
+import org.nrg.xdat.om.WrkWorkflowdata;
+import org.nrg.xdat.om.XnatAbstractprotocol;
+import org.nrg.xdat.om.XnatAbstractresource;
+import org.nrg.xdat.om.XnatDatatypeprotocol;
+import org.nrg.xdat.om.XnatExperimentdata;
+import org.nrg.xdat.om.XnatExperimentdataShare;
+import org.nrg.xdat.om.XnatFielddefinitiongroup;
+import org.nrg.xdat.om.XnatImageassessordata;
+import org.nrg.xdat.om.XnatImagesessiondata;
+import org.nrg.xdat.om.XnatProjectdata;
+import org.nrg.xdat.om.XnatPvisitdata;
+import org.nrg.xdat.om.XnatResourcecatalog;
+import org.nrg.xdat.om.XnatSubjectassessordata;
 import org.nrg.xdat.om.base.auto.AutoXnatExperimentdata;
 import org.nrg.xdat.schema.SchemaElement;
 import org.nrg.xdat.security.SecurityValues;
@@ -53,12 +66,20 @@ import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
 import org.restlet.data.Status;
 
-import javax.annotation.Nullable;
 import java.io.File;
 import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collection;
+import java.util.Date;
+import java.util.Enumeration;
+import java.util.Hashtable;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * @author XDAT
@@ -241,17 +262,17 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
             }
         }
 
-        String identifiers = "";
+        StringBuilder identifiers = new StringBuilder();
 
         Enumeration keys = ids.keys();
         int counter=0;
         while (keys.hasMoreElements()){
             String key =(String) keys.nextElement();
-            if (counter++>0)identifiers=identifiers + ", ";
-            identifiers=identifiers + key + " ("+ ids.get(key) + ")";
+            if (counter++>0) identifiers.append(", ");
+            identifiers.append(key).append(" (").append(ids.get(key)).append(")");
         }
 
-        return identifiers;
+        return identifiers.toString();
     }
 
 
@@ -847,13 +868,12 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     }
 
 	public static String getUriForMatchingCatalog(final String label, final List<XnatAbstractresourceI> resources) {
-        final Optional<XnatAbstractresourceI> first = Iterables.tryFind(resources, new Predicate<XnatAbstractresourceI>() {
-            @Override
-            public boolean apply(@Nullable final XnatAbstractresourceI resource) {
-                return resource instanceof XnatResourcecatalog && StringUtils.equalsIgnoreCase(label, resource.getLabel()) && StringUtils.contains(((XnatResourcecatalog) resource).getUri(), "/");
-            }
-        });
-        return first.isPresent() ? StringUtils.substringBeforeLast(((XnatResourcecatalog) first.get()).getUri(), "/") : null;
+        final Optional<XnatAbstractresourceI> first = resources.stream().filter(resource -> resource instanceof XnatResourcecatalog
+                                              && StringUtils.equalsIgnoreCase(label, resource.getLabel())
+                                              && StringUtils.contains(((XnatResourcecatalog) resource).getUri(), "/"))
+                .findFirst();
+        return first.map(xnatAbstractresourceI -> StringUtils.substringBeforeLast(((XnatResourcecatalog) xnatAbstractresourceI).getUri(), "/"))
+                    .orElse(null);
     }
 
 	public static void SaveSharedProject(XnatExperimentdataShare pp, XnatExperimentdata expt,UserI user,final EventDetails event) throws Exception{
@@ -891,7 +911,7 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
     List<WrkWorkflowdataI> workflows=null;
     public List<WrkWorkflowdataI> getWorkflows() throws Exception{
         if(workflows==null){
-            workflows = Lists.newArrayList();
+            workflows = new ArrayList<>();
 
             //search for workflow entries with a matching ID
             org.nrg.xft.search.CriteriaCollection cc = new CriteriaCollection("AND");

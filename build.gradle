@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.8.10"
+        vXnat = "1.9.0-RC-SNAPSHOT"
     }
 }
 
@@ -26,7 +26,7 @@ plugins {
     id "io.franzbecker.gradle-lombok" version "5.0.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
-    id "org.nrg.xdat.build.xdat-data-builder" version "1.8.10"
+    id "org.nrg.xdat.build.xdat-data-builder" version "1.9.0-RC-SNAPSHOT"
 }
 
 group "org.nrg.xnat"
@@ -125,9 +125,6 @@ dependencies {
     implementation("org.nrg:framework") {
         transitive = false
     }
-
-    implementation "org.nrg.xnat:xnatsrb"
-
     implementation "org.springframework:spring-web"
     implementation "org.springframework:spring-jdbc"
     implementation "org.springframework.security:spring-security-core"
@@ -138,6 +135,7 @@ dependencies {
     implementation "org.reflections:reflections"
     implementation "javax.servlet:javax.servlet-api"
     implementation "com.fasterxml.jackson.core:jackson-databind"
+    implementation "com.google.guava:guava"
 
     implementation("turbine:turbine") {
         transitive = false
@@ -146,7 +144,6 @@ dependencies {
         transitive = false
     }
 
-    implementation "org.dspace:jargon"
     implementation "ecs:ecs"
 
     implementation "org.slf4j:slf4j-api"
