@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.9.1-SNAPSHOT"
+        vXnat = "1.10.0-SNAPSHOT"
     }
 }
 
@@ -26,7 +26,8 @@ plugins {
     id "io.franzbecker.gradle-lombok" version "5.0.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
-    id "org.nrg.xdat.build.xdat-data-builder" version "1.9.1-SNAPSHOT"
+    id "org.nrg.xdat.build.xdat-data-builder" version "1.10.0-SNAPSHOT"
+    id("org.openrewrite.rewrite") version("6.24.0")
 }
 
 group "org.nrg.xnat"
@@ -96,6 +97,7 @@ dependencyManagement {
 }
 
 dependencies {
+    rewrite("org.openrewrite.recipe:rewrite-migrate-java:2.26.0")
     implementation platform("org.nrg:parent:${vXnat}")
 
     implementation("org.nrg.xnat:web") {
@@ -159,12 +161,9 @@ dependencies {
     javadocCoverage "com.manoelcampos:javadoc-coverage"
 }
 
-idea {
-    module {
-        inheritOutputDirs = false
-        outputDir = compileJava.destinationDir
-        testOutputDir = compileTestJava.destinationDir
-    }
+rewrite {
+    activeRecipe("org.openrewrite.java.migrate.UpgradeToJava21")
+    exportDatatables = true
 }
 
 idea {
@@ -174,6 +173,7 @@ idea {
         testOutputDir = compileTestJava.destinationDir
     }
 }
+
 
 jacoco {
     toolVersion = dependencyManagement.importedProperties["jacoco.version"] as String
@@ -188,9 +188,15 @@ jacocoTestReport {
     }
 }
 
+tasks.withType(Jar){
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+}
+
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+    withJavadocJar()
+    withSourcesJar()
 }
 
 lombok {
@@ -249,24 +255,9 @@ task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
     options.doclet = "com.manoelcampos.javadoc.coverage.CoverageDoclet"
 }
 
-task sourceJar(type: Jar, dependsOn: classes) {
-    from sourceSets.main.allSource
-    manifest {
-        from gitManifest
-    }
-    classifier "sources"
-}
-
-task javadocJar(type: Jar, dependsOn: javadoc) {
-    from javadoc.destinationDir
-    manifest {
-        from gitManifest
-    }
-    classifier "javadoc"
-}
 
 jar {
-    dependsOn test, sourceJar, javadocJar
+    dependsOn test
     manifest {
         from gitManifest
     }
@@ -287,11 +278,6 @@ publishing {
     publications {
         mavenJava(MavenPublication) {
             from components.java
-
-            artifacts {
-                artifact sourceJar
-                artifact javadocJar
-            }
 
             pom.withXml {
                 def root = asNode()
