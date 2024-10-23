@@ -83,6 +83,7 @@ import java.util.stream.IntStream;
 
 import static org.nrg.xft.event.XftItemEventI.CREATE;
 import static org.nrg.xft.event.XftItemEventI.DELETE;
+import static org.nrg.xft.event.XftItemEventI.UPDATE;
 import static org.nrg.xft.event.XftItemLifecyclePhase.*;
 
 /**
@@ -750,7 +751,11 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
             }
         }
 
-        return super.save(user, overrideSecurity, allowItemRemoval, event);
+        boolean successful = super.save(user, overrideSecurity, allowItemRemoval, event);
+        if (successful) {
+            XDAT.triggerXftItemEvent(this, UPDATE);
+        }
+        return successful;
     }
 
     public String getDisplayName() {
