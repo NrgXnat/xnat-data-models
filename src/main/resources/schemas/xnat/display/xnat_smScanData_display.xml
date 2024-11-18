@@ -117,7 +117,7 @@
 	<DisplayField id="UID" header="UID" visible="true" searchable="true">
 		<DisplayFieldElement name="Field1" schema-element="xnat:smScanData/UID"/>
 	</DisplayField>
-	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="string">
+	<DisplayField id="INSERT_DATE" header="Inserted" visible="true" searchable="true" data-type="date">
 		<DisplayFieldElement name="Field1" schema-element="xnat:smScanData.meta.insert_date"/>
 	</DisplayField>
 	<DisplayField id="INSERT_USER" header="Creator" visible="true" searchable="true" data-type="string">
