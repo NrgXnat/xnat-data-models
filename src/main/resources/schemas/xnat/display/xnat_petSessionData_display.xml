@@ -32,9 +32,6 @@
 	<DisplayField id="SESSION_ID" header="Session" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:petSessionData.ID"/>
 		<HTML-Link>
-			<SecureLink elementName="xnat:petSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:petSessionData/sharing/share/project"/>
-			</SecureLink>
 			<Property name="HREF" value="none"/>
 			<Property name="ONCLICK" value="return rpt('@Field1','xnat:petSessionData','xnat:petSessionData.ID');">
 				<InsertValue id="Field1" field="SESSION_ID"/>
@@ -83,10 +80,6 @@
 		<DisplayFieldElement name="Field2" schema-element="xnat:petSessionData.label"/>
 		<Content type="sql">COALESCE(@Field2, @Field1)</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:petSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:petSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:petSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:petSessionData/search_field/xnat:petSessionData.ID">
 				<InsertValue id="Field1" field="EXPT_ID"/>
 			</Property>
@@ -105,10 +98,6 @@
 	<DisplayField id="XNAT_PETSESSIONDATA_PROJECT_IDENTIFIER" header="XNAT_PETSESSIONDATA ID" visible="true" searchable="false" data-type="string" xsi:type="SubQueryField">
 		<Content type="sql">xnat_petsessiondata_project_id</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:petSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:petSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:petSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:petSessionData/search_field/xnat:petSessionData.ID/project/@Field2">
 				<InsertValue id="Field1" field="EXPT_ID"/>
 				<InsertValue id="Field2" field="@WHERE"/>

@@ -24,9 +24,6 @@
 	<DisplayField id="SESSION_ID" header="Session" visible="true" searchable="true" data-type="string">
 		<DisplayFieldElement name="Field1" schema-element="xnat:mrSessionData.ID"/>
 		<HTML-Link>
-			<SecureLink elementName="xnat:mrSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:mrSessionData/sharing/share/project"/>
-			</SecureLink>
 			<Property name="HREF" value="none"/>
 			<Property name="ONCLICK" value="return rpt('@Field1','xnat:mrSessionData','xnat:mrSessionData.ID');">
 				<InsertValue id="Field1" field="SESSION_ID"/>
@@ -185,10 +182,6 @@
 	<DisplayField id="MR_PROJECT_IDENTIFIER" header="MR ID" visible="true" searchable="false" data-type="string" xsi:type="SubQueryField">
 		<Content type="sql">mr_project_id</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:mrSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:mrSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:mrSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:mrSessionData/search_field/xnat:mrSessionData.ID/project/@Field2">
 				<InsertValue id="Field1" field="SESSION_ID"/>
 				<InsertValue id="Field2" field="@WHERE"/>
@@ -207,10 +200,6 @@
 		<DisplayFieldElement name="Field2" schema-element="xnat:mrSessionData.ID"/>
 		<Content type="sql">COALESCE(@Field1, @Field2)</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:mrSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:mrSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:mrSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:mrSessionData/search_field/xnat:mrSessionData.ID">
 				<InsertValue id="Field1" field="SESSION_ID"/>
 			</Property>

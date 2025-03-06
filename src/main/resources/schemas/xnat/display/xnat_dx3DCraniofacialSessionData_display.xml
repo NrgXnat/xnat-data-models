@@ -82,10 +82,6 @@
 	<DisplayFieldElement name="Field2" schema-element="xnat:dx3DCraniofacialSessionData.label"/>
 	<Content type="sql">COALESCE(@Field2, @Field1)</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:dx3DCraniofacialSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:dx3DCraniofacialSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:dx3DCraniofacialSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:dx3DCraniofacialSessionData/search_field/xnat:dx3DCraniofacialSessionData.ID">
 				<InsertValue id="Field1" field="EXPT_ID"/>
 			</Property>
@@ -104,10 +100,6 @@
 	<DisplayField id="XNAT_DX3DCRANIOFACIALSESSIONDATA_PROJECT_IDENTIFIER" header="XNAT_DX3DCRANIOFACIALSESSIONDATA ID" visible="true" searchable="false" data-type="string" xsi:type="SubQueryField">
 		<Content type="sql">xnat_dx3dcraniofacialsessiondata_project_id</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:dx3DCraniofacialSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:dx3DCraniofacialSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:dx3DCraniofacialSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:dx3DCraniofacialSessionData/search_field/xnat:dx3DCraniofacialSessionData.ID/project/@Field2">
 				<InsertValue id="Field1" field="EXPT_ID"/>
 				<InsertValue id="Field2" field="@WHERE"/>
