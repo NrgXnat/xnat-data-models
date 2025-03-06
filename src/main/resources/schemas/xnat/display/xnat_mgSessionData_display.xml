@@ -69,10 +69,6 @@
 	<DisplayFieldElement name="Field2" schema-element="xnat:mgSessionData.label"/>
 	<Content type="sql">COALESCE(@Field2, @Field1)</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:mgSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:mgSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:mgSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:mgSessionData/search_field/xnat:mgSessionData.ID">
 				<InsertValue id="Field1" field="EXPT_ID"/>
 			</Property>
@@ -91,10 +87,6 @@
 	<DisplayField id="XNAT_MGSESSIONDATA_PROJECT_IDENTIFIER" header="XNAT_MGSESSIONDATA ID" visible="true" searchable="false" data-type="string" xsi:type="SubQueryField">
 		<Content type="sql">xnat_mgsessiondata_project_id</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:mgSessionData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:mgSessionData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:mgSessionData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:mgSessionData/search_field/xnat:mgSessionData.ID/project/@Field2">
 				<InsertValue id="Field1" field="EXPT_ID"/>
 				<InsertValue id="Field2" field="@WHERE"/>

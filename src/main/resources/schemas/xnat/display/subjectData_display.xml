@@ -99,10 +99,6 @@
 		<DisplayFieldElement name="Field2" schema-element="xnat:subjectData.ID"/>
 		<Content type="sql">COALESCE(@Field1, @Field2)</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:subjectData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:subjectData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:subjectData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:subjectData/search_field/xnat:subjectData.ID">
 				<InsertValue id="Field1" field="SUBJECTID"/>
 			</Property>
@@ -121,10 +117,6 @@
 	<DisplayField id="SUB_PROJECT_IDENTIFIER" header="Subject" visible="true" searchable="false" data-type="string" xsi:type="SubQueryField">
 		<Content type="sql">sub_project_id</Content>
 		<HTML-Link>
-			<SecureLink elementName="xnat:subjectData">
-				<securityMappingValue displayFieldId="PROJECTS" schemaElementMap="xnat:subjectData/sharing/share/project"/>
-				<securityMappingValue displayFieldId="PROJECT" schemaElementMap="xnat:subjectData/project"/>
-			</SecureLink>
 			<Property name="HREF" value="@WEBAPPapp/action/DisplayItemAction/search_value/@Field1/search_element/xnat:subjectData/search_field/xnat:subjectData.ID/project/@Field2">
 				<InsertValue id="Field1" field="SUBJECTID"/>
 				<InsertValue id="Field2" field="@WHERE"/>
