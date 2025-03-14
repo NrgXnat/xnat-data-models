@@ -9,6 +9,8 @@
 package org.nrg.xdat.om.base;
 
 import org.apache.commons.lang3.StringUtils;
+import com.google.common.collect.Lists;
+import java.util.concurrent.ConcurrentHashMap;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.nrg.action.ClientException;
 import org.nrg.xdat.XDAT;
@@ -42,7 +44,6 @@ import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
-import org.nrg.xft.db.MaterializedView;
 import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.EventDetails;
 import org.nrg.xft.event.EventMetaI;
@@ -66,7 +67,12 @@ import org.nrg.xnat.turbine.utils.ArchivableItem;
 import org.nrg.xnat.utils.WorkflowUtils;
 import org.restlet.data.Status;
 
+import javax.annotation.Nullable;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -80,6 +86,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
 /**
  * @author XDAT
@@ -624,27 +631,28 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
      * This method looks for an existing session directory in the archive space.s
      * @return The file for the session directory.
      */
-    public File getSessionDir(){
-    	final File archive=new File(ArcSpecManager.GetInstance().getArchivePathForProject(this.getProject()));
-    	if(archive.exists()){
-            final File[] files = archive.listFiles();
-            if (files != null) {
-                for (final File arc : files) {
-                    if (!arc.getName().equals("subjects") && !arc.getName().equals("resources") && arc.isDirectory()) {
-                        final File[] archiveFiles = arc.listFiles();
-                        if (archiveFiles != null) {
-                            for (final File dir : archiveFiles) {
-                                if (dir.getName().equals(this.getArchiveDirectoryName())) {
-                                    return dir;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-    	}
-
-    	return null;
+    @Nullable
+    public File getSessionDir() {
+        final String projectArchivePath = ArcSpecManager.GetInstance().getArchivePathForProject(this.getProject());
+        if (projectArchivePath == null) {
+            return null;
+        }
+        try (Stream<Path> stream = Files.list(Paths.get(projectArchivePath))) {
+            return stream
+                    .filter(path -> {
+                        // Filter for `arc00x` directories, only
+                        final String name = path.getFileName().toString();
+                        return Files.isDirectory(path) && !"subjects".equals(name) && !"resources".equals(name);
+                    })
+                    .map(path -> path.resolve(this.getArchiveDirectoryName()))
+                    .filter(Files::exists)
+                    .findFirst()
+                    .map(Path::toFile)
+                    .orElse(null);
+        } catch (IOException e) {
+            // We cannot throw this up the chain, as it wouldn't be backward compatible
+            return null;
+        }
     }
 
     public void deleteFiles(final UserI user, final EventMetaI ci) throws Exception {
@@ -869,11 +877,11 @@ public class BaseXnatExperimentdata extends AutoXnatExperimentdata implements Ar
 
 	public static String getUriForMatchingCatalog(final String label, final List<XnatAbstractresourceI> resources) {
         final Optional<XnatAbstractresourceI> first = resources.stream().filter(resource -> resource instanceof XnatResourcecatalog
-                                              && StringUtils.equalsIgnoreCase(label, resource.getLabel())
-                                              && StringUtils.contains(((XnatResourcecatalog) resource).getUri(), "/"))
+                        && StringUtils.equalsIgnoreCase(label, resource.getLabel())
+                        && StringUtils.contains(((XnatResourcecatalog) resource).getUri(), "/"))
                 .findFirst();
         return first.map(xnatAbstractresourceI -> StringUtils.substringBeforeLast(((XnatResourcecatalog) xnatAbstractresourceI).getUri(), "/"))
-                    .orElse(null);
+                .orElse(null);
     }
 
 	public static void SaveSharedProject(XnatExperimentdataShare pp, XnatExperimentdata expt,UserI user,final EventDetails event) throws Exception{
