@@ -30,7 +30,7 @@ plugins {
 }
 
 group "org.nrg.xnat"
-version vXnat
+version "1.9.1.2-SNAPSHOT"
 description "Contains the core data types for XNAT"
 
 repositories {
