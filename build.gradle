@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.9.1"
+        vXnat = "1.9.1.2-RC-SNAPSHOT"
     }
 }
 
@@ -30,7 +30,7 @@ plugins {
 }
 
 group "org.nrg.xnat"
-version "1.9.1.2-SNAPSHOT"
+version "1.9.1.2-RC-SNAPSHOT"
 description "Contains the core data types for XNAT"
 
 repositories {
