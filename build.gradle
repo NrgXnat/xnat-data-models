@@ -151,7 +151,6 @@ dependencies {
     implementation "org.slf4j:slf4j-api"
     implementation "org.slf4j:slf4j-log4j12"
     implementation "org.slf4j:jul-to-slf4j"
-    implementation "log4j:log4j"
 
     compileOnly "com.google.code.findbugs:jsr305"
 
