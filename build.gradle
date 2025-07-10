@@ -27,7 +27,6 @@ plugins {
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
     id "org.nrg.xdat.build.xdat-data-builder" version "1.10.0-SNAPSHOT"
-    id("org.openrewrite.rewrite") version("6.24.0")
 }
 
 group "org.nrg.xnat"
@@ -97,7 +96,6 @@ dependencyManagement {
 }
 
 dependencies {
-    rewrite("org.openrewrite.recipe:rewrite-migrate-java:2.26.0")
     implementation platform("org.nrg:parent:${vXnat}")
 
     implementation("org.nrg.xnat:web") {
@@ -158,11 +156,6 @@ dependencies {
     testImplementation "org.springframework:spring-test"
 
     javadocCoverage "com.manoelcampos:javadoc-coverage"
-}
-
-rewrite {
-    activeRecipe("org.openrewrite.java.migrate.UpgradeToJava21")
-    exportDatatables = true
 }
 
 idea {
