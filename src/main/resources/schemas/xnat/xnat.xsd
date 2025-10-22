@@ -38,6 +38,7 @@
 	<xs:element name="XCVSession" type="xnat:xcvSessionData"/>
 	<xs:element name="OPSession" type="xnat:opSessionData"/>
 	<xs:element name="OPTSession" type="xnat:optSessionData"/>
+	<xs:element name="DmsSession" type="xnat:dmsSessionData"/>
 	<xs:element name="RTSession" type="xnat:rtSessionData"/>
 	<xs:element name="MEGSession" type="xnat:megSessionData"/>
 	<xs:element name="EEGSession" type="xnat:eegSessionData"/>
@@ -72,6 +73,7 @@
 	<xs:element name="XCVScan" type="xnat:xcvScanData"/>
 	<xs:element name="OPScan" type="xnat:opScanData"/>
 	<xs:element name="OPTScan" type="xnat:optScanData"/>
+	<xs:element name="DmsScan" type="xnat:dmsScanData"/>
 	<xs:element name="RTImageScan" type="xnat:rtImageScanData"/>
 	<xs:element name="SCScan" type="xnat:scScanData"/>
 	<xs:element name="SegScan" type="xnat:segScanData"/>
@@ -5081,6 +5083,83 @@ rebinning, 6=FORE)</xs:documentation>
 							</xs:sequence>
 							<xs:attribute name="mean" type="xs:double" use="optional"/>
 						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="dmsSessionData">
+		<xs:annotation>
+			<xs:documentation>An event in which dermoscopy images are obtained on a subject</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="skinRegion" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Anatomical region of the skin being examined (e.g., arm, leg, face, back)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="targetMelanoma" minOccurs="0" type="xs:boolean">
+						<xs:annotation>
+							<xs:documentation>Whether this dermoscopy is for melanoma assessment</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical indication for the dermoscopy examination</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="dmsScanData">
+		<xs:annotation>
+			<xs:documentation>Individual dermoscopy image</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="magnification" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Magnification level (e.g., 10x, 20x, 40x)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="lightSource" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of light source used (e.g., polarized, non-polarized, immersion oil)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="dermatoscope" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Dermatoscope model/manufacturer information</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
 					</xs:element>
 				</xs:sequence>
 			</xs:extension>
