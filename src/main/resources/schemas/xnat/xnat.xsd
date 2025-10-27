@@ -4207,33 +4207,241 @@ rebinning, 6=FORE)</xs:documentation>
 	</xs:complexType>
 	<xs:complexType name="esSessionData">
 		<xs:annotation>
-			<xs:documentation>Visible Light Endoscopy Session</xs:documentation>
+			<xs:documentation>
+				Real-time endoscopy video imaging session containing multiple endoscopic video frames and associated clinical data.
+				Represents a complete endoscopic procedure with potentially multiple video files and images.
+			</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageSessionData"/>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<!-- Endoscope Device Information -->
+					<xs:element name="endoscopeType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>
+								Classification of endoscope type used.
+								Examples: gastroscope, colonoscope, bronchoscope, laryngoscope, cystoscope, etc.
+							</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="gastroscope"/>
+								<xs:enumeration value="colonoscope"/>
+								<xs:enumeration value="bronchoscope"/>
+								<xs:enumeration value="laryngoscope"/>
+								<xs:enumeration value="cystoscope"/>
+								<xs:enumeration value="duodenoscope"/>
+								<xs:enumeration value="ureteroscope"/>
+								<xs:enumeration value="esophagoscope"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="endoscopeManufacturer" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Manufacturer of the endoscope (e.g., Pentax, Fujinon, Stryker)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="endoscopeModel" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Model number or name of the endoscope</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Video Processing and Recording Information -->
+					<xs:element name="recordingFormat" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Format of video recording (e.g., NTSC, PAL, HD, 4K)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="NTSC"/>
+								<xs:enumeration value="PAL"/>
+								<xs:enumeration value="HD"/>
+								<xs:enumeration value="FullHD"/>
+								<xs:enumeration value="4K"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="frameRate" minOccurs="0" type="xs:integer">
+						<xs:annotation>
+							<xs:documentation>Frame rate in frames per second (fps). Typical values: 24, 25, 29.97, 30, 60</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+
+					<!-- Clinical Information -->
+					<xs:element name="procedureName" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical name of the procedure (e.g., EGD, colonoscopy, bronchoscopy)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical reason for performing the endoscopy</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="sedationType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of sedation used during the procedure</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="none"/>
+								<xs:enumeration value="topical"/>
+								<xs:enumeration value="minimal"/>
+								<xs:enumeration value="moderate"/>
+								<xs:enumeration value="deep"/>
+								<xs:enumeration value="general"/>
+								<xs:enumeration value="unknown"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Endoscopy Findings -->
+					<xs:element name="findings" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Key clinical findings and observations from the procedure</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="2000"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="diagnosis" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical diagnosis based on endoscopic findings</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="therapeuticInterventions" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Any therapeutic procedures performed during the endoscopy</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="1000"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="recommendedFollowUp" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Recommended follow-up actions and timing</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="esScanData">
 		<xs:annotation>
-			<xs:documentation>Visible Light Endoscopy Scan</xs:documentation>
+			<xs:documentation>
+				Individual endoscopy video frame or image within an endoscopy session.
+				Represents a captured moment from the video stream with associated metadata.
+			</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="parameters" minOccurs="0">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
-									<xs:annotation>
-										<xs:appinfo>
-											<xdat:field>
-												<xdat:relation uniqueComposite="ES_SCAN"/>
-											</xdat:field>
-										</xs:appinfo>
-									</xs:annotation>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
+					<!-- Video Specific Information -->
+					<xs:element name="frameNumber" minOccurs="0" type="xs:integer">
+						<xs:annotation>
+							<xs:documentation>Frame number in the video sequence. Used to identify the temporal position.</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+
+					<xs:element name="timeStamp" minOccurs="0" type="xs:decimal">
+						<xs:annotation>
+							<xs:documentation>Time in seconds from the beginning of the video where this frame was captured</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+
+					<!-- Endoscope Position and View -->
+					<xs:element name="endoscopePosition" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Anatomical position or location of the endoscope during capture</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="magnificationLevel" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Magnification level if applicable (e.g., 1x, 2x, 10x)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="50"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Image Quality Assessment -->
+					<xs:element name="imageClarity" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Assessment of image clarity and quality</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="excellent"/>
+								<xs:enumeration value="good"/>
+								<xs:enumeration value="fair"/>
+								<xs:enumeration value="poor"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Special Notes -->
+					<xs:element name="clinicalNote" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical observations specific to this frame</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
 					</xs:element>
 				</xs:sequence>
 			</xs:extension>
@@ -4377,33 +4585,274 @@ rebinning, 6=FORE)</xs:documentation>
 	</xs:complexType>
 	<xs:complexType name="xcSessionData">
 		<xs:annotation>
-			<xs:documentation>Visible Light Photography Session</xs:documentation>
+			<xs:documentation>
+				Real-time video photography imaging session containing photographic video sequences
+				and associated clinical documentation. Typically used for clinical photography,
+				surgical documentation, or other medical imaging photography.
+			</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="xnat:imageSessionData"/>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<!-- Camera Device Information -->
+					<xs:element name="cameraManufacturer" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Manufacturer of the camera/imaging device</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="cameraModel" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Model name or number of the camera</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Photography Parameters -->
+					<xs:element name="lensType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of lens used (e.g., macro, standard, telephoto)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="macro"/>
+								<xs:enumeration value="standard"/>
+								<xs:enumeration value="telephoto"/>
+								<xs:enumeration value="wide"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="focalLength" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Focal length of the lens in millimeters</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Lighting Conditions -->
+					<xs:element name="lightSource" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of light source used for illumination</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="natural"/>
+								<xs:enumeration value="LED"/>
+								<xs:enumeration value="halogen"/>
+								<xs:enumeration value="fluorescent"/>
+								<xs:enumeration value="flash"/>
+								<xs:enumeration value="polarized"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="colorTemperature" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Color temperature in Kelvin (K) if known</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="50"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Photography Purpose and Documentation -->
+					<xs:element name="imagingPurpose" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Primary purpose of the photography session</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="clinical_documentation"/>
+								<xs:enumeration value="surgical_record"/>
+								<xs:enumeration value="treatment_planning"/>
+								<xs:enumeration value="outcome_assessment"/>
+								<xs:enumeration value="research"/>
+								<xs:enumeration value="educational"/>
+								<xs:enumeration value="quality_control"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="bodyPart" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Body part or area being photographed</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Clinical Information -->
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical reason or indication for the photography</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="observations" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical observations documented in the photography session</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="2000"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="standardizationLevel" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>
+								Degree to which the photography followed standardized protocols
+								for consistency and comparability
+							</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="fully_standardized"/>
+								<xs:enumeration value="partially_standardized"/>
+								<xs:enumeration value="non_standardized"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="xcScanData">
 		<xs:annotation>
-			<xs:documentation>Visible Light Photography Scan</xs:documentation>
+			<xs:documentation>
+				Individual photograph or video frame from a real-time video photography session.
+				Represents a captured image with associated metadata.
+			</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="parameters" minOccurs="0">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
-									<xs:annotation>
-										<xs:appinfo>
-											<xdat:field>
-												<xdat:relation uniqueComposite="XC_SCAN"/>
-											</xdat:field>
-										</xs:appinfo>
-									</xs:annotation>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
+					<!-- Photography Parameters -->
+					<xs:element name="exposureTime" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Exposure time in milliseconds or as a fraction (1/XXX)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="aperture" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>F-number representing the aperture (e.g., f/2.8, f/5.6)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="50"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="iso" minOccurs="0" type="xs:integer">
+						<xs:annotation>
+							<xs:documentation>ISO sensitivity setting (e.g., 100, 400, 1600)</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+
+					<!-- Image Quality -->
+					<xs:element name="imageQuality" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Overall quality assessment of the photograph</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="excellent"/>
+								<xs:enumeration value="good"/>
+								<xs:enumeration value="acceptable"/>
+								<xs:enumeration value="poor"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="focus" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Focus quality of the image</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="sharp"/>
+								<xs:enumeration value="acceptable"/>
+								<xs:enumeration value="soft"/>
+								<xs:enumeration value="blurred"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="exposure" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Exposure assessment</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="overexposed"/>
+								<xs:enumeration value="correctly_exposed"/>
+								<xs:enumeration value="underexposed"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<!-- Special Markers -->
+					<xs:element name="includedInReport" minOccurs="0" type="xs:boolean">
+						<xs:annotation>
+							<xs:documentation>Whether this image was included in the final clinical report</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+
+					<xs:element name="clinicalNote" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical notes specific to this photograph</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+
+					<xs:element name="markings" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Description of any annotations, measurements, or markings on the image</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
 					</xs:element>
 				</xs:sequence>
 			</xs:extension>
