@@ -39,6 +39,8 @@
 	<xs:element name="OPSession" type="xnat:opSessionData"/>
 	<xs:element name="OPTSession" type="xnat:optSessionData"/>
 	<xs:element name="DMSSession" type="xnat:dmsSessionData"/>
+	<xs:element name="CFMSession" type="xnat:cfmSessionData"/>
+	<xs:element name="PASession" type="xnat:paSessionData"/>
 	<xs:element name="RTSession" type="xnat:rtSessionData"/>
 	<xs:element name="MEGSession" type="xnat:megSessionData"/>
 	<xs:element name="EEGSession" type="xnat:eegSessionData"/>
@@ -74,6 +76,9 @@
 	<xs:element name="OPScan" type="xnat:opScanData"/>
 	<xs:element name="OPTScan" type="xnat:optScanData"/>
 	<xs:element name="DMSScan" type="xnat:dmsScanData"/>
+	<xs:element name="CFMScan" type="xnat:cfmScanData"/>
+	<xs:element name="PAScan" type="xnat:paScanData"/>
+	<xs:element name="ANNScan" type="xnat:annScanData"/>
 	<xs:element name="RTImageScan" type="xnat:rtImageScanData"/>
 	<xs:element name="SCScan" type="xnat:scScanData"/>
 	<xs:element name="SegScan" type="xnat:segScanData"/>
@@ -5872,6 +5877,631 @@ rebinning, 6=FORE)</xs:documentation>
 								</xs:element>
 							</xs:sequence>
 						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="cfmSessionData">
+		<xs:annotation>
+			<xs:documentation>An event in which confocal microscopy images are obtained on a subject</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="microscopeManufacturer" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Manufacturer of the confocal microscope</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="microscopeModel" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Model of the confocal microscope</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="objectiveLens" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Objective lens magnification and type (e.g., 10x, 40x oil immersion)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="laserLine" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Laser line used for excitation (e.g., 405nm, 488nm, 561nm, 633nm)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="laserPower" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Laser power setting as percentage (0-100%)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:integer"/>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="pinholeDiameter" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Pinhole diameter in Airy Units (AU)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="scanMode" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of scanning mode used</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="single_line"/>
+								<xs:enumeration value="frame"/>
+								<xs:enumeration value="z_stack"/>
+								<xs:enumeration value="time_lapse"/>
+								<xs:enumeration value="tile_scan"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="samplePreparation" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Sample preparation method or mounting medium</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="acquisitionDate" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Date of acquisition</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:dateTime"/>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical indication or research purpose for the imaging</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="observations" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>General observations and findings from the imaging session</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="2000"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="cfmScanData">
+		<xs:annotation>
+			<xs:documentation>Individual confocal microscopy image or image stack</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="zStackDepth" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Total depth of z-stack in micrometers</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="sliceThickness" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Optical slice thickness in micrometers</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="pixelSize" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Pixel size in micrometers</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="3"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="frameAveraging" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Number of frames averaged for noise reduction</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:integer"/>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="detectionWavelength" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Detection wavelength range (e.g., 410-480 nm)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="imageClarity" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Overall clarity/quality of the image</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="excellent"/>
+								<xs:enumeration value="good"/>
+								<xs:enumeration value="fair"/>
+								<xs:enumeration value="poor"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="focusQuality" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Assessment of focus quality</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="sharp"/>
+								<xs:enumeration value="acceptable"/>
+								<xs:enumeration value="soft"/>
+								<xs:enumeration value="blurred"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="signalToNoiseRatio" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Measured or estimated signal-to-noise ratio</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="regionOfInterest" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Description of the region of interest imaged</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="clinicalNote" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical notes or observations specific to this image</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="paSessionData">
+		<xs:annotation>
+			<xs:documentation>An event in which photoacoustic imaging is obtained on a subject</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="systemManufacturer" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Manufacturer of the photoacoustic system</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="systemModel" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Model of the photoacoustic system</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="laserWavelength" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Laser wavelength in nanometers (e.g., 532, 694, 780-890)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="laserPulseWidth" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Laser pulse width in nanoseconds</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="laserRepetitionRate" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Laser repetition rate in Hz</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:integer"/>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="transducerType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of ultrasound transducer used</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="single_element"/>
+								<xs:enumeration value="linear_array"/>
+								<xs:enumeration value="circular_array"/>
+								<xs:enumeration value="2d_array"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="transducerFrequency" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Center frequency of transducer in MHz</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="acquisitionMode" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of acquisition mode used</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="2d"/>
+								<xs:enumeration value="3d"/>
+								<xs:enumeration value="4d"/>
+								<xs:enumeration value="doppler"/>
+								<xs:enumeration value="spectroscopic"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="samplingRate" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Data sampling rate in MHz</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="imagingDepth" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Maximum imaging depth in millimeters</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="coupling" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Coupling medium used for ultrasound transmission</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="targetArea" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Anatomical area or region of interest</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical indication or research purpose for imaging</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="findings" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Key findings from the imaging session</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="2000"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="paScanData">
+		<xs:annotation>
+			<xs:documentation>Individual photoacoustic imaging acquisition</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="spatialResolution" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Lateral/axial spatial resolution in micrometers</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="temporalResolution" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Temporal resolution in milliseconds</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="contrast" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Contrast or agent used (if applicable)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="contrastConcentration" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Concentration of contrast agent if used</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="signalIntensity" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Average signal intensity in the image</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="noiseLevelEstimate" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Estimated noise level</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="imageQuality" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Assessment of overall image quality</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="excellent"/>
+								<xs:enumeration value="good"/>
+								<xs:enumeration value="acceptable"/>
+								<xs:enumeration value="poor"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="artfactPresent" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Whether significant artifacts are present</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:boolean"/>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="artifactDescription" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Description of artifacts if present</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="volumetricData" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Whether this is volumetric data (3D or 4D)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:boolean"/>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="clinicalFinding" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical finding or diagnostic information</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="annScanData">
+		<xs:annotation>
+			<xs:documentation>Microscopy bulk simple annotation data - represents annotation or markup data associated with microscopy imaging</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="annotationType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of annotation (e.g., marking, measurement, segmentation, classification)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="marking"/>
+								<xs:enumeration value="measurement"/>
+								<xs:enumeration value="segmentation"/>
+								<xs:enumeration value="classification"/>
+								<xs:enumeration value="region_of_interest"/>
+								<xs:enumeration value="comment"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="annotationTool" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Software or tool used to create the annotation</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="annotationVersion" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Version of the annotation tool or format used</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="annotator" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Name or identifier of the person who created the annotation</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="annotationDateTime" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Date and time when the annotation was created</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:dateTime"/>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="referencedImageID" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>ID of the image being annotated (if applicable)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="annotationContent" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Content or data of the annotation</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="5000"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="annotationConfidence" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Confidence level of the annotation (0-1 or percentage)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+								<xs:minInclusive value="0"/>
+								<xs:maxInclusive value="1"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="annotationStatus" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Status of the annotation (e.g., draft, reviewed, approved)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="draft"/>
+								<xs:enumeration value="reviewed"/>
+								<xs:enumeration value="approved"/>
+								<xs:enumeration value="rejected"/>
+							</xs:restriction>
+						</xs:simpleType>
 					</xs:element>
 				</xs:sequence>
 			</xs:extension>
