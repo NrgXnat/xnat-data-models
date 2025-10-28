@@ -38,6 +38,7 @@
 	<xs:element name="XCVSession" type="xnat:xcvSessionData"/>
 	<xs:element name="OPSession" type="xnat:opSessionData"/>
 	<xs:element name="OPTSession" type="xnat:optSessionData"/>
+	<xs:element name="DMSSession" type="xnat:dmsSessionData"/>
 	<xs:element name="RTSession" type="xnat:rtSessionData"/>
 	<xs:element name="MEGSession" type="xnat:megSessionData"/>
 	<xs:element name="EEGSession" type="xnat:eegSessionData"/>
@@ -72,6 +73,7 @@
 	<xs:element name="XCVScan" type="xnat:xcvScanData"/>
 	<xs:element name="OPScan" type="xnat:opScanData"/>
 	<xs:element name="OPTScan" type="xnat:optScanData"/>
+	<xs:element name="DMSScan" type="xnat:dmsScanData"/>
 	<xs:element name="RTImageScan" type="xnat:rtImageScanData"/>
 	<xs:element name="SCScan" type="xnat:scScanData"/>
 	<xs:element name="SegScan" type="xnat:segScanData"/>
@@ -5529,6 +5531,346 @@ rebinning, 6=FORE)</xs:documentation>
 								</xs:element>
 							</xs:sequence>
 							<xs:attribute name="mean" type="xs:double" use="optional"/>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="dmsSessionData">
+		<xs:annotation>
+			<xs:documentation>An event in which dermoscopy images are obtained on a subject</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="skinRegion" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Anatomical region of the skin being examined - standardized anatomical location</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="face"/>
+								<xs:enumeration value="scalp"/>
+								<xs:enumeration value="neck"/>
+								<xs:enumeration value="chest"/>
+								<xs:enumeration value="back"/>
+								<xs:enumeration value="abdomen"/>
+								<xs:enumeration value="arm"/>
+								<xs:enumeration value="forearm"/>
+								<xs:enumeration value="hand"/>
+								<xs:enumeration value="leg"/>
+								<xs:enumeration value="foot"/>
+								<xs:enumeration value="nail"/>
+								<xs:enumeration value="genital"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="targetMelanoma" minOccurs="0" type="xs:boolean">
+						<xs:annotation>
+							<xs:documentation>Whether this dermoscopy is for melanoma assessment</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical indication for the dermoscopy examination (e.g., rule out melanoma, evaluate changing mole, assess treatment response)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="examinationPurpose" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Primary purpose of the dermoscopy examination</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="screening"/>
+								<xs:enumeration value="diagnostic"/>
+								<xs:enumeration value="monitoring"/>
+								<xs:enumeration value="treatment-planning"/>
+								<xs:enumeration value="follow-up"/>
+								<xs:enumeration value="other"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="examiner" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Name/ID of dermatologist or clinician performing the examination</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="numberOfLesions" minOccurs="0" type="xs:integer">
+						<xs:annotation>
+							<xs:documentation>Total number of skin lesions examined in this session</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<xs:element name="contactMedium" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Contact medium used during examination (e.g., immersion oil, ultrasound gel, water, none)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="environmentalConditions" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Environmental conditions during examination (e.g., temperature, ambient lighting conditions, humidity)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="skinType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Fitzpatrick skin type classification (I-VI) of the subject</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="I"/>
+								<xs:enumeration value="II"/>
+								<xs:enumeration value="III"/>
+								<xs:enumeration value="IV"/>
+								<xs:enumeration value="V"/>
+								<xs:enumeration value="VI"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="imageAnalysisSoftware" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Image analysis software or tools used during the examination</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="255"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="dmsScanData">
+		<xs:annotation>
+			<xs:documentation>Individual dermoscopy image with device, lesion, and diagnostic information</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<!-- Device and Imaging Parameters -->
+					<xs:element name="deviceParameters" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Dermatoscope and imaging device specifications</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="magnification" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Magnification level of the dermatoscope (typical values: 10x, 20x, 40x, 60x) or "variable" if adjustable</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="50"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="lightSource" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Type of light source used for illumination</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:enumeration value="polarized"/>
+											<xs:enumeration value="non-polarized"/>
+											<xs:enumeration value="immersion oil"/>
+											<xs:enumeration value="LED"/>
+											<xs:enumeration value="other"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="dermatoscope" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Dermatoscope model and manufacturer information (e.g., Heine DELTA 20, Welch Allyn DW100)</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="255"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<!-- Lesion Information -->
+					<xs:element name="lesionInfo" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Specific characteristics and identification of the lesion being imaged</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="lesionID" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Unique identifier for the specific skin lesion being imaged</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="100"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="lesionLocation" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>More specific location on the skin region (e.g., left arm medial, face temporal area)</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="255"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="lesionSize" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Size of lesion with unit and dimension specification</xs:documentation>
+									</xs:annotation>
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="xs:float">
+												<xs:attribute name="unit" type="xs:string" use="optional">
+													<xs:annotation>
+														<xs:documentation>Unit of measurement (mm, cm)</xs:documentation>
+													</xs:annotation>
+												</xs:attribute>
+												<xs:attribute name="dimension" type="xs:string" use="optional">
+													<xs:annotation>
+														<xs:documentation>Measurement dimension (diameter, length, width, area)</xs:documentation>
+													</xs:annotation>
+												</xs:attribute>
+											</xs:extension>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<!-- Image Quality Assessment -->
+					<xs:element name="imageClarity" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Quality assessment of the dermoscopy image clarity and diagnostic value</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:enumeration value="excellent"/>
+								<xs:enumeration value="good"/>
+								<xs:enumeration value="fair"/>
+								<xs:enumeration value="poor"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="acquisitionDateTime" minOccurs="0" type="xs:dateTime">
+						<xs:annotation>
+							<xs:documentation>Date and time when the dermoscopy image was acquired</xs:documentation>
+						</xs:annotation>
+					</xs:element>
+					<!-- Diagnostic Findings -->
+					<xs:element name="diagnosticFindings" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical assessment and diagnostic information based on dermoscopy</xs:documentation>
+						</xs:annotation>
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="dermoscopyPattern" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Dermoscopy patterns observed using ABCD criteria and pattern analysis</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:enumeration value="reticular"/>
+											<xs:enumeration value="cobblestone"/>
+											<xs:enumeration value="homogeneous"/>
+											<xs:enumeration value="starburst"/>
+											<xs:enumeration value="parallel-ridge"/>
+											<xs:enumeration value="parallel-furrow"/>
+											<xs:enumeration value="fibrillar"/>
+											<xs:enumeration value="multiple"/>
+											<xs:enumeration value="other"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="pigmentType" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Types of pigmentation present in the lesion</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:enumeration value="brown"/>
+											<xs:enumeration value="black"/>
+											<xs:enumeration value="gray"/>
+											<xs:enumeration value="blue"/>
+											<xs:enumeration value="red"/>
+											<xs:enumeration value="white"/>
+											<xs:enumeration value="multiple"/>
+											<xs:enumeration value="none"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="assessmentScore" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Assessment score based on diagnostic criteria (ABCD, TDS, etc.)</xs:documentation>
+									</xs:annotation>
+									<xs:complexType>
+										<xs:simpleContent>
+											<xs:extension base="xs:float">
+												<xs:attribute name="system" type="xs:string" use="optional">
+													<xs:annotation>
+														<xs:documentation>Scoring system used (ABCD, TDS, Dermoscopy Index, others)</xs:documentation>
+													</xs:annotation>
+												</xs:attribute>
+												<xs:attribute name="interpretation" type="xs:string" use="optional">
+													<xs:annotation>
+														<xs:documentation>Interpretation of the score (benign, suspicious, malignant)</xs:documentation>
+													</xs:annotation>
+												</xs:attribute>
+											</xs:extension>
+										</xs:simpleContent>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="provisionalDiagnosis" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Clinical diagnosis based on dermoscopy findings</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:maxLength value="255"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+								<xs:element name="recommendedAction" minOccurs="0">
+									<xs:annotation>
+										<xs:documentation>Recommended follow-up or management action based on findings</xs:documentation>
+									</xs:annotation>
+									<xs:simpleType>
+										<xs:restriction base="xs:string">
+											<xs:enumeration value="biopsy"/>
+											<xs:enumeration value="excision"/>
+											<xs:enumeration value="follow-up"/>
+											<xs:enumeration value="reassurance"/>
+											<xs:enumeration value="referral"/>
+											<xs:enumeration value="other"/>
+										</xs:restriction>
+									</xs:simpleType>
+								</xs:element>
+							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
 				</xs:sequence>
