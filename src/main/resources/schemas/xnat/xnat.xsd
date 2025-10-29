@@ -44,6 +44,10 @@
 	<xs:element name="RTSession" type="xnat:rtSessionData"/>
 	<xs:element name="MEGSession" type="xnat:megSessionData"/>
 	<xs:element name="EEGSession" type="xnat:eegSessionData"/>
+	<xs:element name="EMGSession" type="xnat:emgSessionData"/>
+	<xs:element name="EOGSession" type="xnat:eogSessionData"/>
+	<xs:element name="RESPSession" type="xnat:respSessionData"/>
+	<xs:element name="POSSession" type="xnat:posSessionData"/>
 	<xs:element name="OtherDicomSession" type="xnat:otherDicomSessionData"/>
 	<xs:element name="SubjectVariables" type="xnat:subjectVariablesData"/>
 	<xs:element name="PETSession" type="xnat:petSessionData"/>
@@ -85,6 +89,10 @@
 	<xs:element name="MRSScan" type="xnat:mrsScanData"/>
 	<xs:element name="MEGScan" type="xnat:megScanData"/>
 	<xs:element name="EEGScan" type="xnat:eegScanData"/>
+	<xs:element name="EMGScan" type="xnat:emgScanData"/>
+	<xs:element name="EOGScan" type="xnat:eogScanData"/>
+	<xs:element name="RESPScan" type="xnat:respScanData"/>
+	<xs:element name="POSScan" type="xnat:posScanData"/>
 	<xs:element name="RGScan" type="xnat:rgScanData"/>
 	<xs:element name="VoiceAudioScan" type="xnat:voiceAudioScanData"/>
 	<xs:element name="OtherDicomScan" type="xnat:otherDicomScanData"/>
@@ -6507,4 +6515,263 @@ rebinning, 6=FORE)</xs:documentation>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
+
+	<!-- EMG (Electromyography) Data Types -->
+	<xs:complexType name="emgSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which electromyography recordings are obtained. EMG measures muscle electrical activity.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="electrodePlacement" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Description of electrode placement and muscle groups measured</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="recordingGain" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Recording gain setting (e.g., 1000V, 5000V)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="filterSettings" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Filter settings applied (e.g., 10-10000 Hz)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical indication for the EMG study</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="emgScanData">
+		<xs:annotation>
+			<xs:documentation>A single EMG scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="muscleGroup" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Muscle group being recorded</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="recordingDuration" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Duration of recording in seconds</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:decimal">
+								<xs:fractionDigits value="2"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<!-- EOG (Electrooculography) Data Types -->
+	<xs:complexType name="eogSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which electrooculography recordings are obtained. EOG measures eye movement and function.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="electrodeType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of electrodes used (e.g., skin, contact lens)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="recordingPurpose" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Purpose of EOG recording (e.g., saccade test, pursuit tracking)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="clinicalIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical indication for the EOG study</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="eogScanData">
+		<xs:annotation>
+			<xs:documentation>A single EOG scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="testType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of EOG test performed</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<!-- RESP (Respiratory Waveform) Data Types -->
+	<xs:complexType name="respSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which respiratory waveform recordings are obtained. Respiratory measurements include breathing rate and patterns.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="sensorType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of respiratory sensor used (e.g., piezo belt, strain gauge)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="respiratoryIndication" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Clinical indication for respiratory monitoring</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="respScanData">
+		<xs:annotation>
+			<xs:documentation>A single respiratory waveform scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="baselineBreathingRate" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Baseline breathing rate in breaths per minute</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:integer"/>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<!-- POS (Body Position Waveform) Data Types -->
+	<xs:complexType name="posSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which body position waveform recordings are obtained. Body position monitoring tracks patient/subject positioning.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="positionSensorType" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Type of position sensor (e.g., accelerometer, position detector)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="monitoringPurpose" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Purpose of position monitoring</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="posScanData">
+		<xs:annotation>
+			<xs:documentation>A single body position waveform scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="positionValue" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Current body position (e.g., supine, prone, left lateral, right lateral)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="100"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
 </xs:schema>
