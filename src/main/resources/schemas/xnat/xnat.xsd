@@ -48,6 +48,7 @@
 	<xs:element name="EOGSession" type="xnat:eogSessionData"/>
 	<xs:element name="RESPSession" type="xnat:respSessionData"/>
 	<xs:element name="POSSession" type="xnat:posSessionData"/>
+	<xs:element name="OBJSession" type="xnat:objSessionData"/>
 	<xs:element name="OtherDicomSession" type="xnat:otherDicomSessionData"/>
 	<xs:element name="SubjectVariables" type="xnat:subjectVariablesData"/>
 	<xs:element name="PETSession" type="xnat:petSessionData"/>
@@ -93,7 +94,9 @@
 	<xs:element name="EOGScan" type="xnat:eogScanData"/>
 	<xs:element name="RESPScan" type="xnat:respScanData"/>
 	<xs:element name="POSScan" type="xnat:posScanData"/>
+	<xs:element name="MTLScan" type="xnat:mtlScanData"/>
 	<xs:element name="RGScan" type="xnat:rgScanData"/>
+	<xs:element name="OBJScan" type="xnat:objScanData"/>
 	<xs:element name="VoiceAudioScan" type="xnat:voiceAudioScanData"/>
 	<xs:element name="OtherDicomScan" type="xnat:otherDicomScanData"/>
 	<xs:element name="ImageRegionResource" type="xnat:regionResource"/>
@@ -6767,6 +6770,98 @@ rebinning, 6=FORE)</xs:documentation>
 							<xs:restriction base="xs:string">
 								<xs:maxLength value="100"/>
 							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="objSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which 3D model encapsulated object files are stored. These are 3D geometric model files in standard formats.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="modelFormat" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Format of the 3D model (e.g., OBJ, STL, STEP)</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="50"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="modelDescription" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Description of the 3D model</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="500"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="objScanData">
+		<xs:annotation>
+			<xs:documentation>A single 3D model encapsulated object file</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="objectName" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Name of the 3D object/model</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="200"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="fileSize" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Size of the model file in bytes</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:long"/>
+						</xs:simpleType>
+					</xs:element>
+				</xs:sequence>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+
+	<xs:complexType name="mtlScanData">
+		<xs:annotation>
+			<xs:documentation>A material library file for 3D models. Material definition files typically accompany OBJ files to define surface properties.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="materialLibraryName" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Name of the material library</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:string">
+								<xs:maxLength value="200"/>
+							</xs:restriction>
+						</xs:simpleType>
+					</xs:element>
+					<xs:element name="materialCount" minOccurs="0">
+						<xs:annotation>
+							<xs:documentation>Number of materials defined in the library</xs:documentation>
+						</xs:annotation>
+						<xs:simpleType>
+							<xs:restriction base="xs:integer"/>
 						</xs:simpleType>
 					</xs:element>
 				</xs:sequence>
