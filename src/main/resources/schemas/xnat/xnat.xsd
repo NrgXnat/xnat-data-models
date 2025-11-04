@@ -4753,9 +4753,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="fully_standardized"/>
-								<xs:enumeration value="partially_standardized"/>
-								<xs:enumeration value="non_standardized"/>
+								<xs:maxLength value="255"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
