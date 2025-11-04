@@ -4324,9 +4324,9 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:simpleType>
 					</xs:element>
 
-					<xs:element name="sedationType" minOccurs="0">
+					<xs:element name="sedationType" minOccurs="0" default="unknown">
 						<xs:annotation>
-							<xs:documentation>Type of sedation used during the procedure</xs:documentation>
+							<xs:documentation>Type of sedation used during the procedure. Defaults to 'unknown' if not specified.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
