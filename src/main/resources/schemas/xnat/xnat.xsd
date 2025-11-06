@@ -4403,15 +4403,13 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 
 					<xs:element name="magnificationLevel" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Magnification level if applicable (e.g., 1x, 2x, 10x)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="50"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
+				<xs:annotation>
+					<xs:documentation>Magnification level (numeric, e.g., 1, 2, 10)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:decimal"/>
+				</xs:simpleType>
+			</xs:element>
 
 					<!-- Image Quality Assessment -->
 					<xs:element name="imageClarity" minOccurs="0">
@@ -5699,13 +5697,7 @@ rebinning, 6=FORE)</xs:documentation>
 								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
-					</xs:element>
-					<xs:element name="acquisitionDateTime" minOccurs="0" type="xs:dateTime">
-						<xs:annotation>
-							<xs:documentation>Date and time when the dermoscopy image was acquired</xs:documentation>
-						</xs:annotation>
-					</xs:element>
-					<!-- Diagnostic Findings -->
+					</xs:element><!-- Diagnostic Findings -->
 					<xs:element name="diagnosticFindings" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Clinical assessment and diagnostic information based on dermoscopy</xs:documentation>
@@ -5942,16 +5934,23 @@ rebinning, 6=FORE)</xs:documentation>
 							<xs:restriction base="xs:integer"/>
 						</xs:simpleType>
 					</xs:element>
-					<xs:element name="detectionWavelength" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Detection wavelength range (e.g., 410-480 nm)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
+					<xs:element name="minDetectionWavelength" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Minimum detection wavelength in nanometers (nm)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:decimal"/>
+				</xs:simpleType>
+			</xs:element>
+
+				<xs:element name="maxDetectionWavelength" minOccurs="0">
+				<xs:annotation>
+					<xs:documentation>Maximum detection wavelength in nanometers (nm)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:decimal"/>
+				</xs:simpleType>
+			</xs:element>
 					<xs:element name="imageClarity" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Overall clarity/quality of the image</xs:documentation>
@@ -6191,15 +6190,13 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:simpleType>
 					</xs:element>
 					<xs:element name="contrastConcentration" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Concentration of contrast agent if used</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
+				<xs:annotation>
+					<xs:documentation>Concentration of contrast agent if used (numeric value with unit, e.g., mg/mL)</xs:documentation>
+				</xs:annotation>
+				<xs:simpleType>
+					<xs:restriction base="xs:decimal"/>
+				</xs:simpleType>
+			</xs:element>
 					<xs:element name="signalIntensity" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Average signal intensity in the image</xs:documentation>
@@ -6230,7 +6227,7 @@ rebinning, 6=FORE)</xs:documentation>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
-					<xs:element name="artfactPresent" minOccurs="0">
+					<xs:element name="artifactPresent" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Whether significant artifacts are present</xs:documentation>
 						</xs:annotation>
@@ -6664,16 +6661,7 @@ rebinning, 6=FORE)</xs:documentation>
 								<xs:maxLength value="200"/>
 							</xs:restriction>
 						</xs:simpleType>
-					</xs:element>
-					<xs:element name="fileSize" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Size of the model file in bytes</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:long"/>
-						</xs:simpleType>
-					</xs:element>
-				</xs:sequence>
+					</xs:element></xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
