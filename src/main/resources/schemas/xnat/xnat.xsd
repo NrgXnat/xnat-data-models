@@ -5700,15 +5700,11 @@ rebinning, 6=FORE)</xs:documentation>
 								</xs:element>
 								<xs:element name="lightSource" minOccurs="0">
 									<xs:annotation>
-										<xs:documentation>Type of light source used for illumination</xs:documentation>
+										<xs:documentation>Type of light source used for illumination. Examples: polarized, non-polarized, immersion oil, LED, halogen, xenon, infrared LED, etc.</xs:documentation>
 									</xs:annotation>
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
-											<xs:enumeration value="polarized"/>
-											<xs:enumeration value="non-polarized"/>
-											<xs:enumeration value="immersion oil"/>
-											<xs:enumeration value="LED"/>
-											<xs:enumeration value="other"/>
+											<xs:maxLength value="255"/>
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
@@ -5779,14 +5775,11 @@ rebinning, 6=FORE)</xs:documentation>
 					<!-- Image Quality Assessment -->
 					<xs:element name="imageClarity" minOccurs="0">
 						<xs:annotation>
-							<xs:documentation>Quality assessment of the dermoscopy image clarity and diagnostic value</xs:documentation>
+							<xs:documentation>Quality assessment of the dermoscopy image clarity and diagnostic value. Examples: excellent, good, fair, poor, acceptable, unacceptable, diagnostic, non-diagnostic, etc.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="excellent"/>
-								<xs:enumeration value="good"/>
-								<xs:enumeration value="fair"/>
-								<xs:enumeration value="poor"/>
+								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -5804,36 +5797,21 @@ rebinning, 6=FORE)</xs:documentation>
 							<xs:sequence>
 								<xs:element name="dermoscopyPattern" minOccurs="0">
 									<xs:annotation>
-										<xs:documentation>Dermoscopy patterns observed using ABCD criteria and pattern analysis</xs:documentation>
+										<xs:documentation>Dermoscopy patterns observed using ABCD criteria and pattern analysis. Examples: reticular, cobblestone, homogeneous, starburst, parallel-ridge, parallel-furrow, fibrillar, negative network, honeycomb, mixed pattern, etc.</xs:documentation>
 									</xs:annotation>
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
-											<xs:enumeration value="reticular"/>
-											<xs:enumeration value="cobblestone"/>
-											<xs:enumeration value="homogeneous"/>
-											<xs:enumeration value="starburst"/>
-											<xs:enumeration value="parallel-ridge"/>
-											<xs:enumeration value="parallel-furrow"/>
-											<xs:enumeration value="fibrillar"/>
-											<xs:enumeration value="multiple"/>
-											<xs:enumeration value="other"/>
+											<xs:maxLength value="255"/>
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
 								<xs:element name="pigmentType" minOccurs="0">
 									<xs:annotation>
-										<xs:documentation>Types of pigmentation present in the lesion</xs:documentation>
+										<xs:documentation>Types of pigmentation present in the lesion. Examples: brown, black, gray, blue, red, white, yellow, orange, multiple, none, etc.</xs:documentation>
 									</xs:annotation>
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
-											<xs:enumeration value="brown"/>
-											<xs:enumeration value="black"/>
-											<xs:enumeration value="gray"/>
-											<xs:enumeration value="blue"/>
-											<xs:enumeration value="red"/>
-											<xs:enumeration value="white"/>
-											<xs:enumeration value="multiple"/>
-											<xs:enumeration value="none"/>
+											<xs:maxLength value="100"/>
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
@@ -5870,16 +5848,11 @@ rebinning, 6=FORE)</xs:documentation>
 								</xs:element>
 								<xs:element name="recommendedAction" minOccurs="0">
 									<xs:annotation>
-										<xs:documentation>Recommended follow-up or management action based on findings</xs:documentation>
+										<xs:documentation>Recommended follow-up or management action based on findings. Examples: biopsy, excision, follow-up, reassurance, referral, monitoring, watchful waiting, etc.</xs:documentation>
 									</xs:annotation>
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
-											<xs:enumeration value="biopsy"/>
-											<xs:enumeration value="excision"/>
-											<xs:enumeration value="follow-up"/>
-											<xs:enumeration value="reassurance"/>
-											<xs:enumeration value="referral"/>
-											<xs:enumeration value="other"/>
+											<xs:maxLength value="255"/>
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
@@ -5957,16 +5930,11 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 					<xs:element name="scanMode" minOccurs="0">
 						<xs:annotation>
-							<xs:documentation>Type of scanning mode used</xs:documentation>
+							<xs:documentation>Type of scanning mode used. Examples: single_line, frame, z_stack, time_lapse, tile_scan, sequential, concurrent, mosaic, etc.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="single_line"/>
-								<xs:enumeration value="frame"/>
-								<xs:enumeration value="z_stack"/>
-								<xs:enumeration value="time_lapse"/>
-								<xs:enumeration value="tile_scan"/>
-								<xs:enumeration value="other"/>
+								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -6184,15 +6152,11 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 					<xs:element name="transducerType" minOccurs="0">
 						<xs:annotation>
-							<xs:documentation>Type of ultrasound transducer used</xs:documentation>
+							<xs:documentation>Type of ultrasound transducer used. Examples: single_element, linear_array, circular_array, 2d_array, phased_array, etc.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="single_element"/>
-								<xs:enumeration value="linear_array"/>
-								<xs:enumeration value="circular_array"/>
-								<xs:enumeration value="2d_array"/>
-								<xs:enumeration value="other"/>
+								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -6208,16 +6172,11 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 					<xs:element name="acquisitionMode" minOccurs="0">
 						<xs:annotation>
-							<xs:documentation>Type of acquisition mode used</xs:documentation>
+							<xs:documentation>Type of acquisition mode used. Examples: 2d, 3d, 4d, doppler, spectroscopic, elastography, etc.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="2d"/>
-								<xs:enumeration value="3d"/>
-								<xs:enumeration value="4d"/>
-								<xs:enumeration value="doppler"/>
-								<xs:enumeration value="spectroscopic"/>
-								<xs:enumeration value="other"/>
+								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -6354,14 +6313,11 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 					<xs:element name="imageQuality" minOccurs="0">
 						<xs:annotation>
-							<xs:documentation>Assessment of overall image quality</xs:documentation>
+							<xs:documentation>Assessment of overall image quality. Examples: excellent, good, acceptable, poor, diagnostic, non-diagnostic, etc.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="excellent"/>
-								<xs:enumeration value="good"/>
-								<xs:enumeration value="acceptable"/>
-								<xs:enumeration value="poor"/>
+								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -6414,17 +6370,11 @@ rebinning, 6=FORE)</xs:documentation>
 				<xs:sequence minOccurs="0">
 					<xs:element name="annotationType" minOccurs="0">
 						<xs:annotation>
-							<xs:documentation>Type of annotation (e.g., marking, measurement, segmentation, classification)</xs:documentation>
+							<xs:documentation>Type of annotation (e.g., marking, measurement, segmentation, classification). Examples: marking, measurement, segmentation, classification, region_of_interest, comment, label, etc.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="marking"/>
-								<xs:enumeration value="measurement"/>
-								<xs:enumeration value="segmentation"/>
-								<xs:enumeration value="classification"/>
-								<xs:enumeration value="region_of_interest"/>
-								<xs:enumeration value="comment"/>
-								<xs:enumeration value="other"/>
+								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -6500,14 +6450,11 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 					<xs:element name="annotationStatus" minOccurs="0">
 						<xs:annotation>
-							<xs:documentation>Status of the annotation (e.g., draft, reviewed, approved)</xs:documentation>
+							<xs:documentation>Status of the annotation (e.g., draft, reviewed, approved). Examples: draft, reviewed, approved, rejected, pending, completed, etc.</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="draft"/>
-								<xs:enumeration value="reviewed"/>
-								<xs:enumeration value="approved"/>
-								<xs:enumeration value="rejected"/>
+								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
