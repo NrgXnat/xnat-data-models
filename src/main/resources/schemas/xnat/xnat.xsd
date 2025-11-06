@@ -5541,12 +5541,7 @@ rebinning, 6=FORE)</xs:documentation>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
-					<xs:element name="numberOfLesions" minOccurs="0" type="xs:integer">
-						<xs:annotation>
-							<xs:documentation>Total number of skin lesions examined in this session</xs:documentation>
-						</xs:annotation>
-					</xs:element>
-					<xs:element name="contactMedium" minOccurs="0">
+	<xs:element name="contactMedium" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Contact medium used during examination (e.g., immersion oil, ultrasound gel, water, none)</xs:documentation>
 						</xs:annotation>
@@ -5687,17 +5682,7 @@ rebinning, 6=FORE)</xs:documentation>
 							</xs:sequence>
 						</xs:complexType>
 					</xs:element>
-					<!-- Image Quality Assessment -->
-					<xs:element name="imageClarity" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Quality assessment of the dermoscopy image clarity and diagnostic value. Examples: excellent, good, fair, poor, acceptable, unacceptable, diagnostic, non-diagnostic, etc.</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element><!-- Diagnostic Findings -->
+					<!-- Diagnostic Findings --><!-- Diagnostic Findings -->
 					<xs:element name="diagnosticFindings" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Clinical assessment and diagnostic information based on dermoscopy</xs:documentation>
@@ -5714,17 +5699,7 @@ rebinning, 6=FORE)</xs:documentation>
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
-								<xs:element name="pigmentType" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Types of pigmentation present in the lesion. Examples: brown, black, gray, blue, red, white, yellow, orange, multiple, none, etc.</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="100"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-								<xs:element name="assessmentScore" minOccurs="0">
+			<xs:element name="assessmentScore" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>Assessment score based on diagnostic criteria (ABCD, TDS, etc.)</xs:documentation>
 									</xs:annotation>
