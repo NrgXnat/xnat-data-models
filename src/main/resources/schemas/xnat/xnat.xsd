@@ -3543,11 +3543,6 @@ rebinning, 6=FORE)</xs:documentation>
 										<xs:documentation>in mA</xs:documentation>
 									</xs:annotation>
 								</xs:element>
-								<xs:element name="exposure" type="xs:float" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>in mA</xs:documentation>
-									</xs:annotation>
-								</xs:element>
 								<xs:element name="filter" type="xs:string" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>Label for the type of filter inserted into the x-ray beam</xs:documentation>
@@ -3871,23 +3866,6 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
-				<xs:sequence minOccurs="0">
-					<xs:element name="parameters" minOccurs="0">
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
-									<xs:annotation>
-										<xs:appinfo>
-											<xdat:field>
-												<xdat:relation uniqueComposite="ECG_SCAN"/>
-											</xdat:field>
-										</xs:appinfo>
-									</xs:annotation>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
@@ -4391,16 +4369,6 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 
 					<!-- Endoscope Position and View -->
-					<xs:element name="endoscopePosition" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Anatomical position or location of the endoscope during capture</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 
 					<xs:element name="magnificationLevel" minOccurs="0">
 				<xs:annotation>
@@ -4412,27 +4380,8 @@ rebinning, 6=FORE)</xs:documentation>
 			</xs:element>
 
 					<!-- Image Quality Assessment -->
-					<xs:element name="imageClarity" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Assessment of image clarity and quality</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 
 					<!-- Special Notes -->
-					<xs:element name="clinicalNote" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical observations specific to this frame</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -4630,15 +4579,6 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 
 					<!-- Lighting Conditions -->
-					<xs:element name="lightSource" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of light source used for illumination</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="255"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 
 					<xs:element name="colorTemperature" minOccurs="0">
 						<xs:annotation>
@@ -4652,15 +4592,6 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 
 					<!-- Photography Purpose and Documentation -->
-					<xs:element name="imagingPurpose" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Primary purpose of the photography session</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 
 					<xs:element name="bodyPart" minOccurs="0">
 						<xs:annotation>
@@ -4752,15 +4683,6 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 
 					<!-- Image Quality -->
-					<xs:element name="imageQuality" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Overall quality assessment of the photograph</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 
 					<xs:element name="focus" minOccurs="0">
 						<xs:annotation>
@@ -4772,33 +4694,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:simpleType>
 					</xs:element>
 
-					<xs:element name="exposure" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Exposure assessment</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
 					<!-- Special Markers -->
-					<xs:element name="includedInReport" minOccurs="0" type="xs:boolean">
-						<xs:annotation>
-							<xs:documentation>Whether this image was included in the final clinical report</xs:documentation>
-						</xs:annotation>
-					</xs:element>
-
-					<xs:element name="clinicalNote" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical notes specific to this photograph</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 
 					<xs:element name="markings" minOccurs="0">
 						<xs:annotation>
@@ -5507,11 +5403,6 @@ rebinning, 6=FORE)</xs:documentation>
 						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
-					<xs:element name="targetMelanoma" minOccurs="0" type="xs:boolean">
-						<xs:annotation>
-							<xs:documentation>Whether this dermoscopy is for melanoma assessment</xs:documentation>
-						</xs:annotation>
-					</xs:element>
 					<xs:element name="clinicalIndication" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Clinical indication for the dermoscopy examination (e.g., rule out melanoma, evaluate changing mole, assess treatment response)</xs:documentation>
@@ -5538,26 +5429,6 @@ rebinning, 6=FORE)</xs:documentation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
 								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-	<xs:element name="contactMedium" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Contact medium used during examination (e.g., immersion oil, ultrasound gel, water, none)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="environmentalConditions" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Environmental conditions during examination (e.g., temperature, ambient lighting conditions, humidity)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -5605,16 +5476,6 @@ rebinning, 6=FORE)</xs:documentation>
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
 											<xs:maxLength value="50"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-								<xs:element name="lightSource" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Type of light source used for illumination. Examples: polarized, non-polarized, immersion oil, LED, halogen, xenon, infrared LED, etc.</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="255"/>
 										</xs:restriction>
 									</xs:simpleType>
 								</xs:element>
@@ -5692,47 +5553,6 @@ rebinning, 6=FORE)</xs:documentation>
 								<xs:element name="dermoscopyPattern" minOccurs="0">
 									<xs:annotation>
 										<xs:documentation>Dermoscopy patterns observed using ABCD criteria and pattern analysis. Examples: reticular, cobblestone, homogeneous, starburst, parallel-ridge, parallel-furrow, fibrillar, negative network, honeycomb, mixed pattern, etc.</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="255"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-			<xs:element name="assessmentScore" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Assessment score based on diagnostic criteria (ABCD, TDS, etc.)</xs:documentation>
-									</xs:annotation>
-									<xs:complexType>
-										<xs:simpleContent>
-											<xs:extension base="xs:float">
-												<xs:attribute name="system" type="xs:string" use="optional">
-													<xs:annotation>
-														<xs:documentation>Scoring system used (ABCD, TDS, Dermoscopy Index, others)</xs:documentation>
-													</xs:annotation>
-												</xs:attribute>
-												<xs:attribute name="interpretation" type="xs:string" use="optional">
-													<xs:annotation>
-														<xs:documentation>Interpretation of the score (benign, suspicious, malignant)</xs:documentation>
-													</xs:annotation>
-												</xs:attribute>
-											</xs:extension>
-										</xs:simpleContent>
-									</xs:complexType>
-								</xs:element>
-								<xs:element name="provisionalDiagnosis" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Clinical diagnosis based on dermoscopy findings</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="255"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-								<xs:element name="recommendedAction" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Recommended follow-up or management action based on findings. Examples: biopsy, excision, follow-up, reassurance, referral, monitoring, watchful waiting, etc.</xs:documentation>
 									</xs:annotation>
 									<xs:simpleType>
 										<xs:restriction base="xs:string">
@@ -5819,16 +5639,6 @@ rebinning, 6=FORE)</xs:documentation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
 								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="samplePreparation" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Sample preparation method or mounting medium</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -5926,24 +5736,6 @@ rebinning, 6=FORE)</xs:documentation>
 					<xs:restriction base="xs:decimal"/>
 				</xs:simpleType>
 			</xs:element>
-					<xs:element name="imageClarity" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Overall clarity/quality of the image</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="focusQuality" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Assessment of focus quality</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 					<xs:element name="signalToNoiseRatio" minOccurs="0">
 						<xs:annotation>
 							<xs:documentation>Measured or estimated signal-to-noise ratio</xs:documentation>
@@ -5961,16 +5753,6 @@ rebinning, 6=FORE)</xs:documentation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
 								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="clinicalNote" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical notes or observations specific to this image</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -6154,16 +5936,6 @@ rebinning, 6=FORE)</xs:documentation>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
-					<xs:element name="contrast" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Contrast or agent used (if applicable)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 					<xs:element name="contrastConcentration" minOccurs="0">
 				<xs:annotation>
 					<xs:documentation>Concentration of contrast agent if used (numeric value with unit, e.g., mg/mL)</xs:documentation>
@@ -6189,16 +5961,6 @@ rebinning, 6=FORE)</xs:documentation>
 						<xs:simpleType>
 							<xs:restriction base="xs:decimal">
 								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="imageQuality" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Assessment of overall image quality. Examples: excellent, good, acceptable, poor, diagnostic, non-diagnostic, etc.</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
@@ -6304,16 +6066,6 @@ rebinning, 6=FORE)</xs:documentation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
 								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="annotationContent" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Content or data of the annotation</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="5000"/>
 							</xs:restriction>
 						</xs:simpleType>
 					</xs:element>
