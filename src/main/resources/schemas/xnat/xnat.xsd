@@ -4243,16 +4243,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="gastroscope"/>
-								<xs:enumeration value="colonoscope"/>
-								<xs:enumeration value="bronchoscope"/>
-								<xs:enumeration value="laryngoscope"/>
-								<xs:enumeration value="cystoscope"/>
-								<xs:enumeration value="duodenoscope"/>
-								<xs:enumeration value="ureteroscope"/>
-								<xs:enumeration value="esophagoscope"/>
-								<xs:enumeration value="other"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4285,13 +4276,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="NTSC"/>
-								<xs:enumeration value="PAL"/>
-								<xs:enumeration value="HD"/>
-								<xs:enumeration value="FullHD"/>
-								<xs:enumeration value="4K"/>
-								<xs:enumeration value="other"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4330,14 +4315,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="none"/>
-								<xs:enumeration value="topical"/>
-								<xs:enumeration value="minimal"/>
-								<xs:enumeration value="moderate"/>
-								<xs:enumeration value="deep"/>
-								<xs:enumeration value="general"/>
-								<xs:enumeration value="unknown"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4442,11 +4420,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="excellent"/>
-								<xs:enumeration value="good"/>
-								<xs:enumeration value="fair"/>
-								<xs:enumeration value="poor"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4642,12 +4616,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="macro"/>
-								<xs:enumeration value="standard"/>
-								<xs:enumeration value="telephoto"/>
-								<xs:enumeration value="wide"/>
-								<xs:enumeration value="other"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4669,14 +4638,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="natural"/>
-								<xs:enumeration value="LED"/>
-								<xs:enumeration value="halogen"/>
-								<xs:enumeration value="fluorescent"/>
-								<xs:enumeration value="flash"/>
-								<xs:enumeration value="polarized"/>
-								<xs:enumeration value="other"/>
-							</xs:restriction>
+						<xs:maxLength value="255"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4698,15 +4660,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="clinical_documentation"/>
-								<xs:enumeration value="surgical_record"/>
-								<xs:enumeration value="treatment_planning"/>
-								<xs:enumeration value="outcome_assessment"/>
-								<xs:enumeration value="research"/>
-								<xs:enumeration value="educational"/>
-								<xs:enumeration value="quality_control"/>
-								<xs:enumeration value="other"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4806,11 +4760,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="excellent"/>
-								<xs:enumeration value="good"/>
-								<xs:enumeration value="acceptable"/>
-								<xs:enumeration value="poor"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4820,11 +4770,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="sharp"/>
-								<xs:enumeration value="acceptable"/>
-								<xs:enumeration value="soft"/>
-								<xs:enumeration value="blurred"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -4834,10 +4780,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="overexposed"/>
-								<xs:enumeration value="correctly_exposed"/>
-								<xs:enumeration value="underexposed"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 
@@ -5563,21 +5506,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="face"/>
-								<xs:enumeration value="scalp"/>
-								<xs:enumeration value="neck"/>
-								<xs:enumeration value="chest"/>
-								<xs:enumeration value="back"/>
-								<xs:enumeration value="abdomen"/>
-								<xs:enumeration value="arm"/>
-								<xs:enumeration value="forearm"/>
-								<xs:enumeration value="hand"/>
-								<xs:enumeration value="leg"/>
-								<xs:enumeration value="foot"/>
-								<xs:enumeration value="nail"/>
-								<xs:enumeration value="genital"/>
-								<xs:enumeration value="other"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 					<xs:element name="targetMelanoma" minOccurs="0" type="xs:boolean">
@@ -5601,13 +5530,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="screening"/>
-								<xs:enumeration value="diagnostic"/>
-								<xs:enumeration value="monitoring"/>
-								<xs:enumeration value="treatment-planning"/>
-								<xs:enumeration value="follow-up"/>
-								<xs:enumeration value="other"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 					<xs:element name="examiner" minOccurs="0">
@@ -5651,13 +5574,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="I"/>
-								<xs:enumeration value="II"/>
-								<xs:enumeration value="III"/>
-								<xs:enumeration value="IV"/>
-								<xs:enumeration value="V"/>
-								<xs:enumeration value="VI"/>
-							</xs:restriction>
+						<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 					<xs:element name="imageAnalysisSoftware" minOccurs="0">
@@ -6041,11 +5958,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="excellent"/>
-								<xs:enumeration value="good"/>
-								<xs:enumeration value="fair"/>
-								<xs:enumeration value="poor"/>
-							</xs:restriction>
+								<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 					<xs:element name="focusQuality" minOccurs="0">
@@ -6054,11 +5967,7 @@ rebinning, 6=FORE)</xs:documentation>
 						</xs:annotation>
 						<xs:simpleType>
 							<xs:restriction base="xs:string">
-								<xs:enumeration value="sharp"/>
-								<xs:enumeration value="acceptable"/>
-								<xs:enumeration value="soft"/>
-								<xs:enumeration value="blurred"/>
-							</xs:restriction>
+								<xs:maxLength value="100"/></xs:restriction>
 						</xs:simpleType>
 					</xs:element>
 					<xs:element name="signalToNoiseRatio" minOccurs="0">
