@@ -4533,113 +4533,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<!-- Camera Device Information -->
-					<xs:element name="cameraManufacturer" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Manufacturer of the camera/imaging device</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<xs:element name="cameraModel" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Model name or number of the camera</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<!-- Photography Parameters -->
-					<xs:element name="lensType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of lens used (e.g., macro, standard, telephoto)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<xs:element name="focalLength" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Focal length of the lens in millimeters</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<!-- Lighting Conditions -->
-
-					<xs:element name="colorTemperature" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Color temperature in Kelvin (K) if known</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="50"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<!-- Photography Purpose and Documentation -->
-
-					<xs:element name="bodyPart" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Body part or area being photographed</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<!-- Clinical Information -->
-					<xs:element name="clinicalIndication" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical reason or indication for the photography</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<xs:element name="observations" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical observations documented in the photography session</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="2000"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<xs:element name="standardizationLevel" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>
-								Degree to which the photography followed standardized protocols
-								for consistency and comparability
-							</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -4654,58 +4547,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<!-- Photography Parameters -->
-					<xs:element name="exposureTime" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Exposure time in milliseconds or as a fraction (1/XXX)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="aperture" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>F-number representing the aperture (e.g., f/2.8, f/5.6)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="50"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<xs:element name="iso" minOccurs="0" type="xs:integer">
-						<xs:annotation>
-							<xs:documentation>ISO sensitivity setting (e.g., 100, 400, 1600)</xs:documentation>
-						</xs:annotation>
-					</xs:element>
-
-					<!-- Image Quality -->
-
-					<xs:element name="focus" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Focus quality of the image</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-
-					<!-- Special Markers -->
-
-					<xs:element name="markings" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Description of any annotations, measurements, or markings on the image</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -5394,63 +5235,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="skinRegion" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Anatomical region of the skin being examined - standardized anatomical location</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="clinicalIndication" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical indication for the dermoscopy examination (e.g., rule out melanoma, evaluate changing mole, assess treatment response)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="examinationPurpose" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Primary purpose of the dermoscopy examination</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="examiner" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Name/ID of dermatologist or clinician performing the examination</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="skinType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Fitzpatrick skin type classification (I-VI) of the subject</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-						<xs:maxLength value="100"/></xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="imageAnalysisSoftware" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Image analysis software or tools used during the examination</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -5462,107 +5246,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<!-- Device and Imaging Parameters -->
-					<xs:element name="deviceParameters" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Dermatoscope and imaging device specifications</xs:documentation>
-						</xs:annotation>
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="magnification" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Magnification level of the dermatoscope (typical values: 10x, 20x, 40x, 60x) or "variable" if adjustable</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="50"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-								<xs:element name="dermatoscope" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Dermatoscope model and manufacturer information (e.g., Heine DELTA 20, Welch Allyn DW100)</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="255"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-					<!-- Lesion Information -->
-					<xs:element name="lesionInfo" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Specific characteristics and identification of the lesion being imaged</xs:documentation>
-						</xs:annotation>
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="lesionID" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Unique identifier for the specific skin lesion being imaged</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="100"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-								<xs:element name="lesionLocation" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>More specific location on the skin region (e.g., left arm medial, face temporal area)</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="255"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-								<xs:element name="lesionSize" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Size of lesion with unit and dimension specification</xs:documentation>
-									</xs:annotation>
-									<xs:complexType>
-										<xs:simpleContent>
-											<xs:extension base="xs:float">
-												<xs:attribute name="unit" type="xs:string" use="optional">
-													<xs:annotation>
-														<xs:documentation>Unit of measurement (mm, cm)</xs:documentation>
-													</xs:annotation>
-												</xs:attribute>
-												<xs:attribute name="dimension" type="xs:string" use="optional">
-													<xs:annotation>
-														<xs:documentation>Measurement dimension (diameter, length, width, area)</xs:documentation>
-													</xs:annotation>
-												</xs:attribute>
-											</xs:extension>
-										</xs:simpleContent>
-									</xs:complexType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
-					<!-- Diagnostic Findings --><!-- Diagnostic Findings -->
-					<xs:element name="diagnosticFindings" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical assessment and diagnostic information based on dermoscopy</xs:documentation>
-						</xs:annotation>
-						<xs:complexType>
-							<xs:sequence>
-								<xs:element name="dermoscopyPattern" minOccurs="0">
-									<xs:annotation>
-										<xs:documentation>Dermoscopy patterns observed using ABCD criteria and pattern analysis. Examples: reticular, cobblestone, homogeneous, starburst, parallel-ridge, parallel-furrow, fibrillar, negative network, honeycomb, mixed pattern, etc.</xs:documentation>
-									</xs:annotation>
-									<xs:simpleType>
-										<xs:restriction base="xs:string">
-											<xs:maxLength value="255"/>
-										</xs:restriction>
-									</xs:simpleType>
-								</xs:element>
-							</xs:sequence>
-						</xs:complexType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -5574,102 +5257,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="microscopeManufacturer" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Manufacturer of the confocal microscope</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="microscopeModel" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Model of the confocal microscope</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="objectiveLens" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Objective lens magnification and type (e.g., 10x, 40x oil immersion)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="laserLine" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Laser line used for excitation (e.g., 405nm, 488nm, 561nm, 633nm)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="laserPower" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Laser power setting as percentage (0-100%)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:integer"/>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="pinholeDiameter" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Pinhole diameter in Airy Units (AU)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="scanMode" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of scanning mode used. Examples: single_line, frame, z_stack, time_lapse, tile_scan, sequential, concurrent, mosaic, etc.</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="acquisitionDate" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Date of acquisition</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:dateTime"/>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="clinicalIndication" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical indication or research purpose for the imaging</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="observations" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>General observations and findings from the imaging session</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="2000"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -5681,81 +5268,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="zStackDepth" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Total depth of z-stack in micrometers</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="sliceThickness" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Optical slice thickness in micrometers</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="pixelSize" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Pixel size in micrometers</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="3"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="frameAveraging" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Number of frames averaged for noise reduction</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:integer"/>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="minDetectionWavelength" minOccurs="0">
-				<xs:annotation>
-					<xs:documentation>Minimum detection wavelength in nanometers (nm)</xs:documentation>
-				</xs:annotation>
-				<xs:simpleType>
-					<xs:restriction base="xs:decimal"/>
-				</xs:simpleType>
-			</xs:element>
-
-				<xs:element name="maxDetectionWavelength" minOccurs="0">
-				<xs:annotation>
-					<xs:documentation>Maximum detection wavelength in nanometers (nm)</xs:documentation>
-				</xs:annotation>
-				<xs:simpleType>
-					<xs:restriction base="xs:decimal"/>
-				</xs:simpleType>
-			</xs:element>
-					<xs:element name="signalToNoiseRatio" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Measured or estimated signal-to-noise ratio</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="regionOfInterest" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Description of the region of interest imaged</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -5767,144 +5279,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="systemManufacturer" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Manufacturer of the photoacoustic system</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="systemModel" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Model of the photoacoustic system</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="laserWavelength" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Laser wavelength in nanometers (e.g., 532, 694, 780-890)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="laserPulseWidth" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Laser pulse width in nanoseconds</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="laserRepetitionRate" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Laser repetition rate in Hz</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:integer"/>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="transducerType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of ultrasound transducer used. Examples: single_element, linear_array, circular_array, 2d_array, phased_array, etc.</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="transducerFrequency" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Center frequency of transducer in MHz</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="acquisitionMode" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of acquisition mode used. Examples: 2d, 3d, 4d, doppler, spectroscopic, elastography, etc.</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="samplingRate" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Data sampling rate in MHz</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="imagingDepth" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Maximum imaging depth in millimeters</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="coupling" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Coupling medium used for ultrasound transmission</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="targetArea" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Anatomical area or region of interest</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="clinicalIndication" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical indication or research purpose for imaging</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="findings" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Key findings from the imaging session</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="2000"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -5916,90 +5290,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="spatialResolution" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Lateral/axial spatial resolution in micrometers</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="temporalResolution" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Temporal resolution in milliseconds</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="contrastConcentration" minOccurs="0">
-				<xs:annotation>
-					<xs:documentation>Concentration of contrast agent if used (numeric value with unit, e.g., mg/mL)</xs:documentation>
-				</xs:annotation>
-				<xs:simpleType>
-					<xs:restriction base="xs:decimal"/>
-				</xs:simpleType>
-			</xs:element>
-					<xs:element name="signalIntensity" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Average signal intensity in the image</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="noiseLevelEstimate" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Estimated noise level</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="artifactPresent" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Whether significant artifacts are present</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:boolean"/>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="artifactDescription" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Description of artifacts if present</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="volumetricData" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Whether this is volumetric data (3D or 4D)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:boolean"/>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="clinicalFinding" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical finding or diagnostic information</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6011,86 +5301,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="annotationType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of annotation (e.g., marking, measurement, segmentation, classification). Examples: marking, measurement, segmentation, classification, region_of_interest, comment, label, etc.</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="annotationTool" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Software or tool used to create the annotation</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="annotationVersion" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Version of the annotation tool or format used</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="annotator" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Name or identifier of the person who created the annotation</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="annotationDateTime" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Date and time when the annotation was created</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:dateTime"/>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="referencedImageID" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>ID of the image being annotated (if applicable)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="255"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="annotationConfidence" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Confidence level of the annotation (0-1 or percentage)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-								<xs:minInclusive value="0"/>
-								<xs:maxInclusive value="1"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="annotationStatus" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Status of the annotation (e.g., draft, reviewed, approved). Examples: draft, reviewed, approved, rejected, pending, completed, etc.</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6102,46 +5312,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="electrodePlacement" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Description of electrode placement and muscle groups measured</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="recordingGain" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Recording gain setting (e.g., 1000V, 5000V)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="filterSettings" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Filter settings applied (e.g., 10-10000 Hz)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="clinicalIndication" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical indication for the EMG study</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6153,26 +5323,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="muscleGroup" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Muscle group being recorded</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="recordingDuration" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Duration of recording in seconds</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:decimal">
-								<xs:fractionDigits value="2"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6184,36 +5334,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="electrodeType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of electrodes used (e.g., skin, contact lens)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="recordingPurpose" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Purpose of EOG recording (e.g., saccade test, pursuit tracking)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="clinicalIndication" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical indication for the EOG study</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6225,16 +5345,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="testType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of EOG test performed</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6246,26 +5356,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="sensorType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of respiratory sensor used (e.g., piezo belt, strain gauge)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="respiratoryIndication" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Clinical indication for respiratory monitoring</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6277,14 +5367,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="baselineBreathingRate" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Baseline breathing rate in breaths per minute</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:integer"/>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6296,26 +5378,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="positionSensorType" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Type of position sensor (e.g., accelerometer, position detector)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="monitoringPurpose" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Purpose of position monitoring</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6327,16 +5389,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="positionValue" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Current body position (e.g., supine, prone, left lateral, right lateral)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="100"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6348,26 +5400,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="modelFormat" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Format of the 3D model (e.g., OBJ, STL, STEP)</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="50"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="modelDescription" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Description of the 3D model</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="500"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -6379,16 +5411,7 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="objectName" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Name of the 3D object/model</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="200"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element></xs:sequence>
+				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
@@ -6399,24 +5422,6 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
-					<xs:element name="materialLibraryName" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Name of the material library</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:string">
-								<xs:maxLength value="200"/>
-							</xs:restriction>
-						</xs:simpleType>
-					</xs:element>
-					<xs:element name="materialCount" minOccurs="0">
-						<xs:annotation>
-							<xs:documentation>Number of materials defined in the library</xs:documentation>
-						</xs:annotation>
-						<xs:simpleType>
-							<xs:restriction base="xs:integer"/>
-						</xs:simpleType>
-					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
