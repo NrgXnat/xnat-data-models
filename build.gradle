@@ -254,7 +254,7 @@ task sourceJar(type: Jar, dependsOn: classes) {
     manifest {
         from gitManifest
     }
-    classifier "sources"
+    archiveClassifier.set("sources")
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
@@ -262,7 +262,7 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
     manifest {
         from gitManifest
     }
-    classifier "javadoc"
+    archiveClassifier.set("javadoc")
 }
 
 jar {
