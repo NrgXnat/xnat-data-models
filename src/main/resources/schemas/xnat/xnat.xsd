@@ -3871,6 +3871,23 @@ rebinning, 6=FORE)</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
+				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="ECG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
 	</xs:complexType>
@@ -4222,14 +4239,26 @@ rebinning, 6=FORE)</xs:documentation>
 	</xs:complexType>
 	<xs:complexType name="esScanData">
 		<xs:annotation>
-			<xs:documentation>
-				Individual endoscopy video frame or image within an endoscopy session.
-				Represents a captured moment from the video stream with associated metadata.
-			</xs:documentation>
+			<xs:documentation>Visible Light Endoscopy Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="ES_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -4387,14 +4416,26 @@ rebinning, 6=FORE)</xs:documentation>
 	</xs:complexType>
 	<xs:complexType name="xcScanData">
 		<xs:annotation>
-			<xs:documentation>
-				Individual photograph or video frame from a real-time video photography session.
-				Represents a captured image with associated metadata.
-			</xs:documentation>
+			<xs:documentation>Visible Light Photography Scan</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="XC_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -4961,6 +5002,26 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData">
 				<xs:sequence>
+					<xs:element name="dataFormatVersion" type="xs:string" minOccurs="0"/>
+					<xs:element name="numberOfChannels" type="xs:integer" minOccurs="0"/>
+					<xs:element name="samplingRate" minOccurs="0">
+						<xs:complexType>
+							<xs:simpleContent>
+								<xs:extension base="xs:float">
+									<xs:attribute name="units" type="xs:string"/>
+								</xs:extension>
+							</xs:simpleContent>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="samplingInterval" minOccurs="0">
+						<xs:complexType>
+							<xs:simpleContent>
+								<xs:extension base="xs:float">
+									<xs:attribute name="units" type="xs:string"/>
+								</xs:extension>
+							</xs:simpleContent>
+						</xs:complexType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
@@ -4972,6 +5033,86 @@ rebinning, 6=FORE)</xs:documentation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageScanData">
 				<xs:sequence minOccurs="0">
+					<xs:element name="parameters" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="numberOfDataRecords" type="xs:integer" minOccurs="0"/>
+								<xs:element name="dataRecord" minOccurs="0">
+									<xs:complexType>
+										<xs:attribute name="units" type="xs:string"/>
+										<xs:attribute name="duration" type="xs:float"/>
+									</xs:complexType>
+								</xs:element>
+								<xs:element name="addParam" type="xnat:addField" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:field>
+												<xdat:relation uniqueComposite="EEG_SCAN"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="channels" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="channel" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:element displayIdentifiers="name"/>
+											<xdat:field>
+												<xdat:relation uniqueComposite="scan_id_fk" relationType="single"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+									<xs:complexType>
+										<xs:sequence>
+											<xs:element name="resolution" type="xs:float" minOccurs="0"/>
+											<xs:element name="lowCutOff" type="xs:string" minOccurs="0"/>
+											<xs:element name="highCutOff" type="xs:string" minOccurs="0"/>
+											<xs:element name="notch" type="xs:string" minOccurs="0"/>
+										</xs:sequence>
+										<xs:attribute name="name" type="xs:string">
+											<xs:annotation>
+												<xs:appinfo>
+													<xdat:field uniqueComposite="scan_id_fk"/>
+												</xs:appinfo>
+											</xs:annotation>
+										</xs:attribute>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+						</xs:complexType>
+					</xs:element>
+					<xs:element name="softwareFiltersImpedances" minOccurs="0">
+						<xs:complexType>
+							<xs:sequence>
+								<xs:element name="impedance" minOccurs="0" maxOccurs="unbounded">
+									<xs:annotation>
+										<xs:appinfo>
+											<xdat:element displayIdentifiers="name"/>
+											<xdat:field>
+												<xdat:relation uniqueComposite="scan_imp_id_fk" relationType="single"/>
+											</xdat:field>
+										</xs:appinfo>
+									</xs:annotation>
+									<xs:complexType>
+										<xs:attribute name="name" type="xs:string">
+											<xs:annotation>
+												<xs:appinfo>
+													<xdat:field uniqueComposite="scan_imp_id_fk"/>
+												</xs:appinfo>
+											</xs:annotation>
+										</xs:attribute>
+										<xs:attribute name="value" type="xs:string"/>
+									</xs:complexType>
+								</xs:element>
+							</xs:sequence>
+							<xs:attribute name="mean" type="xs:double" use="optional"/>
+						</xs:complexType>
+					</xs:element>
 				</xs:sequence>
 			</xs:extension>
 		</xs:complexContent>
