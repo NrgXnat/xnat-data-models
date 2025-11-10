@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.9.3-SNAPSHOT"
+        vXnat = "1.9.3-RC-SNAPSHOT"
     }
 }
 
@@ -26,7 +26,7 @@ plugins {
     id "io.franzbecker.gradle-lombok" version "5.0.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
-    id "org.nrg.xdat.build.xdat-data-builder" version "1.9.3-SNAPSHOT"
+    id "org.nrg.xdat.build.xdat-data-builder" version "1.9.3-RC-SNAPSHOT"
 }
 
 group "org.nrg.xnat"
