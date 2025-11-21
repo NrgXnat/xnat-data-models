@@ -9,7 +9,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.9.2"
+        vXnat = "1.9.3-RC-SNAPSHOT"
     }
 }
 
@@ -26,7 +26,7 @@ plugins {
     id "io.franzbecker.gradle-lombok" version "5.0.0"
     id "io.spring.dependency-management" version "1.0.11.RELEASE"
     id "net.linguica.maven-settings" version "0.5"
-    id "org.nrg.xdat.build.xdat-data-builder" version "1.9.2"
+    id "org.nrg.xdat.build.xdat-data-builder" version "1.9.3-RC-SNAPSHOT"
 }
 
 group "org.nrg.xnat"
@@ -254,7 +254,7 @@ task sourceJar(type: Jar, dependsOn: classes) {
     manifest {
         from gitManifest
     }
-    classifier "sources"
+    archiveClassifier.set("sources")
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
@@ -262,7 +262,7 @@ task javadocJar(type: Jar, dependsOn: javadoc) {
     manifest {
         from gitManifest
     }
-    classifier "javadoc"
+    archiveClassifier.set("javadoc")
 }
 
 jar {
