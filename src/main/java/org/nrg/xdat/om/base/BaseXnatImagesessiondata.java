@@ -9,6 +9,7 @@
 package org.nrg.xdat.om.base;
 
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.Lists;
 import org.apache.commons.lang3.StringUtils;
 import org.nrg.transaction.OperationI;
 import org.nrg.transaction.RollbackException;
@@ -34,6 +35,7 @@ import org.nrg.xdat.shared.OmUtils;
 import org.nrg.xft.ItemI;
 import org.nrg.xft.XFTItem;
 import org.nrg.xft.XFTTable;
+import org.nrg.xft.collections.ItemCollection;
 import org.nrg.xft.db.MaterializedView;
 import org.nrg.xft.db.PoolDBUtils;
 import org.nrg.xft.event.EventDetails;
@@ -41,6 +43,8 @@ import org.nrg.xft.event.EventMetaI;
 import org.nrg.xft.event.EventUtils;
 import org.nrg.xft.exception.*;
 import org.nrg.xft.search.CriteriaCollection;
+import org.nrg.xft.search.ItemSearch;
+import org.nrg.xft.search.SQLClause;
 import org.nrg.xft.search.TableSearch;
 import org.nrg.xft.security.UserI;
 import org.nrg.xft.utils.FileTracker;
@@ -59,6 +63,7 @@ import org.nrg.xnat.utils.CatalogUtils;
 import java.io.File;
 import java.io.Serial;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.text.NumberFormat;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -93,8 +98,9 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
     private List<XnatImagescandataI> scans = null;
 
     protected List<XnatImageassessordataI> minLoadAssessors = null;
+    private Collection<XnatImagescandataI> _fastScans;
 
-	public BaseXnatImagesessiondata(ItemI item)
+    public BaseXnatImagesessiondata(ItemI item)
 	{
 		super(item);
 	}
@@ -721,6 +727,71 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
         // }
         return s;
     }
+
+    public <A extends org.nrg.xdat.model.XnatImagescandataI> List<A> getScans_fast(){
+        if (null == _fastScans) {
+            _fastScans = new ArrayList();
+            try {
+                //this implementation speads thing up by getting all of the matched scan ids in 1 query and passing that directly into WrapItems.
+                final XFTTable table = XFTTable.ExecutePS("SELECT xnat_imageScanData_id FROM xnat_imageScandata scan WHERE scan.image_session_id=?", new SQLClause.ParamValue(this.getId(), Types.VARCHAR));
+                if(table!=null && table.size()>0){
+                    final  List<List<ItemSearch.IdentifierResults>> xScanIds=new ArrayList<>();
+
+                    table.toArrayListOfLists().forEach(list -> {
+                        try {
+                            List<ItemSearch.IdentifierResults> match = new ArrayList<>();
+                            match.add(new ItemSearch.IdentifierResults(list.get(0), "xnat_imageScanData_id"));
+                            xScanIds.add(match);
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+
+                    final XFTItem session = this.getItem();
+
+                    //create the XFTItems without setting a user in the search.  This delays the security check 'canRead'
+                    //on scan's the canRead often ends up calling getImageSessionData() to check the parent session.  If that happens
+                    //before the session has been set, then it will be queried from the database for each scan (over and over)
+                    //on a scan with 200 scans this adds up
+                    //so, this 'fast' implementation is mainly about refactoring that search logic so that we can set the session object in the scan
+                    //before canRead happens
+                    final ItemSearch scanSearch = new ItemSearch();
+                    scanSearch.setElement("xnat:imageScanData");
+                    scanSearch.setAllowMultiples(true);
+                    final ArrayList<ItemI> matchedScans= scanSearch.getItemsFromKeys(xScanIds,null).getItems();
+
+                    matchedScans.forEach(item->{
+                        item.getItem().setParent(session);
+                        item.getItem().setUser(getUser());
+
+                        final XnatImagescandata scan = (XnatImagescandata) BaseElement.GetGeneratedItem(item);
+                        scan.setImageSessionData((XnatImagesessiondata) this);
+                        try {
+                            if(Permissions.canRead(getUser(),scan)){
+                                _fastScans.add(scan);
+                            }
+                        } catch (Exception e) {
+                            throw new RuntimeException(e);
+                        }
+                    });
+                }
+            } catch (Throwable e) {
+                logger.error("", e);
+                _fastScans= super.getScans_scan();
+            }
+        }
+
+        return (List<A>) _fastScans;
+    }
+
+    /**
+     * scans/scan
+     * @return Returns an List of org.nrg.xdat.om.XnatImagescandataI
+     */
+    public <A extends org.nrg.xdat.model.XnatImagescandataI> List<A> getScans_scan() {
+        return getScans_fast();
+    }
+
 
     public Collection<XnatImagescandataI> getSortedScans() {
         if (null == scans) {
@@ -2942,4 +3013,6 @@ public abstract class BaseXnatImagesessiondata extends AutoXnatImagesessiondata 
             return e.getMessage();
         }
     }
+
+
 }
