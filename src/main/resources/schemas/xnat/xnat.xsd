@@ -38,9 +38,17 @@
 	<xs:element name="XCVSession" type="xnat:xcvSessionData"/>
 	<xs:element name="OPSession" type="xnat:opSessionData"/>
 	<xs:element name="OPTSession" type="xnat:optSessionData"/>
+	<xs:element name="DMSSession" type="xnat:dmsSessionData"/>
+	<xs:element name="CFMSession" type="xnat:cfmSessionData"/>
+	<xs:element name="PASession" type="xnat:paSessionData"/>
 	<xs:element name="RTSession" type="xnat:rtSessionData"/>
 	<xs:element name="MEGSession" type="xnat:megSessionData"/>
 	<xs:element name="EEGSession" type="xnat:eegSessionData"/>
+	<xs:element name="EMGSession" type="xnat:emgSessionData"/>
+	<xs:element name="EOGSession" type="xnat:eogSessionData"/>
+	<xs:element name="RESPSession" type="xnat:respSessionData"/>
+	<xs:element name="POSSession" type="xnat:posSessionData"/>
+	<xs:element name="OBJSession" type="xnat:objSessionData"/>
 	<xs:element name="OtherDicomSession" type="xnat:otherDicomSessionData"/>
 	<xs:element name="SubjectVariables" type="xnat:subjectVariablesData"/>
 	<xs:element name="PETSession" type="xnat:petSessionData"/>
@@ -72,13 +80,23 @@
 	<xs:element name="XCVScan" type="xnat:xcvScanData"/>
 	<xs:element name="OPScan" type="xnat:opScanData"/>
 	<xs:element name="OPTScan" type="xnat:optScanData"/>
+	<xs:element name="DMSScan" type="xnat:dmsScanData"/>
+	<xs:element name="CFMScan" type="xnat:cfmScanData"/>
+	<xs:element name="PAScan" type="xnat:paScanData"/>
+	<xs:element name="ANNScan" type="xnat:annScanData"/>
 	<xs:element name="RTImageScan" type="xnat:rtImageScanData"/>
 	<xs:element name="SCScan" type="xnat:scScanData"/>
 	<xs:element name="SegScan" type="xnat:segScanData"/>
 	<xs:element name="MRSScan" type="xnat:mrsScanData"/>
 	<xs:element name="MEGScan" type="xnat:megScanData"/>
 	<xs:element name="EEGScan" type="xnat:eegScanData"/>
+	<xs:element name="EMGScan" type="xnat:emgScanData"/>
+	<xs:element name="EOGScan" type="xnat:eogScanData"/>
+	<xs:element name="RESPScan" type="xnat:respScanData"/>
+	<xs:element name="POSScan" type="xnat:posScanData"/>
+	<xs:element name="MTLScan" type="xnat:mtlScanData"/>
 	<xs:element name="RGScan" type="xnat:rgScanData"/>
+	<xs:element name="OBJScan" type="xnat:objScanData"/>
 	<xs:element name="VoiceAudioScan" type="xnat:voiceAudioScanData"/>
 	<xs:element name="OtherDicomScan" type="xnat:otherDicomScanData"/>
 	<xs:element name="ImageRegionResource" type="xnat:regionResource"/>
@@ -4207,7 +4225,10 @@ rebinning, 6=FORE)</xs:documentation>
 	</xs:complexType>
 	<xs:complexType name="esSessionData">
 		<xs:annotation>
-			<xs:documentation>Visible Light Endoscopy Session</xs:documentation>
+			<xs:documentation>
+				Real-time endoscopy video imaging session containing multiple endoscopic video frames and associated clinical data.
+				Represents a complete endoscopic procedure with potentially multiple video files and images.
+			</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData"/>
@@ -4377,7 +4398,11 @@ rebinning, 6=FORE)</xs:documentation>
 	</xs:complexType>
 	<xs:complexType name="xcSessionData">
 		<xs:annotation>
-			<xs:documentation>Visible Light Photography Session</xs:documentation>
+			<xs:documentation>
+				Real-time video photography imaging session containing photographic video sequences
+				and associated clinical documentation. Typically used for clinical photography,
+				surgical documentation, or other medical imaging photography.
+			</xs:documentation>
 		</xs:annotation>
 		<xs:complexContent>
 			<xs:extension base="xnat:imageSessionData"/>
@@ -5084,6 +5109,150 @@ rebinning, 6=FORE)</xs:documentation>
 					</xs:element>
 				</xs:sequence>
 			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="dmsSessionData">
+		<xs:annotation>
+			<xs:documentation>An event in which dermoscopy images are obtained on a subject</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="dmsScanData">
+		<xs:annotation>
+			<xs:documentation>Individual dermoscopy image with device, lesion, and diagnostic information</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="cfmSessionData">
+		<xs:annotation>
+			<xs:documentation>An event in which confocal microscopy images are obtained on a subject</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="cfmScanData">
+		<xs:annotation>
+			<xs:documentation>Individual confocal microscopy image or image stack</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="paSessionData">
+		<xs:annotation>
+			<xs:documentation>An event in which photoacoustic imaging is obtained on a subject</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="paScanData">
+		<xs:annotation>
+			<xs:documentation>Individual photoacoustic imaging acquisition</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="annScanData">
+		<xs:annotation>
+			<xs:documentation>Microscopy bulk simple annotation data - represents annotation or markup data associated with microscopy imaging</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="emgSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which electromyography recordings are obtained. EMG measures muscle electrical activity.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="emgScanData">
+		<xs:annotation>
+			<xs:documentation>A single EMG scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="eogSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which electrooculography recordings are obtained. EOG measures eye movement and function.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="eogScanData">
+		<xs:annotation>
+			<xs:documentation>A single EOG scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="respSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which respiratory waveform recordings are obtained. Respiratory measurements include breathing rate and patterns.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="respScanData">
+		<xs:annotation>
+			<xs:documentation>A single respiratory waveform scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="posSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which body position waveform recordings are obtained. Body position monitoring tracks patient/subject positioning.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="posScanData">
+		<xs:annotation>
+			<xs:documentation>A single body position waveform scan or recording</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="objSessionData">
+		<xs:annotation>
+			<xs:documentation>A session in which 3D model encapsulated object files are stored. These are 3D geometric model files in standard formats.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageSessionData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="objScanData">
+		<xs:annotation>
+			<xs:documentation>A single 3D model encapsulated object file</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
+		</xs:complexContent>
+	</xs:complexType>
+	<xs:complexType name="mtlScanData">
+		<xs:annotation>
+			<xs:documentation>A material library file for 3D models. Material definition files typically accompany OBJ files to define surface properties.</xs:documentation>
+		</xs:annotation>
+		<xs:complexContent>
+			<xs:extension base="xnat:imageScanData"/>
 		</xs:complexContent>
 	</xs:complexType>
 </xs:schema>

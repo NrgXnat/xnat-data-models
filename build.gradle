@@ -247,7 +247,6 @@ task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
     options.doclet = "com.manoelcampos.javadoc.coverage.CoverageDoclet"
 }
 
-
 jar {
     dependsOn test
     manifest {
