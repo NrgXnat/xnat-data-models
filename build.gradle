@@ -41,8 +41,6 @@ repositories {
 }
 
 configurations {
-    javadocCoverage
-
     all {
         exclude group: "avalon-framework"
         exclude group: "avalon-logkit"
@@ -154,8 +152,6 @@ dependencies {
 
     testImplementation "junit:junit"
     testImplementation "org.springframework:spring-test"
-
-    javadocCoverage "com.manoelcampos:javadoc-coverage"
 }
 
 idea {
@@ -237,14 +233,6 @@ ext.gitManifest = manifest {
 
 tasks.withType(Javadoc) {
     options.addStringOption("Xdoclint:none", "-quiet")
-}
-
-task javadocCoverageReport(type: Javadoc, dependsOn: javadoc) {
-    source = sourceSets.main.allJava
-    destinationDir = reporting.file("javadoc")
-    classpath = configurations.compileClasspath
-    options.docletpath = configurations.javadocCoverage.files.asType(List)
-    options.doclet = "com.manoelcampos.javadoc.coverage.CoverageDoclet"
 }
 
 jar {
