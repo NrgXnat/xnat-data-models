@@ -292,7 +292,26 @@ public class BaseXnatProjectdata extends AutoXnatProjectdata implements Archivab
         return count > 0;
     }
     public XFTTable getExperimentsByProject() throws DBPoolException, SQLException {
-        final XFTTable experimentTable = XFTTable.Execute("SELECT shr.label, exp.project AS origProject, exp.label AS originalLabel FROM xnat_experimentdata_share shr LEFT JOIN xnat_experimentdata AS exp ON shr.sharing_share_xnat_experimentda_id= exp.id WHERE shr.project='" + getId() + "' UNION SELECT label, project AS origProject, label as originalLabel FROM xnat_experimentdata WHERE project='" + getId() + "';", getDBName(), null);
+        final XFTTable experimentTable = XFTTable.Execute(
+                "SELECT shr.label, exp.project AS origProject, exp.label AS originalLabel, " +
+                "exp.id AS id, meta.element_name, ia.imagesession_id, " +
+                "parent_exp.project AS parent_session_project, parent_exp.label AS parent_session_label " +
+                "FROM xnat_experimentdata_share shr " +
+                "LEFT JOIN xnat_experimentdata AS exp ON shr.sharing_share_xnat_experimentda_id = exp.id " +
+                "LEFT JOIN xdat_meta_element meta ON exp.extension = meta.xdat_meta_element_id " +
+                "LEFT JOIN xnat_imageassessordata ia ON exp.id = ia.id " +
+                "LEFT JOIN xnat_experimentdata parent_exp ON ia.imagesession_id = parent_exp.id " +
+                "WHERE shr.project='" + getId() + "' " +
+                "UNION " +
+                "SELECT exp.label, exp.project AS origProject, exp.label AS originalLabel, " +
+                "exp.id AS id, meta.element_name, ia.imagesession_id, " +
+                "parent_exp.project AS parent_session_project, parent_exp.label AS parent_session_label " +
+                "FROM xnat_experimentdata exp " +
+                "LEFT JOIN xdat_meta_element meta ON exp.extension = meta.xdat_meta_element_id " +
+                "LEFT JOIN xnat_imageassessordata ia ON exp.id = ia.id " +
+                "LEFT JOIN xnat_experimentdata parent_exp ON ia.imagesession_id = parent_exp.id " +
+                "WHERE exp.project='" + getId() + "';",
+                getDBName(), null);
         return experimentTable;
     }
 
