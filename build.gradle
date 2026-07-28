@@ -9,12 +9,7 @@
 
 buildscript {
     ext {
-        // Parent BOM version, used only to resolve dependency versions (xnat-web, xdat, spring,
-        // ...). Kept on the last released line: xnat-web depends on data-models, so data-models
-        // must build against an already-released xnat-web rather than the in-flight RC.
-        vXnat = "1.9.3.6"
-        // This artifact's published version, aligned with the parent 1.9.3.7-RC-SNAPSHOT line.
-        vDataModels = "1.9.3.7-RC-SNAPSHOT"
+        vXnat = "1.9.3.7-RC-SNAPSHOT"
     }
 }
 
@@ -35,7 +30,7 @@ plugins {
 }
 
 group "org.nrg.xnat"
-version vDataModels
+version vXnat
 description "Contains the core data types for XNAT"
 
 repositories {
